@@ -27,7 +27,8 @@ Telefonda ve tablette tuşlar ekranda çıkar.
 
 ## İçinde neler var
 
-- 4 mod: Serbest Savaş, Takım Savaşı, Son Kalan, Düello
+- 5 mod: Serbest Savaş, Takım Savaşı, Silah Yarışı, Son Kalan, Düello
+- Seviye sistemi, danslar, öldürme efektleri, isim renkleri
 - 5 harita: Liman, Çarşı, Kale, Neon Üs, Vadi
 - 13 silah, 5 ekipman, 8 karakter, 12 bıçak görünümü
 - 3 bot seviyesi: Kolay, Orta, Zor
