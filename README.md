@@ -1,1 +1,32 @@
-# Arena-Strike-3D
+# Arena Strike 3D
+
+Kare kare karakterlerle oynanan, çok oyunculu tarayıcı FPS oyunu. Bilgisayarda, tablette ve telefonda çalışır, kurulum gerekmez.
+
+**Oyna:** https://tanto81pro.github.io/Arena-Strike-3D/
+
+## Nasıl oynanır
+
+- **Botlarla oyna:** tek başına, internete bağlı bir oda kurmadan.
+- **Oda kur:** 4 harfli bir kod çıkar, arkadaşların **Odaya katıl** deyip kodu yazar.
+
+| Tuş | Ne yapar |
+| --- | --- |
+| WASD | Yürü |
+| Boşluk | Zıpla |
+| Shift | Kay |
+| Q | Atıl |
+| Sağ tık | Nişan al |
+| 1 / 2 / 3 | Silah değiştir |
+| 4 | Ekipman kullan |
+| E | Sandık aç |
+| R | Şarjör doldur |
+| F | Silahı incele |
+
+Telefonda ve tablette tuşlar ekranda çıkar.
+
+## İçinde neler var
+
+- 4 mod: Serbest Savaş, Takım Savaşı, Son Kalan, Düello
+- 5 harita: Liman, Çarşı, Kale, Neon Üs, Vadi
+- 13 silah, 5 ekipman, 8 karakter, 12 bıçak görünümü
+- Maçta kazanılan puanlarla alışveriş yapılan mağaza
