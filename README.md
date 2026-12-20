@@ -7,7 +7,8 @@ Kare kare karakterlerle oynanan, çok oyunculu tarayıcı FPS oyunu. Bilgisayard
 ## Nasıl oynanır
 
 - **Botlarla oyna:** tek başına, oda kurmadan.
-- **Oda kur:** 4 harfli bir kod çıkar, arkadaşların **Odaya katıl** deyip kodu yazar.
+- **Hemen oyna:** açık bir oda varsa ona girer, yoksa yeni oda açar.
+- **Oda kur:** 4 harfli bir kod çıkar. Duraklat ekranındaki davet linkini gönder ya da arkadaşların **Odaya katıl** deyip kodu yazsın.
 
 | Tuş | Ne yapar |
 | --- | --- |
