@@ -38,3 +38,14 @@ Telefonda ve tablette tuşlar ekranda çıkar.
 ## Geliştirme
 
 Oyunun düzenlenebilir kaynak kodu `kaynak/` klasöründe durur. `kaynak/game.js` değiştirilir, sonra `kaynak/build.sh` çalıştırılınca `index.html` yeniden oluşur (Node.js gerekir).
+
+## Google'da çıkmak (ücretsiz)
+
+1. https://search.google.com/search-console adresine Google hesabınla gir.
+2. "URL ön eki" seçip `https://tanto81pro.github.io/Arena-Strike-3D/` yaz.
+3. Doğrulama için "HTML etiketi" yöntemini seç; verilen kodu Claude'a ver, sayfaya ekleyip yayınlar.
+4. Doğrulandıktan sonra "Site haritaları" bölümüne `sitemap.xml` yaz ve gönder.
+
+## İsteğe bağlı reklam (reklam izle, SC kazan)
+
+Reklam butonu hazır ama gizli. Google AdSense hesabı açılıp "H5 Games Ads" (oyun reklamları) beta başvurusu onaylanınca, `kaynak/game.js` içindeki `ADC = ""` satırına yayıncı kimliği (`ca-pub-...`) yazılır ve oyun yeniden derlenir. Buton o zaman menüde görünür: bir reklam 2.500 SC verir, 3 dakikada bir izlenebilir. Boş yere çıkan reklam yoktur.
