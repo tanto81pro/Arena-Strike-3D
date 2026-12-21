@@ -34,3 +34,7 @@ Telefonda ve tablette tuşlar ekranda çıkar.
 - 3 bot seviyesi: Kolay, Orta, Zor
 - Maçta kazanılan puanlarla alışveriş yapılan mağaza
 - Ek puan kazandıran görevler
+
+## Geliştirme
+
+Oyunun düzenlenebilir kaynak kodu `kaynak/` klasöründe durur. `kaynak/game.js` değiştirilir, sonra `kaynak/build.sh` çalıştırılınca `index.html` yeniden oluşur (Node.js gerekir).
