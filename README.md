@@ -36,6 +36,8 @@ Telefonda ve tablette tuşlar ekranda çıkar.
 - Ek puan kazandıran görevler
 - Türkçe ve İngilizce dil desteği (Ayarlar > Dil / Language)
 - Dünya sıralaması ve 3 ayda bir yenilenen dönem sıralaması: dönem birincisine adının yazılı olduğu, her dönem farklı tasarımlı, efektli ve özel animasyonlu şampiyon kılıcı + 150.000 SC + 5 seviye; ikinciye ve üçüncüye SC ve seviye
+- Şampiyon kılıçları ve pençelerde uyanış: sağ tıkla (dokunmatikte NİŞAN) her silahın kendi sahnesi oynar, ardından 12 saniye boyunca sağ tık o silahın yeteneğini kullanır (ejder, buz patlaması, bumerang, hilal dalgası, kara delik, zincir şimşek, gölge atılışı, güneş ışını ve dahası)
+- Üst üste 4 dönem birincisi olana üç pençeden biri (Ying-Yang, Ateş-Buz, Sakura), sekiz şampiyon kılıcının tamamına sahip olana Sekiz Ruh
 - Günlük giriş ödülü (7 günlük seri, 7. gün 25.000 SC)
 - Arkadaş davet linki: gelen arkadaş ilk maçını bitirince ikisi de 5.000 SC alır
 - Her bıçağın kendi savurma, çekme ve inceleme hareketi, sesi ve izi; silahlarda ayrı çekme ve inceleme
