@@ -22976,7 +22976,8 @@ void main() {
           r = [[e.x, e.y, e.z], ...(e.hs || [])],
           a = e.x - t.x,
           o = e.z - t.z;
-        if (Math.hypot(a, o) > 4 && Math.abs(Ji(t.yaw, Math.atan2(a, o))) > 1.35)
+        // Gecikmeli oyuncu hedefi eski yerinde görür: açı, hedefin son konumlarının hepsine göre denetlenir
+        if (Math.hypot(a, o) > 4 && r.every((c) => Math.abs(Ji(t.yaw, Math.atan2(c[0] - t.x, c[2] - t.z))) > 1.35))
           return (this.sus(t, 0.7, "nişan almadan vurma"), !1);
         for (let c of s)
           for (let h of r)
@@ -23632,7 +23633,7 @@ void main() {
                 return;
               }
               if (
-                ((n.bk = Math.min(6, (n.bk ?? 6) + ((this.T - (n.bt || 0)) / s.cd) * 1.15)), (n.bt = this.T), n.bk < 1)
+                ((n.bk = Math.min(14, (n.bk ?? 14) + ((this.T - (n.bt || 0)) / s.cd) * 1.15)), (n.bt = this.T), n.bk < 1)
               ) {
                 this.sus(n, 0.12, "hızlı ateş");
                 return;
@@ -24019,7 +24020,7 @@ void main() {
             (n.sus && (n.sus = Math.max(0, n.sus - t * 0.12)),
             n.sp && (n.ow = { w: n.sp.w, t: e }),
             e - (n.ht || 0) > 0.1 &&
-              ((n.ht = e), (n.hs || (n.hs = [])).push([n.x, n.y, n.z]), n.hs.length > 6 && n.hs.shift()));
+              ((n.ht = e), (n.hs || (n.hs = [])).push([n.x, n.y, n.z]), n.hs.length > 13 && n.hs.shift()));
         if (this.phase == "warm" && e >= this.t0) {
           if (((this.phase = "play"), this.M.zm)) {
             let n = [...this.P.values()].sort(() => ve() - 0.5);
@@ -26434,16 +26435,41 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       };
     },
     fM = 0,
-    // Hat tıkanınca eski konumları kuyruğa dizme: atla, bir süre seyrek gönder
+    // Gecikmeye göre hız: hat dolmaya başlayınca (ping tabanın üstüne çıkınca) seyrek gönder, boşalınca hızlan
+    netR = (i, t) => {
+      let e = performance.now();
+      if (e - (i.rk || 0) < 400) return;
+      i.rk = e;
+      let n = i.iv || 33;
+      if (t > 0) {
+        (e - (i.bt0 || 0) > 2e4 && ((i.bp = i.bn ?? t), (i.bn = t), (i.bt0 = e)), (i.bn = Math.min(i.bn, t)));
+        let s = t - Math.min(i.bn, i.bp);
+        s > 70 || e - (i.cg ?? -1e9) < 800 ? (n = Math.min(110, n * 1.35)) : s < 50 && (n = Math.max(33, n * 0.88));
+        t > 220 && (n = Math.max(n, 50));
+        // Seyreltmek işe yaramıyorsa sorun bizim veri değil, hattın uzaklığıdır: hızı geri aç
+        if (n < 75) i.tr = 0;
+        else if (!i.tr) ((i.tr = e), (i.t0 = t));
+        else if (e - i.tr > 7e3) {
+          if (t > i.t0 * 0.85 && t > 150) ((i.fx = e + 12e3), (i.bn = i.bp = t));
+          i.tr = 0;
+        }
+        e < (i.fx || 0) && (n = 45);
+      } else e - (i.cg ?? -1e9) < 800 ? (n = Math.min(110, n * 1.35)) : (n = Math.max(33, n * 0.88));
+      i.iv = n;
+    },
+    // Hat tıkanınca eski konumları kuyruğa dizme: atla, sıradaki en yeni konum gitsin
     netU = (i, t) => {
       let e = performance.now();
-      if (i.bufferedAmount > 0) {
+      netR(i, i.rtt || 0);
+      if (netB(i, e)) {
         i.cg = e;
-        return;
+        if (e - (i.ls || 0) < 250) return;
       }
-      if (e - (i.cg ?? -1e9) < 4e3 && e - (i.ls || 0) < 60) return;
-      ((i.ls = e), i.send(t));
+      if (e - (i.ls || 0) < ((i.iv || 33) > 36 ? i.iv - 8 : 0)) return;
+      ((i.ls = i.la = e), i.send(t));
     },
+    // Az önce yazılan paket birkaç ms tamponda görünür, o tıkanma sayılmaz
+    netB = (i, t) => i.bufferedAmount > 900 || (i.bufferedAmount > 0 && t - (i.la || 0) > 25),
     p0 = (i, t, e) => {
       try {
         if (nd(e)) {
@@ -26453,7 +26479,12 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           return;
         }
         let n = t && t.readyState == "open";
-        if (e.t == "sh" && !(e.h && e.h.length) && !(e.b && e.b.length) && n) return t.send(JSON.stringify(e));
+        if (e.t == "sh" && !(e.h && e.h.length) && !(e.b && e.b.length) && n) {
+          // Mermi izi yalnızca görsel: hat doluyken ilk o kısılır
+          let o = performance.now();
+          if (netB(t, o) || ((t.iv || 33) > 48 && Math.random() < 0.6)) return;
+          return ((t.la = o), t.send(JSON.stringify(e)));
+        }
         let s = uM.has(e.t) || e.t == "sh",
           r = JSON.stringify(s ? { ...e, _n: ++fM } : e);
         (s && n && t.send(r), i && i.readyState == "open" && i.send(r));
@@ -26621,6 +26652,10 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
             info: (g) => {
               ((l = g), c || a.update({ info: g }).catch(() => {}));
             },
+            rt: (g, d) => {
+              let v = h.get(g);
+              v && v.ch.u && (v.ch.u.rtt = d);
+            },
             send: (g, d) => {
               let v = h.get(g);
               v && p0(v.ch.r, v.ch.u, d);
@@ -26715,6 +26750,12 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
                 _({
                   code: t,
                   hu: l,
+                  rt: (q) => (m.rtt = q),
+                  st: async () => {
+                    let q = 0;
+                    (await u.getStats()).forEach((L) => L.type == "candidate-pair" && L.nominated && L.state == "succeeded" && L.currentRoundTripTime && (q = L.currentRoundTripTime * 1e3));
+                    return q;
+                  },
                   send: (q) => p0(f, m, q),
                   close: () => {
                     ((g = 1), p && p(), c.delete().catch(() => {}));
@@ -27378,10 +27419,15 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     rl = null,
     Qr = null;
   var vM = new Worker(
-      URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),33)"], { type: "text/javascript" })),
+      URL.createObjectURL(new Blob(["setInterval(()=>postMessage(performance.timeOrigin+performance.now()),33)"], { type: "text/javascript" })),
     ),
-    aa = 0;
-  vM.onmessage = () => {
+    aa = 0,
+    // Ana iş parçacığında mesajların ne kadar sırada beklediği (ms)
+    lagQ = 0,
+    lagA = 0,
+    netS = 0;
+  vM.onmessage = (lq) => {
+    ((lagQ = Math.max(0, performance.timeOrigin + performance.now() - lq.data)), (lagA += (Math.min(lagQ, 1e3) - lagA) * 0.05));
     if (!Je || !yt) return;
     if (!At && H("pause").classList.contains("on") && yt.phase != "end") {
       ((aa = Zt()), (la = Zt() - yt.T), (po = yt.T));
@@ -27403,7 +27449,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       for (let a of yt.P.values())
         !a.bot &&
           a.id !== Ht &&
-          (r && At.send(a.id, { t: "ro", l: n }),
+          (At.rt && At.rt(a.id, a.pg || 0), r && At.send(a.id, { t: "ro", l: n }),
           At.send(a.id, Vm(e, a.lc != null ? { c: a.lc * 1e3, hold: (yt.T - a.lr) * 1e3 } : null)));
     }
   };
@@ -27507,7 +27553,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
                 if (((r = Wf(r, yd)), !r)) return;
                 if ((r.miss && Zt() - g0 > 0.7 && ((g0 = Zt()), At && At.send({ t: "rq" })), r.hold < 65535 && r.c)) {
                   let a = ((Zt() * 1e3) >>> 0) - r.c - r.hold;
-                  a >= 0 && a < 5e3 && (gr = gr ? gr + (a - gr) * 0.1 : a);
+                  a >= 0 && a < 5e3 && ((gr = gr ? gr + (a - gr) * 0.12 : a), At && At.rt && At.rt(gr));
                 }
               }
               Ah(r);
@@ -27713,9 +27759,15 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     let t = [...Jt.values()].filter((s) => !s.bot).length,
       e = Je ? 0 : Math.round(gr),
       n = !Je && (Zt() - vo > 0.9 || e > 180);
+    if (!Je && At && At.st && Zt() - (At.sT || 0) > 2) {
+      let a = At;
+      ((a.sT = Zt()), a.st().then((o) => (a.hat = o)).catch(() => {}));
+    }
+    let w = !Je && At && At.hat && e > 130 ? (At.hat > 110 && At.hat > e * 0.55 ? L("internet yavaş", "slow internet") : e - At.hat < 90 ? "" : lagA > 35 ? L("cihazın yoğun", "your device is busy") : L("oda sahibinin cihazı yoğun", "host's device is busy")) : "";
+    w ? ++netS > 14 && netS < 1e3 && ((netS = 1e3), bn(At.hat > 110 && At.hat > e * 0.55 ? L("İnternet hattı yavaş: VPN'i ve indirmeleri kapat, modeme yaklaş ya da kablo tak", "Slow line: turn off VPN and downloads, move closer to the router or use a cable") : L("Bir cihaz zorlanıyor: grafik ayarını düşür, diğer sekmeleri kapat", "A device is struggling: lower the graphics setting and close other tabs"), "#ffcf6b")) : netS < 1e3 && (netS = 0);
     ((i.style.display = ""),
       (i.className = n ? "bad" : e > 100 ? "mid" : ""),
-      (i.innerHTML = `Oda <b>${as(on)}</b> · ${Math.max(1, t)} kişi${Je ? " · oda sahibi sensin" : e ? ` · ${e} ms` : ""}`));
+      (i.innerHTML = `Oda <b>${as(on)}</b> · ${Math.max(1, t)} kişi${Je ? " · oda sahibi sensin" : e ? ` · ${e} ms${At && At.hat ? L(" (hat ", " (line ") + Math.round(At.hat) + ")" : ""}${w ? " · " + w : ""}` : ""}`));
   }
   setInterval(Os, 700);
   var bM = async () => {
@@ -27977,7 +28029,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       }
       case "hm": {
         ((mSx.dmg += i.n | 0), mSx.ls != mSx.sh && ((mSx.ls = mSx.sh), mSx.hit++));
-        (i.k ? (ct("kill"), b0(2)) : (ct(i.h ? "head" : "hit"), b0(i.h)), ZM(i));
+        (i.k ? (ct("kill"), b0(2)) : prH[0] && Zt() - prH[0] < 1.5 ? prH.shift() : (ct(i.h ? "head" : "hit"), b0(i.h)), ZM(i));
         break;
       }
       case "ouch": {
@@ -29143,7 +29195,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         let p = NM(o, Qo(l, a), i);
         ((u = u.concat(p.E)), (f = f.concat(p.H)), (m = m.concat(p.Bx)));
       }
-      (F0(i, c, u), mSx.sh++, pi({ t: "sh", w: i, e: u, h: f, b: m }));
+      (F0(i, c, u), mSx.sh++, pi({ t: "sh", w: i, e: u, h: f, b: m }), !Je && f.length && gr > 60 && preHit(f));
     }
     if (
       (to(i),
@@ -30010,6 +30062,16 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         (Cd = n));
     },
     Rd = 0,
+    // Uzak oyuncuda isabet işareti onayı beklemeden hemen görünür
+    prH = [],
+    preHit = (i) => {
+      let t = i.filter((e) => ((e = Jt.get(e[0])), e && e.al && !(e.fl & 8)));
+      if (!t.length) return;
+      let e = t.some((n) => n[1]);
+      (ct(e ? "head" : "hit"), b0(e));
+      for (let n of new Set(t.map((s) => s[0]))) prH.push(Zt());
+      for (; prH.length && Zt() - prH[0] > 1.5;) prH.shift();
+    },
     b0 = (i) => {
       let t = H("hm");
       ((t.className = i == 2 ? "k" : i ? "h" : ""), (t.style.opacity = 1), (Rd = 0.16));
@@ -30222,8 +30284,10 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     Le = null;
   function W0() {
     requestAnimationFrame(W0);
-    let i = Zt(),
-      t = Math.min(0.1, i - S0);
+    let i = Zt();
+    // Ağ paketleri çizim yüzünden sırada bekliyorsa bir kare atla, önce onlar işlensin
+    if (At && lagQ > 40 && i - S0 < 0.1 && Yt == "game") return;
+    let t = Math.min(0.1, i - S0);
     ((S0 = i), Id(t));
   }
   var X0 = 0,
@@ -30805,7 +30869,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${6}.6`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${6}.7`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
