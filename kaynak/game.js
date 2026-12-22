@@ -1,4 +1,55 @@
 (() => {
+  var LG = (() => {
+      try {
+        let i = localStorage.getItem("as3d_lang");
+        if (i == "tr" || i == "en") return i;
+      } catch {}
+      return /^tr/i.test(navigator.language || "") ? "tr" : "en";
+    })(),
+    LGL = LG == "en" ? "en-US" : "tr-TR",
+    L = (i, t) => (LG == "en" ? t : i),
+    TRf = (i) => i;
+  function sgH(i) {
+    let t = 0x811c9dc5 ^ 0x5bd1e995,
+      e = 0x27d4eb2f;
+    for (let n = 0; n < i.length; n++) {
+      let s = i.charCodeAt(n);
+      ((t = Math.imul(t ^ s, 16777619)), (e = Math.imul(e ^ s, 0x5bd1e995)), (e ^= e >>> 15), (t ^= e >>> 13));
+    }
+    return (
+      (t = Math.imul(t ^ (t >>> 16), 0x85ebca6b)),
+      (e = Math.imul(e ^ (e >>> 13), 0xc2b2ae35)),
+      (t ^= e >>> 7),
+      (t >>> 0).toString(36) + "." + (e >>> 0).toString(36)
+    );
+  }
+  var sgK = (i) => [..."qZ7!" + i + "k3Nv"].reverse().join("") + "ar5t";
+  function sgX(i, t) {
+    let e = "";
+    for (let n = 0; n < i.length; n++) e += String.fromCharCode(i.charCodeAt(n) ^ t.charCodeAt(n % t.length) ^ ((n * 7) & 31));
+    return btoa(unescape(encodeURIComponent(e)));
+  }
+  function sgU(i, t) {
+    let e = decodeURIComponent(escape(atob(i))),
+      n = "";
+    for (let s = 0; s < e.length; s++) n += String.fromCharCode(e.charCodeAt(s) ^ t.charCodeAt(s % t.length) ^ ((s * 7) & 31));
+    return n;
+  }
+  var svBad = 0,
+    svPack = (i, t) => {
+      let e = sgK(t);
+      return sgX(i, e) + "~" + sgH(i + e);
+    },
+    svOpen = (i, t) => {
+      try {
+        let e = sgK(t),
+          [n, s] = i.split("~"),
+          r = sgU(n, e);
+        return sgH(r + e) === s ? JSON.parse(r) : null;
+      } catch {
+        return null;
+      }
+    };
   var eg = 0,
     np = 1,
     ng = 2;
@@ -21056,7 +21107,7 @@ void main() {
       { id: "power", n: "Güç Kiti", i: "⚡", c: "#ff8fa3", d: "5 sn boyunca hasarın 1,5 katı." },
       { id: "shield", n: "Cep Kalkanı", i: "🛡", c: "#7ab8ff", d: "10 sn boyunca 50 hasar emer." },
     ],
-    Lm = 500,
+    Lm = 6e3,
     Dm = ["yellow", "blue", "green"],
     qa = [
       { n: "Çırak", p: 0 },
@@ -21081,6 +21132,10 @@ void main() {
       { n: "Katana", p: 1e3, s: 3, c: "#e8edf4", d: "Uzun, sağ-sol savurur" },
       { n: "Altın Hançer", p: 1200, s: 1, f: 1, c: "#ffb52e", d: "Döner, saplar" },
       { n: "Neon Kılıç", p: 1500, s: 3, f: 2, c: "#4dffd2", d: "Parlar, sağ-sol savurur" },
+      { n: "Lav Katana", p: 2500, s: 3, c: "#ff5a2a", d: "Uzun, kızgın lav rengi", src: 9 },
+      { n: "Gece Hançeri", p: 2000, s: 1, f: 1, c: "#7b5cff", d: "Döner, saplar", src: 10 },
+      { n: "Elmas Kılıç", p: 4000, s: 3, f: 2, c: "#9ff3ff", d: "Elmas gibi parlar", src: 11 },
+      { n: "Galaksi Bıçağı", p: 3000, s: 0, c: "#ff5fd2", d: "Klasik savurma, uzay renkleri", src: 0 },
     ],
     Nc = 3,
     or = {
@@ -21156,7 +21211,7 @@ void main() {
     ],
     $o = [0, 5, 7, 6, 12, 8, 3, 11, 4, 10, 9, 1, 2],
     Zo = (i) => 100 + (i - 1) * 40,
-    Ko = 150,
+    Ko = 1800,
     Vr = [
       { n: "El Salla", e: "👋", d: 2.2, f: [0, 0, 0, 0, 0] },
       { n: "Yumruk At", e: "👊", d: 1.3, f: [1, 1, 1, 1, 1] },
@@ -21195,6 +21250,10 @@ void main() {
         { n: "Altın Yağmuru", p: 600, d: "Öldürme efekti", c: ["#ffb52e", "#ffd980", "#fff0c2"] },
         { n: "Havai Fişek", p: 800, d: "Öldürme efekti", c: ["#ff5f7e", "#ffcf6b", "#ffffff", "#b98bff"] },
         { n: "Şimşek", p: 1e3, d: "Öldürme efekti", c: ["#9fe3ff", "#ffffff", "#5aa8ff"] },
+        { n: "Kalpler", p: 1200, d: "Öldürme efekti", c: ["#ff4d6d", "#ff8fa3", "#ffd1dc"] },
+        { n: "Lav", p: 1800, d: "Öldürme efekti", c: ["#ff3d00", "#ff8a00", "#ffd000", "#5a1a00"] },
+        { n: "Elmas Tozu", p: 2400, d: "Öldürme efekti", c: ["#bff6ff", "#7fe0ff", "#ffffff", "#d9b3ff"] },
+        { n: "Galaksi", p: 3500, d: "Öldürme efekti", c: ["#2a0d5e", "#7b3dff", "#ff5fd2", "#ffffff", "#3dd2ff"] },
       ],
       tr: [
         { n: "Klasik", p: 0, d: "Atılma izi", c: ["#ffffff", "#a76bff", "#ff8fa3"] },
@@ -21208,6 +21267,10 @@ void main() {
           c: ["#ff5f7e", "#ff9f4a", "#ffe36b", "#4be08a", "#5aa8ff", "#b98bff"],
         },
         { n: "Altın", p: 700, d: "Atılma izi", c: ["#ffb52e", "#ffd980", "#fff0c2"] },
+        { n: "Neon", p: 900, d: "Atılma izi", c: ["#4dffd2", "#ff4dd8", "#ffffff"] },
+        { n: "Lav", p: 1300, d: "Atılma izi", c: ["#ff3d00", "#ff8a00", "#ffd000"] },
+        { n: "Elmas", p: 2200, d: "Atılma izi", c: ["#bff6ff", "#ffffff", "#7fe0ff"] },
+        { n: "Galaksi", p: 3200, d: "Atılma izi", c: ["#7b3dff", "#ff5fd2", "#3dd2ff", "#ffffff"] },
       ],
       nc: [
         { n: "Beyaz", p: 0, d: "İsim rengi", c: ["#ffffff"] },
@@ -21222,6 +21285,12 @@ void main() {
           d: "Renk değiştiren isim",
           c: ["#ff5f7e", "#ffe36b", "#4be08a", "#5aa8ff", "#b98bff"],
         },
+        { n: "Kırmızı", p: 300, d: "İsim rengi", c: ["#ff4d5e"] },
+        { n: "Mor", p: 300, d: "İsim rengi", c: ["#b98bff"] },
+        { n: "Mavi", p: 300, d: "İsim rengi", c: ["#5aa8ff"] },
+        { n: "Elmas", p: 1800, d: "Parlayan isim", c: ["#bff6ff", "#7fe0ff"] },
+        { n: "Ateş", p: 2500, d: "Alev gibi yanan isim", c: ["#ff3d00", "#ff8a00", "#ffd000"] },
+        { n: "Galaksi", p: 4000, d: "Uzay renklerinde akan isim", c: ["#7b3dff", "#ff5fd2", "#3dd2ff"] },
       ],
     },
     ue = {
@@ -23360,7 +23429,9 @@ void main() {
             ? (t = [...this.P.values()].some((s) => s.team == 0) ? 0 : 1)
             : this.M.team
               ? (t = this.score[0] == this.score[1] ? null : +(this.score[1] > this.score[0]))
-              : (t = [...this.P.values()].sort((r, a) => a.k - r.k || r.d - a.d)[0]?.id)),
+              : (t = ((r) => (r[1] && r[0].k == r[1].k && r[0].d == r[1].d ? null : r[0]?.id))(
+                  [...this.P.values()].sort((r, a) => a.k - r.k || r.d - a.d),
+                ))),
           (this.phase = "end"),
           (this.win = t),
           (this.next = this.T + 11));
@@ -23551,9 +23622,10 @@ void main() {
                 return;
               }
               (n.bk--, this.all({ t: "sh", id: t, w: e.w, e: e.e }, t), (n.prot = 0), (n.noise = this.T));
+              let hk = {};
               for (let r of (e.h || []).slice(0, s.pel || 1)) {
                 let a = this.P.get(r[0]);
-                if (a && a.al && this.foe(n, a) && this.hitOk(n, a, s)) {
+                if (a && a.al && this.foe(n, a) && (hk[r[0]] ?? (hk[r[0]] = this.hitOk(n, a, s)))) {
                   let o = Math.hypot(a.x - n.x, a.y - n.y, a.z - n.z);
                   if (o > (s.rng || 100) + 4) continue;
                   this.hurt(a, this.dmgOf(s, o, r[1]), n, e.w, r[1]);
@@ -23761,8 +23833,8 @@ void main() {
           let tt = this.nav.near(t.x, t.y, t.z),
             V = this.nav.near(...k);
           ((n.path = this.nav.path(tt, V, this.M.br ? 2600 : 4e3)), (n.pi = 1));
-          if ((!n.path || n.path.length < 2) && Math.hypot(k[0] - t.x, k[2] - t.z) > 2.5)
-            if (this.M.zm && t.team == 1) n.path = [[t.x, t.y, t.z], k];
+          if (!n.path || n.path.length < 2)
+            if (this.M.zm && t.team == 1 && Math.hypot(k[0] - t.x, k[2] - t.z) > 2.5) n.path = [[t.x, t.y, t.z], k];
             else {
               let Z = Jo(this.v.spawns);
               ((n.path = this.nav.path(tt, this.nav.near(...Z), 4e3)), (n.np = s + 0.6));
@@ -23776,7 +23848,7 @@ void main() {
           let k = M[0] - t.x,
             q = M[2] - t.z,
             L = Math.hypot(k, q);
-          L < (n.stc ? 0.85 : 0.45) && Math.abs(M[1] - t.y) < 1.3
+          (L < (n.stc ? 0.85 : 0.45) && Math.abs(M[1] - t.y) < 1.3) || (L < 1.3 && t.y - M[1] > 1.3)
             ? n.pi++
             : ((y = k / L), (A = q / L), M[1] - t.y > 0.55 && L < 1.7 && t.gr && (g.jump = 1));
         }
@@ -25285,6 +25357,117 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       [-0.4, -0.6, 13, 0.8, 0.7, 1.2, ja, 2.1],
     ],
   });
+  var SZT = [
+      { n: ["Altın Ejder", "Golden Dragon"], b: "#ffd34d", e: "#fff4b0", g: "#c0392b", h: "#3a2414", j: "#ff3b3b", f: ["#ffcf3a", "#ff7a1a", "#fff4b0"], k: 0 },
+      { n: ["Buz Fırtınası", "Frost Storm"], b: "#8fe6ff", e: "#ffffff", g: "#3a6fd8", h: "#1d2a4a", j: "#d8f6ff", f: ["#bfefff", "#ffffff", "#6fc8ff"], k: 1 },
+      { n: ["Zümrüt Yılan", "Emerald Serpent"], b: "#38e07b", e: "#d4ffe4", g: "#1c6b3c", h: "#14261b", j: "#b6ff3b", f: ["#38e07b", "#b6ff3b", "#e9fff1"], k: 2 },
+      { n: ["Kızıl Ay", "Crimson Moon"], b: "#ff3b5c", e: "#ffd0d8", g: "#2a0d14", h: "#120608", j: "#ffffff", f: ["#ff3b5c", "#ff9aa8", "#ffffff"], k: 0 },
+      { n: ["Galaksi", "Galaxy"], b: "#b06bff", e: "#ffb8f5", g: "#2b1a5c", h: "#140b2c", j: "#5ff6ff", f: ["#b06bff", "#ff5fd2", "#5ff6ff"], k: 1 },
+      { n: ["Şimşek", "Thunder"], b: "#fff15c", e: "#ffffff", g: "#1f8fff", h: "#0f1c33", j: "#5fd0ff", f: ["#fff15c", "#5fd0ff", "#ffffff"], k: 2 },
+      { n: ["Gölge", "Shadow"], c: "#c9a6ff", b: "#4a4366", e: "#c9a6ff", g: "#0d0b14", h: "#07060b", j: "#9b5cff", f: ["#9b5cff", "#c9a6ff", "#ffffff"], k: 0 },
+      { n: ["Güneş", "Sun"], b: "#ff9a1f", e: "#fff1c9", g: "#ffffff", h: "#4a2a0a", j: "#ffde59", f: ["#ff9a1f", "#ffde59", "#ffffff"], k: 1 },
+    ],
+    SZN = 16,
+    SZ0 = en.length,
+    szTh = (i) => SZT[(i - 1) % SZT.length],
+    szName = (i) => szTh(i).n[LG == "en" ? 1 : 0],
+    chFx = [],
+    chTex = {},
+    mReady = 0;
+  for (let i = 1; i <= SZN; i++) {
+    let t = szTh(i),
+      e = SZ0 + i - 1,
+      n = [];
+    if (t.k == 0)
+      n.push(
+        [-0.55, -0.6, -7.5, 1.1, 1.2, 7, t.h],
+        [-0.62, -0.68, -6.6, 1.24, 1.36, 0.6, t.g],
+        [-0.62, -0.68, -4.6, 1.24, 1.36, 0.6, t.g],
+        [-0.62, -0.68, -2.6, 1.24, 1.36, 0.6, t.g],
+        [-0.95, -0.95, -9.4, 1.9, 1.9, 1.9, t.g],
+        [-0.55, -0.55, -9.9, 1.1, 1.1, 0.6, t.j, 2.3],
+        [-0.9, -4.2, -0.7, 1.8, 8.4, 1.3, t.g],
+        [-1.05, -5.2, -1.1, 2.1, 1.3, 2, t.e, 1.5],
+        [-1.05, 3.9, -1.1, 2.1, 1.3, 2, t.e, 1.5],
+        [-1.1, -0.65, -0.5, 2.2, 1.3, 0.9, t.j, 2.4],
+        [-0.25, -1.7, 0.6, 0.5, 3.4, 18, t.b, 1.15],
+        [-0.3, -1.95, 0.6, 0.6, 0.38, 18, t.e, 1.9],
+        [-0.3, 1.57, 0.6, 0.6, 0.38, 18, t.e, 1.9],
+        [-0.25, -1.2, 18.6, 0.5, 2.4, 2, t.b, 1.15],
+        [-0.27, -0.65, 20.6, 0.54, 1.3, 1.6, t.e, 1.8],
+        [-0.2, -0.22, 22.2, 0.4, 0.44, 0.9, t.e, 2.2],
+      );
+    else if (t.k == 1) {
+      n.push(
+        [-0.55, -0.6, -7, 1.1, 1.2, 6.6, t.h],
+        [-0.62, -0.68, -5.5, 1.24, 1.36, 0.5, t.g],
+        [-0.62, -0.68, -3.3, 1.24, 1.36, 0.5, t.g],
+        [-0.85, -0.85, -8.6, 1.7, 1.7, 1.6, t.g],
+        [-0.5, -0.5, -9.1, 1, 1, 0.6, t.j, 2.3],
+        [-1.25, -2.6, -0.7, 2.5, 5.2, 1.3, t.g],
+        [-1.4, -1.6, -0.5, 2.8, 3.2, 0.9, t.e, 1.4],
+        [-1.45, -0.6, -0.3, 2.9, 1.2, 0.6, t.j, 2.4],
+      );
+      for (let s = 0; s < 6; s++) {
+        let r = s * 0.28 * s * 0.5;
+        n.push([-0.25, -1.55 + r, 0.6 + s * 3.2, 0.5, 3.1, 3.3, t.b, 1.15], [-0.3, -1.8 + r, 0.6 + s * 3.2, 0.6, 0.4, 3.3, t.e, 1.9]);
+      }
+      n.push([-0.25, 1.3, 19.8, 0.5, 2.1, 1.8, t.b, 1.15], [-0.25, 2.1, 21.6, 0.5, 1.2, 1.2, t.e, 2], [-0.2, 2.5, 22.8, 0.4, 0.5, 0.8, t.e, 2.2]);
+    } else
+      n.push(
+        [-0.6, -0.6, -7.2, 1.2, 1.2, 6.8, t.h],
+        [-0.68, -0.68, -6.2, 1.36, 1.36, 0.5, t.g],
+        [-0.68, -0.68, -4.4, 1.36, 1.36, 0.5, t.g],
+        [-0.68, -0.68, -2.6, 1.36, 1.36, 0.5, t.g],
+        [-0.8, -1.2, -9.2, 1.6, 2.4, 2, t.g],
+        [-0.45, -0.45, -9.6, 0.9, 0.9, 0.5, t.j, 2.3],
+        [-0.9, -3, -0.8, 1.8, 6, 1.4, t.g],
+        [-0.8, -5.2, 0.2, 1.6, 2.4, 1.2, t.g],
+        [-0.8, 2.8, 0.2, 1.6, 2.4, 1.2, t.g],
+        [-0.7, -6.2, 1.2, 1.4, 1.4, 1.6, t.e, 1.6],
+        [-0.7, 4.8, 1.2, 1.4, 1.4, 1.6, t.e, 1.6],
+        [-1.05, -0.7, -0.6, 2.1, 1.4, 1, t.j, 2.4],
+        [-0.25, -2, 0.6, 0.5, 4, 7, t.b, 1.15],
+        [-0.25, -1.6, 7.6, 0.5, 3.2, 7, t.b, 1.15],
+        [-0.25, -1.25, 14.6, 0.5, 2.5, 5, t.b, 1.15],
+        [-0.3, -2.25, 0.6, 0.6, 0.4, 7, t.e, 1.9],
+        [-0.3, 1.85, 0.6, 0.6, 0.4, 7, t.e, 1.9],
+        [-0.3, -1.85, 7.6, 0.6, 0.4, 7, t.e, 1.9],
+        [-0.3, 1.45, 7.6, 0.6, 0.4, 7, t.e, 1.9],
+        [-0.3, -1.5, 14.6, 0.6, 0.4, 5, t.e, 1.9],
+        [-0.3, 1.1, 14.6, 0.6, 0.4, 5, t.e, 1.9],
+        [-0.25, -0.7, 19.6, 0.5, 1.4, 2.2, t.e, 1.8],
+        [-0.2, -0.25, 21.8, 0.4, 0.5, 1, t.e, 2.2],
+      );
+    ((Di["k" + e] = n),
+      en.push({
+        n: L("Şampiyon Kılıcı", "Champion Sword") + " · " + szName(i),
+        p: 0,
+        s: 4,
+        f: 3,
+        c: t.c || t.b,
+        d: L(`Dönem ${i} şampiyonunun kılıcı. Üstünde sahibinin adı yazar.`, `Season ${i} champion's sword. Its owner's name is written on it.`),
+        ch: i,
+      }));
+  }
+  {
+    let i = (t, e) => {
+      let n = parseInt(t.slice(1), 16),
+        s = parseInt(e.slice(1), 16),
+        r = (((n >> 16) & 255) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255,
+        a = (o) => Math.round(Math.min(255, o * (0.35 + r * 0.95))),
+        l = [(s >> 16) & 255, (s >> 8) & 255, s & 255].map(a);
+      return "#" + l.map((o) => o.toString(16).padStart(2, "0")).join("");
+    };
+    en.forEach((t, e) => {
+      t.src != null &&
+        !Di["k" + e] &&
+        (Di["k" + e] = Di["k" + t.src].map((n) => {
+          let s = n.slice();
+          return (typeof s[6] == "string" && /^#[0-9a-f]{6}$/i.test(s[6]) && (s[6] = i(s[6], t.c)), s);
+        }));
+    });
+  }
   var Xc = (i, t, e) =>
     [-1, 1].flatMap((n) => i.map(([s, r, a, o, l]) => [s, r, n < 0 ? -l - 0.35 : l, a, o, 0.35, t, e]));
   Object.assign(Di, {
@@ -25424,7 +25607,11 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     for (let [n, s, r, a, o, l, c, h] of Di[i]) t.box(n * e, s * e, r * e, a * e, o * e, l * e, c, h);
     return (Jf[i] = t.geo());
   }
+  var o0c = {};
   function o0(i) {
+    return o0c[i] || (o0c[i] = o0m(i));
+  }
+  function o0m(i) {
     let t = [
         ["#b98a2e", "#ffcf6b"],
         ["#2d5fb0", "#7ab8ff"],
@@ -25518,44 +25705,164 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       let n = 1 + 0.02 * Math.sin(e * 5);
       this.shl.scale.set(n, 1, n);
     }
+    mkFg() {
+      let t = this.aL.geometry,
+        e = t.attributes.position,
+        n = t.attributes.color,
+        h = t.attributes.normal,
+        s = 1e9,
+        i = -1e9;
+      for (let o = 0; o < e.count; o++) ((s = Math.min(s, e.getY(o))), (i = Math.max(i, e.getY(o))));
+      let c = (o, l) => {
+          let u = [0, 0, 0, 0];
+          if (n)
+            for (let f = 0; f < e.count; f++) {
+              let m = (e.getY(f) - s) / (i - s || 1);
+              m >= o && m <= l && (!h || Math.abs(h.getY(f)) < 0.5) && ((u[0] += n.getX(f)), (u[1] += n.getY(f)), (u[2] += n.getZ(f)), u[3]++);
+            }
+          let f = u[3] ? [u[0] / u[3], u[1] / u[3], u[2] / u[3]] : [0.75, 0.38, 0.19],
+            m = Sr.clone(),
+            x = new Float32Array(m.attributes.position.count * 3);
+          for (let p = 0; p < x.length; p += 3) ((x[p] = f[0]), (x[p + 1] = f[1]), (x[p + 2] = f[2]));
+          return (m.setAttribute("color", new Re(x, 3)), m);
+        },
+        r = c(0, 0.16),
+        a = zt,
+        o = (l, u, f, m, x) => {
+          let p = new kt(l, qr);
+          return (p.scale.set(u * a, f * a, m * a), (p.position.y = x * a), p);
+        };
+      ((this.ga = new Ve()),
+        this.ga.position.copy(this.aL.position),
+        (this.ga.visible = !1),
+        this.body.add(this.ga),
+        this.ga.add(o(c(0.55, 1), 3, 5.5, 3, -1.75)),
+        (this.gel = new Ve()),
+        (this.gel.position.y = -4.5 * a),
+        this.ga.add(this.gel),
+        this.gel.add(o(c(0.2, 0.55), 2.8, 4.3, 2.8, -2.15)),
+        (this.gwr = new Ve()),
+        (this.gwr.position.y = -4.3 * a),
+        this.gel.add(this.gwr),
+        this.gwr.add(o(r, 3, 2, 2.2, -1)),
+        (this.fg = new Ve()),
+        (this.fg.position.y = -2 * a),
+        this.gwr.add(this.fg),
+        (this.fs = []));
+      for (let l = 0; l < 5; l++) {
+        let u = new kt(r, qr);
+        (this.fg.add(u), this.fs.push(u));
+      }
+    }
+    fing(t, e) {
+      let n = this.fs,
+        s = zt;
+      for (let r = 1; r < 5; r++) {
+        let a = n[r],
+          o = Math.min(1, Math.max(0, e[r])),
+          l = (t == 10 && r == 1 ? 3.2 : 2.6) * (1 - o) + 0.8 * o;
+        (a.scale.set(0.66 * s, l * s, 0.75 * s),
+          a.position.set((t == 12 ? -1 : 1) * (1.12 - (r - 1) * 0.75) * s, (-l / 2 + 0.35 * o) * s, (0.15 + o * 0.85) * s),
+          a.rotation.set(o * 0.3, 0, (t == 12 ? -1 : 1) * (2.5 - r) * (t == 7 ? 0.42 : t == 4 ? 0.3 : 0.12) * (1 - o)));
+      }
+      let r = n[0],
+        a = Math.min(1, Math.max(0, e[0]));
+      t == 2 || t == 3
+        ? ((a = (this.fg.matrixWorld.elements[1] >= 0 ? 1 : -1) * (t == 2 ? 1 : -1)),
+          r.scale.set(3 * s, 0.95 * s, 0.95 * s),
+          r.position.set(a * 2.3 * s, -0.7 * s, 0.6 * s),
+          r.rotation.set(0, 0, 0))
+        : (r.scale.set(0.75 * s, (2.2 - 1.4 * a) * s, 0.75 * s),
+          r.position.set((t == 12 ? -1 : 1) * (1.75 - a * 0.55) * s, (0.6 - 1 + a * 0.6) * s, (0.5 + a * 0.6) * s),
+          r.rotation.set(0, 0, (t == 12 ? -1 : 1) * (0.5 - a * 0.5)));
+    }
+    gpose(t, e) {
+      let n = Math.sin,
+        s = Math.max(0, n(e * 9)),
+        r = {
+          0: [-0.06, -0.69, 1.35, -0.05, 1.79, -0.07, -0.73],
+          2: [-1.17, -1.2, 0.48, -0.55, -0.19, -0.59, -0.19],
+          3: [-0.93, -1.2, 0.69, -0.63, -0.24, -0.57, -3.2],
+          4: [0.13, -0.87, 1.6, -0.16, 1.72, 0.05, -1.02],
+          5: [-1.52, -0.85, -0.27, -0.32, 0.17, -0.02, 0.75],
+          6: [-1.6, -0.08, -0.23, -0.04, 0.01, -1.41, 2.93],
+          7: [-0.43, -1.19, 1.8, 0.05, 1.05, -0.23, -1.14],
+          8: [-1.58, 0.08, -0.25, -0.19, 0, -1.23, 2.89],
+          9: [-1.67, -0.47, -0.17, -0.18, 0.07, -1.02, -0.48],
+          10: [-1.13, -0.18, -0.5, -0.57, -0.45, -1.4, -2.2],
+          12: [-0.8, 0, -0.25, -1.55, 0, 0, 1.57],
+          13: [-1.42, 0.74, -0.57, -0.68, -0.8, -0.43, 2.11],
+          14: [-1.11, -0.75, 0.19, -1.56, -0.19, -0.3, -0.32],
+          15: [-1.32, -1.2, 0.59, -0.84, 0.03, -0.63, -1.08],
+          16: [-1.58, 0.05, -0.29, -0.25, 0.14, 1.34, 3.2],
+          17: [-1.74, -0.16, 0.16, -0.97, -0.8, -0.44, -0.31],
+          18: [-1.34, -0.29, -0.02, -0.31, -0.32, -1.09, -0.86],
+          19: [-1.4, -0.91, -1.22, -1.96, 0.15, 0.97, 3.2],
+        }[t];
+      if (t == 1) {
+        let a = e < 0.2 ? 0 : Math.max(0, n((e - 0.2) * 8.6));
+        return [-1.45, 0, -0.2, -2 * (1 - a), 0, 0, 0];
+      }
+      if (t == 11) return [-1.25 + 0.12 * n(e * 8), 0, 0.05, 0.35 * n(e * 8 + 1), 0, 0.5 * n(e * 8 + 2), 0];
+      if (!r) return [0, 0, 0, 0, 0, 0, 0];
+      r = r.slice();
+      return (
+        t == 0
+          ? (r[4] += 0.32 * n(e * 11))
+          : t == 2 || t == 3
+            ? (r[3] += 0.07 * n(e * 7))
+            : t == 4
+              ? (r[4] += 0.08 * n(e * 6))
+              : t == 7
+                ? (r[0] -= 0.22 * Math.abs(n(e * 7)))
+                : t == 8
+                  ? (r[6] += 0.45 * n(e * 10))
+                  : t == 12
+                    ? (r[3] += 0.06 * n(e * 17))
+                    : t == 14
+                      ? (r[3] += 0.08 * n(e * 5))
+                      : t == 16
+                        ? ((r[5] += 0.7 * s), (r[3] += 0.3 * s))
+                        : t == 17
+                          ? ((r[4] += 0.15 * n(e * 14)), (r[3] += 0.1 * n(e * 14 + 1)))
+                          : t == 19 && (r[3] += 0.25 * n(e * 13)),
+        r
+      );
+    }
     ges(t, e, n) {
-      let s = this.aL.rotation,
-        r = Math.sin,
-        a = Math.min(1, e / 0.2) * Math.min(1, (n - e) / 0.2),
-        o = -2.4,
-        l = 0,
-        c = 0.25;
-      if (t == 0) ((o = -2.75), (c = 0.35 + r(e * 13) * 0.38));
-      else if (t == 1) {
-        let h = Math.max(0, r(e * 9.5));
-        ((o = -1.1 - h * 0.55), (l = -0.35 * h), (c = 0.1));
-      } else
-        t == 2
-          ? (o = -1.75 + r(e * 7) * 0.12)
-          : t == 3
-            ? (o = -1.15 + r(e * 7) * 0.12)
-            : t == 5
-              ? (o = -1.6 - Math.max(0, r(e * 8)) * 0.75)
-              : t == 6
-                ? ((o = -1.57), (c = 0))
-                : t == 7
-                  ? ((o = -2.7), (c = 0.3 + r(e * 16) * 0.16))
-                  : t == 8
-                    ? ((o = -2.2), (c = 0.15 + r(e * 11) * 0.3))
-                    : t == 9
-                      ? (o = -2 + (e > 0.75 && e < 0.95 ? 0.3 : 0))
-                      : t == 10 || t == 14 || t == 17
-                        ? ((o = -2.15), (l = -0.75), (c = -0.1 + (t == 17 ? r(e * 14) * 0.12 : 0)))
-                        : t == 11
-                          ? ((o = -1.5 + r(e * 6) * 0.3), (c = 0.5 + r(e * 6 + 1) * 0.25))
-                          : t == 12
-                            ? (o = -1.7)
-                            : t == 13
-                              ? ((o = -2.75), (c = 0.1))
-                              : t == 16
-                                ? ((o = -1.3 - Math.max(0, r(e * 13)) * 0.5), (c = 0.2))
-                                : t == 19 && ((o = -1.5), (l = -1.1 + r(e * 13) * 0.25));
-      ((s.x += (o - s.x) * a), (s.y += (l - s.y) * a), (s.z = c * a), e >= n && (s.z = 0));
+      this.ga || this.mkFg();
+      let s = Math.sin,
+        r = Math.min(1, e / 0.2) * Math.min(1, (n - e) / 0.2);
+      if (e >= n || r <= 0) {
+        ((this.ga.visible = !1), (this.aL.visible = !0));
+        return;
+      }
+      let a = this.gpose(t, e),
+        o = this.aL.rotation,
+        l = (u, f) => u + (f - u) * r;
+      ((this.ga.visible = !0),
+        (this.aL.visible = !1),
+        this.ga.rotation.set(l(o.x, a[0]), l(o.y, a[1]), l(o.z, a[2])),
+        this.gel.rotation.set(l(0, a[3]), 0, l(0, a[4])),
+        this.gwr.rotation.set(l(0, a[5]), l(0, a[6]), 0));
+      let c = { 10: 0.14, 14: -0.2, 17: 0.22, 13: -0.1 }[t];
+      c && (this.head.rotation.x += c * r);
+      let h = Vr[t].f.slice();
+      if (t == 5) {
+        let u = 0.5 - 0.5 * Math.cos(e * 8);
+        h = [0.15, u * 0.95, u * 0.92, u * 0.88, u * 0.84];
+      } else if (t == 9) {
+        let u = e > 0.72 ? 1 : 0;
+        h = [0.7 - u * 0.35, 0.3 - u * 0.2, 0.42 + u * 0.58, 1, 1];
+      } else if (t == 11) h = [0.15, 0, 0, 0, 0].map((u, f) => (f ? 0.16 + 0.2 * s(e * 8 - 1.1 - f * 0.25) : u));
+      else if (t == 12) {
+        let u = 0.5 + 0.5 * s(e * 17);
+        h = [u * 0.6, 0.1 + u * 0.6, 0.1 + u * 0.6, 0.1 + u * 0.6, 0.1 + u * 0.6];
+      } else if (t == 18) {
+        let u = 0.5 + 0.5 * s(e * 12);
+        h = [0.4 + u * 0.3, 0.3 + u * 0.3, 0.5, 1, 1];
+      }
+      this.fing(t, h);
     }
     dance(t, e) {
       let { aL: n, aR: s, lL: r, lR: a, body: o, head: l, hip: c, hand: h } = this,
@@ -25629,9 +25936,9 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         (this.head.rotation.y = 0),
         (this.lR.rotation.z = this.aR.rotation.z = this.aL.rotation.z = 0));
     }
-    setGun(t, e = 0) {
+    setGun(t, e = 0, nm) {
       let n = t == 2 ? "k" + e : t;
-      if (this.gk === n) return;
+      if ((chAt(this.gun, t == 2 ? e : -1, nm), this.gk === n)) return;
       ((this.gk = n), (this.w = t), (this.gun.geometry = hn(n)), (this.g2.visible = t == 6));
       let s = 1.25;
       (this.gun.scale.setScalar(s), this.g2.scale.setScalar(s));
@@ -25639,6 +25946,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (this.gun.position.set(0, -0.02, r), this.g2.position.set(6.5 * zt, -0.02, r));
     }
     pose(t, e, n, s, r) {
+      this.ga && ((this.ga.visible = !1), (this.aL.visible = !0));
       let a = Math.hypot(e[0], e[1]);
       this.ph += a * t * 1.75;
       let o = r.air ? 0.25 : Math.min(1, a / 6) * 0.95,
@@ -26132,15 +26440,8 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       }
       async db() {
         if (this._d) return this._d;
-        if (!window.firebase) {
-          let t = "https://www.gstatic.com/firebasejs/12.16.0/firebase-";
-          (await f0(t + "app-compat.js"), await f0(t + "firestore-compat.js"));
-        }
-        return (
-          await this.sync(),
-          firebase.apps.length || firebase.initializeApp(lM),
-          (this._d = firebase.firestore())
-        );
+        let t = await fbL();
+        return (await this.sync(), (this._d = t));
       }
       async sync() {
         if (this.co == null && ((this.co = 0), !!/^http/.test(location.protocol)))
@@ -26432,9 +26733,15 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       st: { k: 0, w: 0, g: 0 },
     };
   try {
-    let i = JSON.parse(localStorage.getItem(Ld));
+    let i = null,
+      t0 = localStorage.getItem(Ld),
+      b0 = localStorage.getItem(Ld + "b");
+    (t0 && t0.startsWith("AS3E") && (i = svOpen(t0.slice(4), "sv")),
+      !i && b0 && b0.startsWith("AS3E") && (i = svOpen(b0.slice(4), "sv")) && (svBad = 1),
+      !i && t0 && t0[0] == "{" && !localStorage.getItem("as3d_sv") && (i = JSON.parse(t0)),
+      !i && (t0 || b0) && (svBad = 2));
     if (i) N = { ...N, ...i, set: { ...N.set, ...i.set }, st: { ...N.st, ...i.st } };
-    else {
+    else if (!svBad) {
       let t = JSON.parse(localStorage.getItem("arenaStrikeSave_v1"));
       t &&
         ((N.coins = Math.max(0, +t.coins || 0)),
@@ -26444,10 +26751,44 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         N.gear.includes(t.equippedGear) && (N.gearOn = t.equippedGear));
     }
   } catch {}
-  var Si = () => {
+  for (let i of Lt) i.price && (i.price *= 12);
+  for (let i of [qa, en, ...Object.values(vi)]) for (let t of i) t.p && (t.p *= 12);
+  N.eco !== 2 && ((N.coins = (+N.coins || 0) * 12), (N.eco = 2));
+  try {
+    let i = (t, e) => (Array.isArray(t) ? t.filter((n) => Number.isInteger(n) && e(n)) : []);
+    ((N.coins = Math.max(0, Math.floor(+N.coins) || 0)),
+      (N.lv = Math.max(1, Math.floor(+N.lv) || 1)),
+      (N.xp = Math.max(0, +N.xp || 0)),
+      (N.owned = i(N.owned, (t) => !!Lt[t])),
+      (N.gear = Array.isArray(N.gear) ? N.gear.filter((t) => Qn.some((e) => e.id == t)) : []),
+      N.gearOn != null && !N.gear.includes(N.gearOn) && (N.gearOn = null),
+      (Lt[N.eqp] && Lt[N.eqp].mag && (!Lt[N.eqp].price || N.owned.includes(N.eqp))) || (N.eqp = 1),
+      (N.skins = i(N.skins, (t) => t >= 0 && t < qa.length)),
+      N.skins.includes(0) || N.skins.unshift(0),
+      N.skins.includes(N.skin) || (N.skin = 0),
+      (N.knives = i(N.knives, (t) => !!en[t])),
+      N.knives.includes(0) || N.knives.unshift(0),
+      N.knives.includes(N.kn) || (N.kn = 0),
+      (N.name = String(N.name || "").slice(0, 12)),
+      (N.set = typeof N.set == "object" && N.set ? N.set : {}));
+    let t = typeof N.cos == "object" && N.cos ? N.cos : {},
+      e = typeof N.con == "object" && N.con ? N.con : {};
+    for (let n of ["da", "ke", "tr", "nc"]) {
+      let r = i(t[n], (a) => !!vi[n][a]);
+      (r.includes(0) || r.unshift(0), (t[n] = r), r.includes(e[n]) || (e[n] = 0));
+    }
+    ((N.cos = t), (N.con = e));
+  } catch {}
+  setTimeout(() => Si(), 0);
+  var svW = (i) => {
+      let t = "AS3E" + svPack(JSON.stringify(i), "sv");
+      (localStorage.setItem(Ld, t), localStorage.setItem(Ld + "b", t), localStorage.setItem("as3d_sv", "1"));
+    },
+    Si = () => {
       try {
-        localStorage.setItem(Ld, JSON.stringify(N));
+        svW(N);
       } catch {}
+      gDirty();
     },
     _r = {},
     ud = 0,
@@ -26464,7 +26805,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         N.q
           .map(
             ([i, t]) =>
-              `<div><span>${or[i].n}</span><em>+${or[i].r} SC</em><i><u style="width:${(t / or[i].g) * 100}%"></u></i><small>${t}/${or[i].g}</small></div>`,
+              `<div><span>${or[i].n}</span><em>+${(or[i].r * 12).toLocaleString(LGL)} SC</em><i><u style="width:${(t / or[i].g) * 100}%"></u></i><small>${t}/${or[i].g}</small></div>`,
           )
           .join("");
     },
@@ -26496,6 +26837,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           N.lv++,
           (N.coins += Ko),
           (_r.seviye = (_r.seviye || 0) + Ko),
+          document.querySelectorAll(".coins").forEach((n) => (n.textContent = N.coins.toLocaleString(LGL))),
           setTimeout(() => {
             (ns("SEVİYE " + N.lv, `+${Ko} SC`, "#ffcf6b", 2), ct("lvl"));
           }, 500),
@@ -26503,14 +26845,29 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     },
     bh = (i) =>
       `${i.bot ? "" : `<s class="lv">${i.cos?.[0] || 1}</s>`}<span class="nc${i.cos?.[1] || 0}">${as(i.name)}</span>`,
-    na = (i, t, e) => {
+    na = (i, t, e, r) => {
       if (i) {
-        ((N.coins += i), Yt == "game" && pM(i));
-        for (let [n, s] of e || [[t, i]]) _r[n] = (_r[n] || 0) + s;
+        let a = r ? 1 : 12;
+        if (((i = Math.round(i * a)), !r)) {
+          let n = Date.now(),
+            s = performance.now(),
+            o = N.eb && typeof N.eb.b == "number" ? N.eb : { t: n, b: 3e4 };
+          o.t > n && (o.t = n);
+          let l = n - o.t;
+          (na.p != null && (l = Math.min(l, s - na.p)),
+            (na.p = s),
+            (o.b = Math.min(45e3, Math.max(0, o.b) + (Math.max(0, l) / 6e4) * 3e3)),
+            (o.t = n),
+            (N.eb = o));
+          let c = Math.min(i, Math.floor(o.b));
+          if (((o.b -= c), c < i && ((e = null), (i = c)), i <= 0)) return void Si();
+        }
+        ((N.coins += i), Yt == "game" && pM(r ? 0 : i / 12));
+        for (let [n, s] of e || [[t, i / a]]) _r[n] = (_r[n] || 0) + Math.round(s * a);
         (Si(),
-          bn(`+${i} SC${t ? " · " + t : ""}`, "#ffcf6b"),
+          bn(`+${i.toLocaleString(LGL)} SC${t ? " · " + t : ""}`, "#ffcf6b"),
           ct("coin"),
-          document.querySelectorAll(".coins").forEach((n) => (n.textContent = N.coins)));
+          document.querySelectorAll(".coins").forEach((n) => (n.textContent = N.coins.toLocaleString(LGL))));
       }
     },
     ia = H("c"),
@@ -26539,10 +26896,13 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     si = null,
     ll = null,
     dd = null;
+  var drs = 1,
+    dru = 0,
+    drd = 0;
   function Sh() {
     let i = N.set.q,
       t = devicePixelRatio || 1;
-    (mn.setPixelRatio(i == 0 ? Math.min(1, t) : i == 1 ? Math.min(1.35, t) : Math.min(2, t)),
+    (mn.setPixelRatio(i == 0 ? Math.min(1, t) * drs : i == 1 ? Math.min(1.35, t) : Math.min(2, t)),
       (mn.shadowMap.enabled = i > 0),
       (Pe.castShadow = i > 0),
       Pe.shadow.mapSize.setScalar(i == 2 ? 2048 : 1280),
@@ -26571,6 +26931,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       let s = new Yo(Mo, oo);
       ((s.clear = !1),
         (s.clearDepth = !0),
+        (si.vmp = s),
         si.addPass(s),
         si.addPass(new Xa(new Xt(i / 2, t / 2), 0.34, 0.5, 0.92)),
         (ll = new Wa(Qm)),
@@ -26590,7 +26951,10 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     mM = [ws(new An(), { world: 1, baked: 1 }), ws(new An(), { world: 1, hq: 1 }), ws(new An(), { world: 1 })],
     Zr = (i) => (ie.add(i), gl.push(i), i);
   function wh(i, t) {
-    for (let c of gl) (ie.remove(c), c.geometry && !c.keep && c.geometry.dispose());
+    for (let c of gl)
+      (ie.remove(c),
+        c.geometry && !c.keep && c.geometry.dispose(),
+        c.keep && c.children[2] && c.children[2].material && c.children[2].material.dispose());
     gl = [];
     for (let c of ["uL", "uSunV"]) We[c].value && We[c].value.dispose();
     ((_t = Bc(i, t)), (nn = Zm[i]));
@@ -26932,7 +27296,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
   var di = 0,
     Ls = 0,
     vo = 0,
-    Ue = { mode: "dm", map: 0, bots: 7, diff: 0, rot: 1, priv: 0 },
+    Ue = { mode: "dm", map: 0, bots: 7, diff: 0, rot: 1, priv: 0, aa: 1, af: 1 },
     Jt = new Map(),
     Zt = () => performance.now() / 1e3,
     Mr = () => (la == null ? 0 : Zt() - la),
@@ -27154,6 +27518,18 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
   var k0 = (i) =>
     i.filter((t) => t.p < t.max && t.mode != "duel").sort((t, e) => e.p - t.p || (t.at || 0) - (e.at || 0));
   async function zd() {
+    try {
+      await zdOn();
+    } catch (e) {
+      if (e && (e.code == "net" || !navigator.onLine)) {
+        (Pn(), await Fd({ mode: "dm", map: (Q() * 4) | 0, bots: 7, diff: Ue.diff, rot: 1, priv: 0 }));
+        setTimeout(() => bn("İnternet yok, botlarla oynuyorsun", "#ffcf6b"), 1200);
+        return;
+      }
+      throw e;
+    }
+  }
+  async function zdOn() {
     Pn("Oda aranıyor...");
     let i = await eo(),
       t = null;
@@ -27309,7 +27685,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       n = !Je && (Zt() - vo > 0.9 || e > 180);
     ((i.style.display = ""),
       (i.className = n ? "bad" : e > 100 ? "mid" : ""),
-      (i.innerHTML = `Oda <b>${on}</b> · ${Math.max(1, t)} kişi${Je ? " · oda sahibi sensin" : e ? ` · ${e} ms` : ""}`));
+      (i.innerHTML = `Oda <b>${as(on)}</b> · ${Math.max(1, t)} kişi${Je ? " · oda sahibi sensin" : e ? ` · ${e} ms` : ""}`));
   }
   setInterval(Os, 700);
   var bM = async () => {
@@ -27352,7 +27728,8 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
   }
   var gh = [];
   function SM(i) {
-    for (let t of gh) ie.remove(t.g);
+    for (let t of gh)
+      (ie.remove(t.g), t.g.traverse((e) => e.geometry && (e.geometry.dispose(), e.material.dispose())));
     gh = (i || []).map(([t, e, n, s, r]) => {
       let a = { power: 16738876, shield: 5223679, medkit: 6160266 }[s],
         o = new Ve(),
@@ -27390,6 +27767,8 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         Od("bye");
         break;
       case "start": {
+        mT0 = Date.now();
+        mSx = { sh: 0, hit: 0, hs: 0, best: 0, dmg: 0, ls: -1 };
         ((fl = 1),
           Yt == "game" &&
             qe == "end" &&
@@ -27407,9 +27786,28 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           (kd = i.t0),
           (xl = i.end),
           Je || (Ue = { ...Ue, ...i.o }));
+        !Je &&
+          i.o &&
+          (i.o.aa === 0 || i.o.af === 0) &&
+          setTimeout(
+            () =>
+              bn(
+                "Bu odada " +
+                  [i.o.aa === 0 && "nişan desteği", i.o.af === 0 && "otomatik ateş"].filter(Boolean).join(" ve ") +
+                  " kapalı",
+                "#ffcf6b",
+              ),
+            1500,
+          );
         for (let t of Jt.values()) t.ch && ie.remove(t.ch.g);
         (Jt.clear(), wh(i.map, i.seed), _t.chests.forEach((t, e) => cl(e, t[0], t[1], t[2], i.ch[e][0], i.ch[e][1])));
         for (let t of i.bar) vd(t);
+        for (let t of [900, 3500])
+          setTimeout(() => {
+            try {
+              (mn.compile(ie, Ct), mn.compile(Mo, oo));
+            } catch {}
+          }, t);
         (SM(i.ob),
           (D.al = 0),
           (Ls = 0),
@@ -27548,6 +27946,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         break;
       }
       case "hm": {
+        ((mSx.dmg += i.n | 0), mSx.ls != mSx.sh && ((mSx.ls = mSx.sh), mSx.hit++));
         (i.k ? (ct("kill"), b0(2)) : (ct(i.h ? "head" : "hit"), b0(i.h)), ZM(i));
         break;
       }
@@ -28095,13 +28494,13 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         (Mn.wv = _),
         (p = [-0.85, -0.35 + s(_ + 1.8) * 0.07, -0.42]));
     } else if (l == 12) {
-      let _ = n < 2 ? 0.5 + 0.5 * s(n * 17) : 0;
-      ((f = [0.95, 0.06, -0.3]),
-        (m = [0, -1, 0.05]),
-        (c += 0.01),
-        (h += 0.03),
-        (u = -0.64),
-        (x = [0, 0.1, 0.1, 0.1, 0.1]),
+      let _ = n < 2 ? 0.5 + 0.5 * s(n * 10 - 1.57) : 0;
+      ((f = [0.55, 0.12, -0.83]),
+        (m = [0.83, 0, 0.55]),
+        (c = -0.2),
+        (h = -0.1),
+        (u = -0.62),
+        (x = [0, 0, 0, 0, 0]),
         (g = ["bla", _]),
         (p = [-0.62, -0.6, -0.4]),
         M(5.4, "bla", 2));
@@ -28133,7 +28532,8 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         T = 1.15 - _ * 1.45;
       ((f = [0.12, -s(T), -r(T)]),
         (m = [0, -r(T), s(T)]),
-        (h += 0.02 + _ * 0.03),
+        (h += 0.15 + _ * 0.04),
+        (c += 0.05),
         (u -= _ * 0.06),
         (p = [-0.45, -0.35, -0.02]));
     } else if (l == 17) {
@@ -28196,10 +28596,12 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           (_[0].rotation.x = -C * 1.62 + b),
           (_[1].rotation.x = -C * 1.75 + b * 1.6),
           _[0].position.set(0.058 - (T - 1) * 0.0385, 0.066, 0),
-          l == 12 && ((_[0].rotation.x = 0.1 + g[1] * 0.35), (_[1].rotation.x = -0.25)));
+          l == 12 && ((_[0].rotation.x = -g[1] * 0.5), (_[1].rotation.x = 0), (_[0].rotation.z = 0)));
       } else
         g && g[0] == "bla"
-          ? (_[0].position.set(0, 0.05, -0.055), _[0].rotation.set(-0.1 - g[1] * 0.55, 0, 0), (_[1].rotation.x = 0.1))
+          ? l == 12
+            ? (_[0].position.set(0.01, 0.045, -0.07), _[0].rotation.set(0.35 - g[1] * 0.95, 0, 0), (_[1].rotation.x = 0))
+            : (_[0].position.set(0, 0.05, -0.055), _[0].rotation.set(-0.1 - g[1] * 0.55, 0, 0), (_[1].rotation.x = 0.1))
           : g && g[1] == 1 && g[0] == 0
             ? (_[0].position.set(0.07, 0.012, -0.004), _[0].rotation.set(0, 0, -1.57), (_[1].rotation.x = 0))
             : (_[0].position.set(0.07, -0.03, 0),
@@ -28322,7 +28724,8 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
   function IM(i) {
     let t = Jt.get(i.b),
       e = Jt.get(i.a);
-    e && e.cos && e.cos[2] && B0(e.cos[2], i.x, i.y, i.z);
+    (e && e.cos && e.cos[2] && B0(e.cos[2], i.x, i.y, i.z),
+      e && i.w == 2 && chOk(e.kn | 0, e.name) && chKill(i.x, i.y, i.z, e.kn | 0));
     let n = (r) =>
       r
         ? `<b class="${ue[le].team ? (r.team ? (ue[le].zm ? "zg" : "or") : "bl") : r.id === Ht ? "me" : ""}">${bh(r)}</b>`
@@ -28362,7 +28765,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
             : "<b>ELENDİN</b>"),
         Hi());
     else if (i.a === Ht) {
-      (N.st.k++, ao++);
+      (N.st.k++, ao++, (mSx.best = Math.max(mSx.best, ao)), i.h && i.w != 2 && mSx.hs++);
       {
         let a = [["öldürme", 15]];
         (i.w == 2 ? (a.push(["bıçak", 10]), i.h && a.push(["arkadan", 5])) : i.h && a.push(["kafadan", 5]),
@@ -28501,6 +28904,21 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           0.35,
         )));
   }
+  var mSx = { sh: 0, hit: 0, hs: 0, best: 0, dmg: 0, ls: -1 },
+    Cv = 0,
+    Tp = 0,
+    Sv = null,
+    cvN = () => ((Cv = (Cv + 1) % 3), bn(["1. şahıs görünüm", "Arkadan görünüm", "Önden görünüm"][Cv], "#fff")),
+    rAA = () => !(yr && yr.o && yr.o.aa === 0),
+    rAF = () => !(yr && yr.o && yr.o.af === 0);
+  addEventListener("pointerdown", (e) => {
+    if (Yt != "game" || D.al || !Ls || qe == "end" || (e.target.closest && e.target.closest("button,.sheet,#pause,#end,input")))
+      return;
+    let t = [...Jt.values()].filter((n) => n.al && n.id !== Ht);
+    if (t.length < 2) return;
+    let n = t.findIndex((r) => r.id === Ct.sp);
+    ((Ct.sp = t[(n + 1) % t.length].id), (ph = null), ct("ui"));
+  });
   function kM(i) {
     qe = "end";
     for (let o of i.l) {
@@ -28511,10 +28929,12 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       e = DM(t),
       n = ue[le].team,
       s = n ? i.w === di : i.w === Ht;
+    let mOk = !mT0 || Date.now() - mT0 >= 25e3;
     (N.st.g++,
-      na(10, "maç sonu"),
+      mOk && na(10, "maç sonu"),
       is("p"),
-      s && (is("w"), N.st.w++, na(le == "br" ? 60 : 25, "galibiyet")),
+      s && (is("w"), N.st.w++, mOk && na(le == "br" ? 60 : 25, "galibiyet")),
+      lbEnd(Jt.get(Ht)?.k | 0, s),
       Si(),
       ct(s ? "win" : "lose"));
     let r = ue[le].zm
@@ -28529,9 +28949,11 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
             : "RAKİP TAKIM KAZANDI"
         : s
           ? "KAZANDIN!"
-          : (Jt.get(i.w)?.name || "Kimse") + " KAZANDI";
+          : i.w == null && !ue[le].br
+            ? "BERABERE"
+            : (Jt.get(i.w)?.name || "Kimse") + " KAZANDI";
     ((H("end").innerHTML =
-      `<h2 style="color:${s ? "#8fffb6" : "#ff6a89"}">${as(r)}</h2>${n && !ue[le].zm ? `<p class="sc"><b class="bl">${i.sc[0]}</b> – <b class="or">${i.sc[1]}</b></p>` : ""}<table>${t
+      `<h2 style="color:${s ? "#8fffb6" : i.w == null && !ue[le].br ? "#ffcf6b" : "#ff6a89"}">${as(r)}</h2>${n && !ue[le].zm ? `<p class="sc"><b class="bl">${i.sc[0]}</b> – <b class="or">${i.sc[1]}</b></p>` : ""}<table>${t
         .slice(0, 10)
         .map(
           (o, l) =>
@@ -28539,11 +28961,11 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         )
         .join(
           "",
-        )}</table><p class="er">Bu maçta <b>+${Object.values(_r).reduce((o, l) => o + l, 0)} SC</b> kazandın</p><p class="erl">${Object.entries(
+        )}</table>${mSx.sh || mSx.dmg ? `<p class="erl">${mSx.sh ? `<span>isabet <b>%${Math.min(100, Math.round((mSx.hit / mSx.sh) * 100))}</b></span>` : ""}<span>hasar <b>${mSx.dmg}</b></span><span>en iyi seri <b>${mSx.best}</b></span>${mSx.hs ? `<span>kafadan <b>${mSx.hs}</b></span>` : ""}</p>` : ""}<p class="er">Bu maçta <b>+${Object.values(_r).reduce((o, l) => o + l, 0).toLocaleString(LGL)} SC</b> kazandın</p><p class="erl">${Object.entries(
         _r,
       )
         .sort((o, l) => l[1] - o[1])
-        .map(([o, l]) => `<span>${o} <b>+${l}</b></span>`)
+        .map(([o, l]) => `<span>${o} <b>+${l.toLocaleString(LGL)}</b></span>`)
         .join("")}</p><p>Sıradaki harita: <b>${$a[i.nm]}</b> · <span id="nx">10</span> sn</p>`),
       (H("toast").innerHTML = ""),
       H("big").classList.remove("on"),
@@ -28560,6 +28982,15 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         (ct("ui"), Vs());
       }),
       H("end").append(a),
+      Clp.on &&
+        (() => {
+          let c = document.createElement("button");
+          ((c.className = "b"),
+            (c.textContent = "🎬 Klibi paylaş"),
+            (c.style.cssText = "pointer-events:auto;width:auto;padding:11px 22px;margin-left:8px" + (innerHeight < 640 ? ";position:absolute;right:16px;top:62px" : "")),
+            (c.onclick = () => clpSave()),
+            H("end").append(c));
+        })(),
       (H("end").style.pointerEvents = "auto"),
       (Sn = 0),
       Mh());
@@ -28653,6 +29084,14 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     let o = go(),
       l = Xr(Me + fh, ri + dh),
       c = VM();
+    if (Tp == 1) {
+      let u = Ct.position,
+        f = _t.ray(u.x, u.y, u.z, l[0], l[1], l[2], 120),
+        m = f ? f.t : 120,
+        x = [u.x + l[0] * m - o[0], u.y + l[1] * m - o[1], u.z + l[2] * m - o[2]],
+        p = Math.hypot(...x);
+      p > 1 && (l = x.map((g) => g / p));
+    }
     if (t.k == "proj") {
       let u = Qo(l, a * 0.4),
         f = [
@@ -28661,7 +29100,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           o[2] + l[2] * 0.4 + Math.sin(Me) * 0.12,
         ],
         x = _t.ray(...o, ...l, 0.7) ? o : f;
-      (pd(0, i, x, u, 1), pi({ t: "fr", w: i, o: x.map((p) => +p.toFixed(2)), d: u.map((p) => +p.toFixed(4)) }));
+      (pd(0, i, x, u, 1), mSx.sh++, pi({ t: "fr", w: i, o: x.map((p) => +p.toFixed(2)), d: u.map((p) => +p.toFixed(4)) }));
     } else {
       let u = [],
         f = [],
@@ -28670,7 +29109,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         let p = NM(o, Qo(l, a), i);
         ((u = u.concat(p.E)), (f = f.concat(p.H)), (m = m.concat(p.Bx)));
       }
-      (F0(i, c, u), pi({ t: "sh", w: i, e: u, h: f, b: m }));
+      (F0(i, c, u), mSx.sh++, pi({ t: "sh", w: i, e: u, h: f, b: m }));
     }
     if (
       (to(i),
@@ -28941,6 +29380,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
   Mo.add(pt, ui);
   function oa() {
     let i = Vn();
+    chAt(ii, i == 2 ? N.kn : -1, N.name);
     ((ii.geometry = i == 2 && en[N.kn].fish ? zM() : hn(i == 2 ? "k" + N.kn : "b" + i)),
       (fi.visible = On.visible = i != 2),
       i != 2 &&
@@ -29041,7 +29481,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
   }
   function XM(i) {
     let t = WM(i),
-      e = Yt == "game" && D.al && !Rn && !(Lt[Vn()].scope && sn > 0.75);
+      e = Yt == "game" && D.al && !Rn && !Tp && !(Lt[Vn()].scope && sn > 0.75);
     if (((pt.visible = e), !e)) {
       es && M0(i);
       return;
@@ -29052,7 +29492,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     (D.gr && D.sl <= 0 && (Jr += n * i * 1.35),
       (hr = Math.max(0, hr - i * (r.cd < 0.08 ? 16 : 8.5))),
       (zs = Math.max(0, zs - i)),
-      (zn = Math.max(0, zn - i * 3.4)),
+      (zn = Math.max(0, zn - i * (Vn() == 2 && en[N.kn].s == 4 ? 2.2 : 3.4))),
       (jr *= Math.exp(-11 * i)),
       (hl *= Math.exp(-11 * i)));
     let a = sn,
@@ -29084,7 +29524,9 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       let p = 1 - zn,
         g = Math.sin(p * Math.PI),
         d = en[N.kn].s;
-      d == 1
+      d == 4
+        ? chSwing(p, g)
+        : d == 1
         ? ((pt.position.z -= g * 0.46),
           (pt.position.x -= g * 0.15),
           (pt.position.y += g * 0.05),
@@ -29113,17 +29555,18 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       Ye != 2 && Vn() != 1 && (De.visible = ze.visible = t < 0.15)),
       (ii.rotation.x = ii.rotation.z = 0),
       u && zn > 0 && en[N.kn].bonk && (ii.rotation.z = -1.5 * we((1 - zn) / 0.28) * we(zn / 0.3)),
+      u && zn > 0 && en[N.kn].s == 4 && (ii.rotation.z = (1 - zn) * Math.PI * 2 * Md),
       (ii.position.y = (u && en[N.kn].y) || 0),
       (ii.rotation.y = 0));
     let f = u && en[N.kn].fish;
     if ((f && OM(i), Xn <= 0 && (ii.fs = 0), Xn > 0)) {
       (f && !ii.fs && ((ii.fs = 1), ct("guluk")),
-        (Xn = Math.max(0, Xn - i / (f ? 1.5 : u && en[N.kn].f ? 0.75 : 1.15))));
+        (Xn = Math.max(0, Xn - i / (f ? 1.5 : u && en[N.kn].f ? (en[N.kn].f == 3 ? 1.5 : 0.75) : 1.15))));
       let p = 1 - Xn,
         g = p * p * (3 - 2 * p),
         d = Math.sin(p * Math.PI),
         v = u ? en[N.kn].f : 0;
-      if ((v == 1 ? (ii.rotation.x = g * 12.566) : v == 2 && (ii.rotation.z = g * 12.566), f)) {
+      if ((v == 1 ? (ii.rotation.x = g * 12.566) : v == 2 ? (ii.rotation.z = g * 12.566) : v == 3 && chIns(g, p, d), f)) {
         let M = we(p / 0.16) * (1 - we((p - 0.84) / 0.16)),
           y = Math.sin(p * Math.PI * 9);
         if (
@@ -29250,6 +29693,10 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       }
       if (i.code == "KeyZ") {
         z0();
+        return;
+      }
+      if (i.code == "KeyH") {
+        cvN();
         return;
       }
       (i.code == "Space" && ((_h = 1), i.preventDefault()),
@@ -29497,6 +29944,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       r("bD", () => (bl = 1)),
       r("bB", Hd),
       r("bZ", z0),
+      r("bV", () => cvN()),
       r("bA", () => (Wi = Wi ? 0 : 1)),
       r("bR", Al),
       r("bW", () => ta(Ye == 1 ? (an ? 3 : 2) : Ye == 3 ? 2 : 1)),
@@ -29560,11 +30008,11 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("eqi").style.opacity = n ? 1 : 0.25),
       be && ((H("bQ").textContent = n ? n.i : ""), (H("bQ").style.display = n ? "" : "none")),
       (H("slots").innerHTML =
-        [co, 2, an?.w]
+        [co == 2 ? null : co, 2, an?.w]
           .map((s, r) =>
             s == null
               ? ""
-              : `<i class="${Ye == r + 1 ? "on" : ""}" style="--c:${Lt[s].r ? Ki[Lt[s].r].c : "#9aa6c4"}">${be ? "" : `<small>${r + 1}</small>`}${s == 2 ? en[N.kn].n : Lt[s].n}</i>`,
+              : `<i class="${Ye == r + 1 || (co == 2 && r == 1 && Ye == 1) ? "on" : ""}" style="--c:${Lt[s].r ? Ki[Lt[s].r].c : "#9aa6c4"}">${be ? "" : `<small>${r + 1}</small>`}${s == 2 ? en[N.kn].n : Lt[s].n}</i>`,
           )
           .join("") + (n ? `<i class="on" style="--c:${n.c}"><small>4</small>${n.i} ${n.n}</i>` : "")));
   }
@@ -29579,7 +30027,11 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       s = `<b class="bl">${a}<small>insan</small></b><span>${n}</span><b class="zg">${t.length - a}<small>zombi</small></b>`;
     } else if (i.team) s = `<b class="bl">${yl[0]}</b><span>${n}</span><b class="or">${yl[1]}</b>`;
     else if (i.br) s = `<b>${t.filter((a) => a.al).length}</b><span>kaldı</span>`;
-    else {
+    else if (le == "duel" && t.length == 2 && Jt.get(Ht)) {
+      let a = Jt.get(Ht),
+        o = t.find((l) => l !== a);
+      s = `<b class="bl">${a.k}<small>sen</small></b><span>${n}</span><b class="or">${o.k}<small>${as(o.name)}</small></b>`;
+    } else {
       let o = Jt.get(Ht),
         l = o ? t.filter((c) => c.k > o.k).length + 1 : 0;
       s = `<b>${o ? o.k : 0}${md ? `<small>/${md}</small>` : "<small>öldürme</small>"}</b><span>${n}</span><b>${l || "-"}.<small>sıra</small></b>`;
@@ -29592,7 +30044,17 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         (r.className = rn[4] ? "a" : a < 10 ? "s" : ""),
         (r.textContent = rn[4] ? "BÖLGE DARALIYOR" : `Bölge ${Math.max(0, Math.ceil(a))} sn sonra daralıyor`),
         (H("zw").style.display = D.al && Math.hypot(D.x - rn[0], D.z - rn[1]) > rn[2] ? "block" : "none"));
-    } else ((r.style.display = "none"), (H("zw").style.display = "none"));
+    } else {
+      ((r.style.display = "none"), (H("zw").style.display = "none"));
+      let o = i.gg && Jt.get(Ht),
+        l = o && $o[o.k + 1];
+      o &&
+        l != null &&
+        o.k + 1 < $o.length &&
+        ((r.style.display = ""),
+        (r.className = ""),
+        (r.textContent = l == 2 ? "Sıradaki: Bıçak (son silah!)" : "Sıradaki: " + Lt[l].n));
+    }
     H("board").classList.contains("on") && Sl(1);
   }
   function Sl(i) {
@@ -29753,7 +30215,12 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         (H("fps").textContent = N.set.fps ? Math.round(ad) + " FPS" : ""),
         Yt == "game" && !document.hidden && ad < 33 && N.set.q > 0 && !window.__test
           ? ++od > 4 && ((od = 0), N.set.q--, Si(), Sh(), q0(), bn("Akıcılık için grafik düşürüldü", "#9aa6c4"))
-          : (od = 0)),
+          : (od = 0),
+        Yt == "game" && !document.hidden && N.set.q == 0 && !window.__test
+          ? ad < 36 && drs > 0.6
+            ? ++drd > 3 && ((drd = 0), (dru = 0), (drs = Math.max(0.6, drs - 0.15)), Sh())
+            : ((drd = 0), ad > 52) && drs < 1 && ++dru > 6 && ((dru = 0), (drs = Math.min(1, drs + 0.1)), Sh())
+          : 0),
       _t)
     )
       for (let n of gl) n.cl && (n.position.x = ((We.uT.value * 1.2) % 200) - 100);
@@ -29799,12 +30266,14 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     }
     (mn.info.reset(),
       si
-        ? si.render(i)
+        ? (si.vmp && (si.vmp.enabled = !Tp), si.render(i))
         : ((mn.autoClear = !0),
           mn.render(ie, Ct),
           pt.visible &&
+            !Tp &&
             Yt == "game" &&
-            ((mn.autoClear = !1), mn.clearDepth(), mn.render(Mo, oo), (mn.autoClear = !0))));
+            ((mn.autoClear = !1), mn.clearDepth(), mn.render(Mo, oo), (mn.autoClear = !0))),
+      fxTick());
   }
   var q0 = () => {
     if (Yt != "game" || !yr) return;
@@ -29828,7 +30297,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       }
       (EM(p, i), (p.mel = Math.max(0, (p.mel || 0) - i * 3)));
       let g = p.ch;
-      if ((g.g.position.set(p.x, p.y, p.z), (g.g.rotation.y = p.yaw), g.setGun(p.w, p.kn), p.fl & 128)) {
+      if ((g.g.position.set(p.x, p.y, p.z), (g.g.rotation.y = p.yaw), g.setGun(p.w, chK(p.kn, p.name), p.name), p.fl & 128)) {
         p.dz || ((p.dz = 1), ct("dash", [p.x, p.y + 1, p.z]));
         for (let M = 0; M < 3; M++)
           gn(
@@ -29931,7 +30400,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     let l = e && Wi && t.k != "melee" && fe <= 0;
     ((sn = St(sn + (l ? i / (t.scope ? 0.2 : 0.14) : -i / 0.12), 0, 1)), (ra = Math.max(0, ra - i * (Sn ? 1.1 : 3.2))));
     let c = Math.exp(-(Sn && t.auto ? 3.2 : 8) * i);
-    if (((fh *= c), (dh *= c), N.set.aim && e && !Rn && qe == "play")) {
+    if (((fh *= c), (dh *= c), N.set.aim && rAA() && e && !Rn && qe == "play")) {
       let p = N.set.aim,
         g = go(),
         d = (p == 2 ? 0.2 : 0.13) * (t.scope && sn > 0.5 ? 0.45 : 1),
@@ -29966,8 +30435,8 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         M && M.t < d && ((d = M.t), (u = v));
       }
       (u && _t.ray(...p, ...g, d) && (u = null),
-        (Xe.slow = u ? 0.55 : 1),
-        N.set.auto && u && !(t.scope && sn < 0.6) && !(t.spl && d < 5) && ((h = 1), (Ds = 1)));
+        (Xe.slow = u && rAA() ? 0.55 : 1),
+        N.set.auto && rAF() && u && !(t.scope && sn < 0.6) && !(t.spl && d < 5) && ((h = 1), (Ds = 1)));
     }
     if (fe < 0) ((fe += i), fe >= 0 && ((fe = 0), Al()));
     else if (fe > 0 && ((fe -= i), fe <= 0)) {
@@ -30026,8 +30495,37 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         Ct.rotation.set(ri + dh + (Q() - 0.5) * f, Me + fh + Math.PI + (Q() - 0.5) * f, Ct.rl));
       let v =
         N.set.fov * (t.scope ? Ft(1, t.ads, sn) : Ft(1, t.ads || 1, sn)) + St(g - 8, 0, 6) * 1.1 + (D.da > 0 ? 9 : 0);
-      Ct.fv = Ft(Ct.fv || v, v, Math.min(1, 16 * i));
+      if (((Ct.fv = Ft(Ct.fv || v, v, Math.min(1, 16 * i))), (Tp = Cv && !Rn && Yt == "game" && !(Lt[Vn()].scope && sn > 0.5) ? Cv : 0))) {
+        let M = N.skin + "|" + xh(di);
+        ((!Sv || Sv.key !== M) && (Sv && ie.remove(Sv.g), (Sv = new Ts(N.skin, xh(di))), ie.add(Sv.g)),
+          (Sv.g.visible = !0),
+          Sv.g.position.set(D.x, D.y, D.z),
+          (Sv.g.rotation.y = Me),
+          Sv.setGun(Vn(), N.kn, N.name),
+          Sv.pose(i, [D.vx, D.vz], Math.sign(D.vx * Math.sin(Me) + D.vz * Math.cos(Me)), ri, {
+            air: !D.gr,
+            slide: D.sl > 0,
+            crouch: D.h < 1.5,
+            melee: 0,
+            rl: fe > 0,
+            eq: 0,
+          }),
+          es && Sv.ges(es.i, es.t, Vr[es.i].d));
+        let y = Math.sin(Me),
+          A = Math.cos(Me),
+          _ =
+            Tp == 1
+              ? [-Math.sin(Me) * Math.cos(ri) * 3 - A * 0.85, -Math.sin(ri) * 3 + 0.5, -A * Math.cos(ri) * 3 + y * 0.85]
+              : [y * 2.6, 0.12, A * 2.6],
+          T = Math.hypot(..._),
+          C = _t.ray(p[0], p[1], p[2], _[0] / T, _[1] / T, _[2] / T, T),
+          b = Math.max(0.3, (C ? C.t : T) - 0.25) / T;
+        (Ct.position.set(p[0] + _[0] * b, p[1] + _[1] * b, p[2] + _[2] * b),
+          Tp == 2 && (Ct.lookAt(p[0], p[1] - 0.1, p[2]), (Ct.fv = 70)));
+      } else Sv && (Sv.g.visible = !1);
     } else {
+      Tp = 0;
+      Sv && (Sv.g.visible = !1);
       let p = ph && Jt.get(ph);
       if (
         ((!p || !p.al || Ls) &&
@@ -30110,10 +30608,17 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("rel").style.display = fe > 0 ? "block" : "none"),
       fe > 0 && (H("rel").firstChild.style.width = (1 - fe / t.rel) * 100 + "%"),
       H("dead").classList.toggle("on", !D.al && qe != "end" && (ul > 0 || Ls)),
+      document.body.classList.toggle("spec", !D.al && !!Ls && qe != "end"),
       (H("rs").textContent =
         !D.al && qe != "end"
           ? Ls
-            ? "İzliyorsun"
+            ? "İzliyorsun" +
+              (Ct.sp && Jt.get(Ct.sp) ? ": " + Jt.get(Ct.sp).name : "") +
+              ([...Jt.values()].filter((n) => n.al && n.id !== Ht).length > 1
+                ? be
+                  ? " · değiştirmek için dokun"
+                  : " · değiştirmek için tıkla"
+                : "")
             : ul > 0
               ? `${ul.toFixed(1)} sn sonra doğacaksın`
               : ""
@@ -30222,7 +30727,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     ) {
       (document.exitPointerLock && document.exitPointerLock(),
         (H("pcode").innerHTML = on
-          ? `Oda kodu <b>${on}</b> <button class="b" id="p-inv" style="display:inline-block;width:auto;padding:7px 13px;font-size:14px;vertical-align:middle">Davet linkini ${be ? "gönder" : "kopyala"}</button><small>${wl == "lan" ? "Aynı Wi-Fi: " + location.host : "İnternet odası"}</small>`
+          ? `Oda kodu <b>${as(on)}</b> <button class="b" id="p-inv" style="display:inline-block;width:auto;padding:7px 13px;font-size:14px;vertical-align:middle">Davet linkini ${be ? "gönder" : "kopyala"}</button><small>${wl == "lan" ? "Aynı Wi-Fi: " + location.host : "İnternet odası"}</small>`
           : "<small>Botlarla tek başına oynuyorsun</small>"),
         H("p-inv") && (H("p-inv").onclick = bM),
         (H("pbot").style.display = Je ? "" : "none"),
@@ -30257,16 +30762,17 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     (dM(),
       (H("lvl").innerHTML =
         `<s class="lv">${N.lv}</s><div><span>Seviye ${N.lv}</span><small>${N.xp}/${Zo(N.lv)} XP · sonraki seviye +${Ko} SC</small><i><u style="width:${(N.xp / Zo(N.lv)) * 100}%"></u></i></div>`),
-      document.querySelectorAll(".coins").forEach((i) => (i.textContent = N.coins)),
+      document.querySelectorAll(".coins").forEach((i) => (i.textContent = N.coins.toLocaleString(LGL))),
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${6}.2`));
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${6}.5`),
+      mReady && mEnter());
   }
   function Cl(i = "w") {
     (Yt == "game" ? H("p-shop").classList.add("on") : ls("shop"),
       document.querySelectorAll("#tabs button").forEach((s) => s.classList.toggle("on", s.dataset.t == i)),
-      document.querySelectorAll(".coins").forEach((s) => (s.textContent = N.coins)));
+      document.querySelectorAll(".coins").forEach((s) => (s.textContent = N.coins.toLocaleString(LGL))));
     let t = H("items");
     t.innerHTML = "";
     let e = (s, r, a, o, l, c, h, u, f) => {
@@ -30275,7 +30781,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         m.style.setProperty("--c", a),
         (m.innerHTML = `<canvas width="220" height="120"></canvas><b>${s}</b><small>${r}</small>`));
       let x = document.createElement("button");
-      ((x.textContent = l ? "Kuşanıldı" : o ? "Kuşan" : c + " SC"),
+      ((x.textContent = l ? "Kuşanıldı" : o ? "Kuşan" : c.toLocaleString(LGL) + " SC"),
         (x.className = l ? "ok" : o ? "" : "buy"),
         (x.disabled = !o && N.coins < c),
         (x.onclick = () => {
@@ -30304,8 +30810,10 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           (r) => th(r, hn(s.id), s.id),
         );
     i == "b" &&
-      en.forEach((s, r) =>
-        e(
+      en.forEach(
+        (s, r) =>
+          (s.ch == null || N.knives.includes(r)) &&
+          e(
           s.n,
           s.d,
           s.c,
@@ -30339,7 +30847,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
               let c = l.createLinearGradient(40, 0, 180, 0);
               (r.c.forEach((h, u) => c.addColorStop(r.c.length > 1 ? u / (r.c.length - 1) : 0, h)),
                 (l.fillStyle = c),
-                l.fillText((N.name || "İsmin").slice(0, 10), 110, 62));
+                l.fillText((N.name || L("İsmin", "Name")).slice(0, 10), 110, 62));
             } else
               for (let c = 0; c < 46; c++) {
                 let h = c * 2.4,
@@ -30406,7 +30914,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
                 : i == "s"
                   ? "Öldürme efekti, atılma izi ve isim rengi. Odadaki herkes görür."
                   : ""),
-      Le && (i == "b" ? Le.setGun(2, N.kn) : Le.setGun(N.eqp)));
+      Le && (i == "b" ? Le.setGun(2, N.kn, N.name) : Le.setGun(N.eqp)));
   }
   var ni = null,
     hd = {};
@@ -30554,10 +31062,10 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       ct("ui"),
       (Ue.priv = 0),
       ls("setup"),
-      (H("sgo").onclick = ca(async () => Fd({ ...Ue }))),
+      (H("sgo").onclick = ca(async () => Fd({ ...Ue, aa: 1, af: 1 }))),
       (H("sgo").textContent = "Başla"),
       (H("st").textContent = "Botlarla oyna"),
-      (H("privr").style.display = "none"));
+      (H("privr").style.display = H("aar").style.display = H("afr").style.display = "none"));
   });
   qn("m-host", () => {
     (Ui(),
@@ -30566,7 +31074,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("sgo").onclick = ca(() => El({ ...Ue }))),
       (H("sgo").textContent = "Odayı kur"),
       (H("st").textContent = "Oda kur"),
-      (H("privr").style.display = ""));
+      (H("privr").style.display = H("aar").style.display = H("afr").style.display = ""));
   });
   qn("m-rooms", () => {
     (Ui(), ct("ui"), J0());
@@ -30621,7 +31129,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
   });
   qn("p-new", () => {
     Je &&
-      ((yt.o = { ...yt.o, ...Ue }),
+      ((yt.o = { ...yt.o, ...Ue, ...(At ? {} : { aa: 1, af: 1 }) }),
       So(0),
       yt.start(Ue.mode, Ue.mode == "br" ? 4 : Ue.map),
       At && At.info && At.info(mh()),
@@ -30663,6 +31171,22 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       ],
       ...Kr("priv"),
     ),
+    Fi(
+      "o-aa",
+      [
+        [1, "İzin ver"],
+        [0, "Kapalı"],
+      ],
+      ...Kr("aa"),
+    ),
+    Fi(
+      "o-af",
+      [
+        [1, "İzin ver"],
+        [0, "Kapalı"],
+      ],
+      ...Kr("af"),
+    ),
     Fi("q-mode", w0, ...Kr("mode")),
     Fi("q-map", E0, ...Kr("map")),
     Fi(
@@ -30702,7 +31226,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     ],
     () => N.set.q,
     (i) => {
-      ((N.set.q = i), Si(), Sh(), Yt == "game" ? q0() : qd());
+      ((N.set.q = i), (drs = 1), Si(), Sh(), Yt == "game" ? q0() : qd());
     },
   );
   Fi(
@@ -30765,7 +31289,7 @@ Bundan sonra oyunu ana ekrandaki ikonundan aç.`,
           );
         }),
       (H("sv-c").onclick = async () => {
-        let n = "AS3D" + btoa(unescape(encodeURIComponent(JSON.stringify(N))));
+        let n = "AS3D2" + svPack(JSON.stringify(N), "ex");
         try {
           (await navigator.clipboard.writeText(n),
             bn("Kayıt kopyalandı", "#8fffb6"),
@@ -30782,16 +31306,21 @@ Bundan sonra oyunu ana ekrandaki ikonundan aç.`,
         } catch {}
         if ((/^\s*AS3D/.test(n) || (n = prompt("Kopyaladığın kaydı buraya yapıştır:") || ""), (n = n.trim()), !n))
           return;
-        let s = null;
+        let s = null,
+          l0 = 0;
         try {
-          s = JSON.parse(decodeURIComponent(escape(atob(n.slice(4)))));
+          s = n.startsWith("AS3D2") ? svOpen(n.slice(5), "ex") : ((l0 = 1), JSON.parse(decodeURIComponent(escape(atob(n.slice(4))))));
         } catch {}
+        s &&
+          l0 &&
+          typeof s.coins == "number" &&
+          ((s.coins = Math.min(s.coins, s.eco === 2 ? 15e4 : 12500)), (s.lv = Math.min(+s.lv || 1, 40)), (s.xp = 0));
         if (!n.startsWith("AS3D") || !s || typeof s.coins != "number" || !s.set) {
           Gi("Bu bir oyun kaydı değil. Önce diğer yerde Ayarlar’dan “Kaydı kopyala”ya bas.");
           return;
         }
         confirm(`Buradaki kaydın yerine bu gelsin mi?
-Seviye ${s.lv || 1} · ${s.coins} SC`) && (localStorage.setItem(Ld, JSON.stringify(s)), location.reload());
+Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       }),
       "serviceWorker" in navigator &&
         isSecureContext &&
@@ -30823,10 +31352,10 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (localStorage.setItem(Ld, JSON.stringi
           (N.coins += r),
           Si(),
           (e.value = ""),
-          document.querySelectorAll(".coins").forEach((a) => (a.textContent = N.coins)),
+          document.querySelectorAll(".coins").forEach((a) => (a.textContent = N.coins.toLocaleString(LGL))),
           ct("coin"),
           Gi(`Kod kabul edildi!
-+${r.toLocaleString("tr-TR")} SC hesabına eklendi.`));
++${r.toLocaleString(LGL)} SC hesabına eklendi.`));
       }
     }),
       H("cd-i").addEventListener("keydown", (e) => {
@@ -30837,9 +31366,71 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (localStorage.setItem(Ld, JSON.stringi
   Sh();
   qd();
   ls("menu");
+  // Google AdSense yayıncı kimliği ("ca-pub-..."). Reklam onayı gelince buraya yazılır; boşken reklam butonu gizli kalır.
+  var ADC = "",
+    Adv = { ok: 0, busy: 0 },
+    adUi = () => {
+      let i = H("m-ad");
+      if (!i) return;
+      let t = Math.max(0, (N.adT || 0) + 18e4 - Date.now());
+      ((i.style.display = Adv.ok ? "" : "none"),
+        (i.disabled = t > 0 || !!Adv.busy),
+        (i.innerHTML =
+          t > 0
+            ? `🎬 Reklam izle<small>${Math.ceil(t / 6e4)} dk sonra tekrar</small>`
+            : "🎬 Reklam izle<small>+2.500 SC kazan</small>"));
+    };
+  if (ADC) {
+    let i = document.createElement("script");
+    ((i.async = !0),
+      (i.crossOrigin = "anonymous"),
+      (i.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADC),
+      i.setAttribute("data-ad-frequency-hint", "30s"),
+      document.head.append(i),
+      (window.adsbygoogle = window.adsbygoogle || []),
+      (window.adBreak = window.adConfig = function (t) {
+        adsbygoogle.push(t);
+      }),
+      adConfig({
+        preloadAdBreaks: "on",
+        sound: "on",
+        onReady: () => {
+          ((Adv.ok = 1), adUi());
+        },
+      }));
+  }
+  (setInterval(adUi, 15e3),
+    H("m-ad") &&
+      (H("m-ad").onclick = () => {
+        !Adv.ok ||
+          Adv.busy ||
+          (N.adT || 0) + 18e4 > Date.now() ||
+          ((Adv.busy = 1),
+          adUi(),
+          adBreak({
+            type: "reward",
+            name: "sc_odul",
+            beforeAd: () => {
+              $r && ($r.gain.value = 0);
+            },
+            afterAd: () => {
+              $r && ($r.gain.value = l0);
+            },
+            beforeReward: (i) => i(),
+            adDismissed: () => bn("Reklam bitmeden kapatıldı", "#ff6a89"),
+            adViewed: () => {
+              ((N.adT = Date.now()), na(2500, "reklam", null, 1));
+            },
+            adBreakDone: (i) => {
+              ((Adv.busy = 0),
+                i && i.breakStatus && !/viewed|dismissed/.test(i.breakStatus) && bn("Şu an reklam yok, biraz sonra dene", "#ffcf6b"),
+                adUi());
+            },
+          }));
+      }));
   var A0 = new URLSearchParams(location.search).get("oda");
   if (A0) {
-    let i = A0.toUpperCase().slice(0, 4);
+    let i = A0.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
     ((H("jc").value = i),
       (H("m-quick").innerHTML = `${as(i)} odasına gir<small>Arkadaşın seni davet etti</small>`),
       (H("m-quick").onclick = ca(async () => {
@@ -30928,6 +31519,840 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (localStorage.setItem(Ld, JSON.stringi
       },
     });
   requestAnimationFrame(W0);
+  // ===== Arena Strike 3D: sıralama, dönem, davet, günlük ödül, klip, şampiyon kılıcı =====
+  var SV = { co: null, p: null },
+    srvT = () => Date.now() + (SV.co || 0),
+    srvSync = () =>
+      SV.co != null
+        ? Promise.resolve(!0)
+        : SV.p ||
+          (SV.p = (async () => {
+            if (!/^http/.test(location.protocol)) return ((SV.co = 0), !0);
+            for (let i = 0; i < 2; i++)
+              try {
+                let t = Date.now(),
+                  e = await fetch(location.pathname + "?saat=" + t, { method: "HEAD", cache: "no-store" }),
+                  n = Date.now(),
+                  s = Date.parse(e.headers.get("date"));
+                if (isFinite(s)) return ((SV.co = s + 500 - (t + n) / 2), !0);
+              } catch {}
+            return ((SV.p = null), !1);
+          })()),
+    SZ = (i) => {
+      let t = new Date(i);
+      return Math.max(1, (t.getUTCFullYear() - 2027) * 4 + ((t.getUTCMonth() / 3) | 0) + 1);
+    },
+    SZend = (i) => Date.UTC(2027 + ((i / 4) | 0), (i % 4) * 3, 1),
+    SZbeg = (i) => (i <= 1 ? Date.UTC(2026, 11, 1) : SZend(i - 1)),
+    gift = (i, t, e) => {
+      ((N.coins += i),
+        e && (N.lv += e),
+        Si(),
+        ct("coin"),
+        bn(`+${i.toLocaleString(LGL)} SC · ${t}`, "#ffcf6b"),
+        document.querySelectorAll(".coins").forEach((n) => (n.textContent = N.coins.toLocaleString(LGL))),
+        Yt != "game" && sb());
+    },
+    dayN = () => Math.floor((srvT() + 108e5) / 864e5),
+    pName = () => (N.name || "").trim() || L("Savaşçı", "Warrior");
+  // --- Firestore ---
+  var fbP = null;
+  function fbL() {
+    return (
+      fbP ||
+      (fbP = (async () => {
+        if (!window.firebase || !firebase.firestore) {
+          let i = "https://www.gstatic.com/firebasejs/12.16.0/firebase-";
+          (window.firebase || (await f0(i + "app-compat.js")), await f0(i + "firestore-compat.js"));
+        }
+        return (firebase.apps.length || firebase.initializeApp(lM), firebase.firestore());
+      })().catch((i) => {
+        throw ((fbP = null), i);
+      }))
+    );
+  }
+  var LBK = "lb7|",
+    lbSig = (i, t) => sgH([i, t.n, t.p, t.k, t.w, t.g, t.s].join("|") + sgK(LBK)),
+    lbOk = (i, t, e) => {
+      if (!t || typeof t.n != "string" || t.h !== lbSig(i, t)) return !1;
+      let { p: n, k: s, w: r, g: a } = t;
+      if (![n, s, r, a].every((o) => Number.isInteger(o) && o >= 0) || n > s * 10 + r * 50 || s > a * 60 || r > a || n > a * 600) return !1;
+      if (e) {
+        let o = Math.max(1, (Math.min(srvT(), SZend(e)) - SZbeg(e)) / 864e5 + 1);
+        if (a > o * 400) return !1;
+      }
+      return !0;
+    },
+    lbC = {},
+    lbGet = async (i, t) => {
+      let e = lbC[i];
+      if (e && Date.now() - e.t < 18e4) return e.l;
+      let n = await (await fbL()).collection(i).orderBy("p", "desc").limit(40).get(),
+        s = [];
+      return (
+        n.forEach((r) => {
+          let a = r.data();
+          lbOk(r.id, a, t) && s.push({ id: r.id, ...a });
+        }),
+        (lbC[i] = { t: Date.now(), l: s }),
+        s
+      );
+    },
+    lbT = 0,
+    lbPush = async (i) => {
+      if (!i && Date.now() - lbT < 2e4) return;
+      if (((lbT = Date.now()), !(await srvSync()))) return;
+      let t = await fbL(),
+        e = SZ(srvT()),
+        n = pName().slice(0, 14),
+        s = { n, p: N.wp | 0, k: N.wk | 0, w: N.ww | 0, g: N.wg | 0, s: 0, lv: N.lv | 0, c: N.con.nc | 0, t: Math.round(srvT()) },
+        o = firebase.firestore.FieldValue.serverTimestamp();
+      if (((s.h = lbSig(pid(), s)), s.g > 0 && (await t.collection("asW").doc(pid()).set({ ...s, ts: o })), N.sz && N.sz.s == e && N.sz.g > 0)) {
+        let r = { n, p: N.sz.p, k: N.sz.k, w: N.sz.w, g: N.sz.g, s: e, lv: N.lv | 0, c: N.con.nc | 0, t: Math.round(srvT()) };
+        ((r.h = lbSig(pid(), r)), await t.collection("asS" + e).doc(pid()).set({ ...r, ts: o }));
+      }
+    };
+  // --- Maç sonu puanı ---
+  var mT0 = 0;
+  function lbEnd(i, t) {
+    let e = Date.now() - mT0;
+    if (mT0 && e < 4e4) return 0;
+    let n = Math.max(0, Math.min(60, i | 0)),
+      s = Math.min(600, n * 10 + (t ? 50 : 0));
+    if (
+      ((N.wp = (N.wp | 0) + s),
+      (N.wk = (N.wk | 0) + n),
+      (N.ww = (N.ww | 0) + (t ? 1 : 0)),
+      (N.wg = (N.wg | 0) + 1),
+      SV.co != null)
+    ) {
+      let r = SZ(srvT());
+      ((!N.sz || N.sz.s != r) && (N.sz && N.sz.g && ((N.szh = N.szh || {})[N.sz.s] = N.sz.p), (N.sz = { s: r, p: 0, k: 0, w: 0, g: 0 })),
+        (N.sz.p += s),
+        (N.sz.k += n),
+        (N.sz.w += t ? 1 : 0),
+        N.sz.g++);
+    }
+    return (
+      N.rf && !N.rfd && ((N.rfd = 1), gift(5e3, L("davet ödülü", "invite reward")), (N.rfp = 1)),
+      Si(),
+      lbPush(1).catch(() => {}),
+      invSend(),
+      s
+    );
+  }
+  // --- Davet ---
+  {
+    let i = new URLSearchParams(location.search).get("ref");
+    i &&
+      /^[a-z0-9]{6,24}$/.test(i) &&
+      i != so &&
+      i != pid() &&
+      !N.rf &&
+      !(N.wg > 0) &&
+      !(N.st.g > 0) &&
+      ((N.rf = i), Si());
+  }
+  var invLink = () => location.origin + location.pathname + "?ref=" + pid(),
+    invSend = async () => {
+      if (!N.rfp || !N.rf) return;
+      try {
+        if (!(await srvSync())) return;
+        let i = { r: N.rf, n: pName().slice(0, 14), t: Math.round(srvT()) };
+        ((i.h = sgH([pid(), i.r, i.n].join("|") + sgK("inv"))), await (await fbL()).collection("asInv").doc(pid()).set(i), (N.rfp = 0), Si());
+      } catch {}
+    },
+    invT = 0,
+    invCheck = async () => {
+      if (Date.now() - invT < 3e5) return;
+      invT = Date.now();
+      try {
+        let i = await (await fbL()).collection("asInv").where("r", "==", pid()).limit(30).get();
+        N.inv = Array.isArray(N.inv) ? N.inv : [];
+        let t = [];
+        (i.forEach((e) => {
+          let n = e.data();
+          e.id != pid() && !N.inv.includes(e.id) && n && n.h === sgH([e.id, n.r, n.n].join("|") + sgK("inv")) && t.push([e.id, n.n]);
+        }),
+          t.forEach(([e, n]) => {
+            N.inv.length < 10 && (N.inv.push(e), gift(5e3, L(`arkadaşın ${n} katıldı`, `your friend ${n} joined`)));
+          }));
+      } catch {}
+    };
+  // --- Günlük ödül ---
+  var DLY = [2e3, 3e3, 4e3, 5e3, 7500, 1e4, 25e3],
+    dlNext = () => {
+      let i = N.dl || { d: 0, s: 0 },
+        t = dayN();
+      return t <= i.d ? null : t == i.d + 1 ? (i.s % 7) + 1 : 1;
+    },
+    dlShown = 0,
+    dlUi = () => {
+      let i = H("m-day");
+      if (!i) return;
+      let t = SV.co != null && dlNext();
+      ((i.style.display = SV.co != null ? "" : "none"), i.classList.toggle("hot", !!t));
+      i.innerHTML = t ? L("📅 Günlük ödül<small>Hazır!</small>", "📅 Daily reward<small>Ready!</small>") : L("📅 Günlük ödül<small>Yarın tekrar gel</small>", "📅 Daily reward<small>Come back tomorrow</small>");
+    },
+    dlOpen = async () => {
+      (ct("ui"), ls("day"));
+      let i = H("dlb");
+      if (((i.innerHTML = `<p class="meta">${L("Saat kontrol ediliyor...", "Checking the time...")}</p>`), !(await srvSync()))) {
+        i.innerHTML = `<p class="meta">${L("Günlük ödül için internet gerekli.", "The daily reward needs an internet connection.")}</p>`;
+        return;
+      }
+      let t = dlNext(),
+        e = N.dl ? N.dl.s : 0;
+      i.innerHTML =
+        `<div class="dly">${DLY.map((s, r) => `<div class="${t ? (r + 1 < t ? "got" : r + 1 == t ? "now" : "") : r + 1 <= e ? "got" : ""}"><small>${L("Gün", "Day")} ${r + 1}</small><b>${s.toLocaleString(LGL)}</b><span>SC</span></div>`).join("")}</div>` +
+        `<p class="meta">${L("Her gün gir, seriyi bozma. 7. gün büyük ödül! Bir gün kaçırırsan seri 1. günden başlar.", "Come in every day and keep the streak. Day 7 is the big one! Miss a day and the streak starts over.")}</p>` +
+        (t
+          ? `<button class="b pri" id="dlg" style="text-align:center">${L("Ödülü al", "Claim")}: +${DLY[t - 1].toLocaleString(LGL)} SC</button>`
+          : `<p class="meta" style="color:var(--g)">${L("Bugünün ödülünü aldın. Yarın tekrar gel!", "You claimed today's reward. Come back tomorrow!")}</p>`);
+      H("dlg") &&
+        (H("dlg").onclick = () => {
+          let s = dlNext();
+          s && ((N.dl = { d: dayN(), s }), gift(DLY[s - 1], L(`${s}. gün ödülü`, `day ${s} reward`)), ns(`+${DLY[s - 1].toLocaleString(LGL)} SC`, L(`${s}. gün`, `Day ${s}`), "#ffcf6b", 1.6), dlOpen(), dlUi());
+        });
+    };
+  // --- Dönem ödülleri ve şampiyonlar ---
+  var CHK = "as3d_ch",
+    chMap = (() => {
+      try {
+        return JSON.parse(localStorage.getItem(CHK)) || {};
+      } catch {
+        return {};
+      }
+    })(),
+    chOk = (i, t) => {
+      let e = en[i];
+      if (!e || e.ch == null) return !0;
+      let n = chMap[e.ch];
+      return !!n && n[0] && String(t || "").trim().toLowerCase() == String(n[0].n).trim().toLowerCase();
+    },
+    chK = (i, t) => (chOk(i | 0, t) ? i | 0 : 0),
+    szRes = async (i) => {
+      if (chMap[i]) return chMap[i];
+      let t = (await lbGet("asS" + i, i)).filter((e) => e.s == i && e.t < SZend(i) + 6e5).slice(0, 3).map((e) => ({ id: e.id, n: e.n, p: e.p }));
+      return ((chMap[i] = t), localStorage.setItem(CHK, JSON.stringify(chMap)), t);
+    },
+    szBusy = 0,
+    szCheck = async () => {
+      if (szBusy || !(await srvSync())) return;
+      szBusy = 1;
+      try {
+        let i = SZ(srvT());
+        N.sz && N.sz.s != i && N.sz.g && (((N.szh = N.szh || {})[N.sz.s] = N.sz.p), (N.sz = { s: i, p: 0, k: 0, w: 0, g: 0 }), Si());
+        N.scl = Array.isArray(N.scl) ? N.scl : [];
+        for (let t = 1; t < i; t++) {
+          if (srvT() < SZend(t) + 9e5) continue;
+          let e = await szRes(t);
+          if (!N.szh || N.szh[t] == null || N.scl.includes(t)) continue;
+          N.scl.push(t);
+          let n = e.findIndex((s) => s.id == pid());
+          if (n == 0) {
+            let s = SZ0 + t - 1;
+            (N.knives.includes(s) || N.knives.push(s),
+              (N.kn = s),
+              gift(15e4, L(`Dönem ${t} şampiyonu`, `Season ${t} champion`), 5),
+              setTimeout(() => szWin(t), 600));
+          } else
+            n == 1 || n == 2
+              ? gift(n == 1 ? 75e3 : 4e4, L(`Dönem ${t}: ${n + 1}. oldun`, `Season ${t}: you placed ${n + 1}`), n == 1 ? 2 : 1)
+              : Si();
+        }
+      } catch {}
+      szBusy = 0;
+    },
+    szWin = (i) => {
+      (ls("win"), ct("win"));
+      let t = SZ0 + i - 1;
+      ((H("wnt").textContent = L(`DÖNEM ${i} ŞAMPİYONU`, `SEASON ${i} CHAMPION`)),
+        (H("wns").textContent = L(
+          `Tebrikler ${pName()}! Adının yazılı olduğu ${en[t].n} artık senin. +150.000 SC ve +5 seviye kazandın.`,
+          `Congratulations ${pName()}! The ${en[t].n} with your name on it is yours. You earned +150,000 SC and +5 levels.`,
+        )),
+        (H("wncv").getContext("2d").clearRect(0, 0, 220, 120), th(H("wncv"), hn("k" + t), "k" + t)));
+    };
+  // --- Sıralama paneli ---
+  var lbTab = "s",
+    lbDraw = async () => {
+      let i = H("lbl"),
+        t = SV.co != null ? SZ(srvT()) : null;
+      (document.querySelectorAll("#lbt button").forEach((e) => e.classList.toggle("on", e.dataset.t == lbTab)),
+        (H("lbz").style.display = lbTab == "s" ? "" : "none"),
+        (i.innerHTML = `<p class="meta">${L("Yükleniyor...", "Loading...")}</p>`));
+      try {
+        if (!(await srvSync())) throw Error();
+        t = SZ(srvT());
+        let e = Math.max(0, SZend(t) - srvT()),
+          n = (e / 864e5) | 0,
+          s = ((e % 864e5) / 36e5) | 0,
+          r = SZ0 + t - 1;
+        ((H("lbsz").textContent = L(`Dönem ${t} · ${szName(t)}`, `Season ${t} · ${szName(t)}`)),
+          (H("lbse").textContent = L(`Bitişe ${n} gün ${s} saat`, `Ends in ${n} days ${s} hours`)),
+          (H("lbrw").innerHTML = L(
+            `<b>1.</b> Adının yazılı olduğu <b style="color:${en[r].c}">${szName(t)} Şampiyon Kılıcı</b> + 150.000 SC + 5 seviye<br><b>2.</b> 75.000 SC + 2 seviye · <b>3.</b> 40.000 SC + 1 seviye`,
+            `<b>1st:</b> the <b style="color:${en[r].c}">${szName(t)} Champion Sword</b> with your name on it + 150,000 SC + 5 levels<br><b>2nd:</b> 75,000 SC + 2 levels · <b>3rd:</b> 40,000 SC + 1 level`,
+          )));
+        let a = H("lbcv");
+        a.k != r && ((a.k = r), a.getContext("2d").clearRect(0, 0, a.width, a.height), th(a, hn("k" + r), "k" + r));
+        let o = await lbGet(lbTab == "s" ? "asS" + t : "asW", lbTab == "s" ? t : 0),
+          l = o.findIndex((h) => h.id == pid()),
+          c = lbTab == "s" ? (N.sz && N.sz.s == t ? N.sz.p : 0) : N.wp | 0;
+        i.innerHTML =
+          (o.length
+            ? `<table class="lbt">${o
+                .slice(0, 30)
+                .map(
+                  (h, u) =>
+                    `<tr class="${h.id == pid() ? "me" : ""}"><td>${u < 3 ? ["🥇", "🥈", "🥉"][u] : u + 1}</td><td><s class="lv">${h.lv | 0 || 1}</s><span class="nc${h.c | 0}">${as(h.n)}</span></td><td>${(h.p | 0).toLocaleString(LGL)}</td></tr>`,
+                )
+                .join("")}</table>`
+            : `<p class="meta">${L("Henüz kimse yok. İlk maçını bitir, listeye gir!", "Nobody here yet. Finish a match to get on the list!")}</p>`) +
+          `<p class="meta">${L("Senin puanın", "Your points")}: <b>${c.toLocaleString(LGL)}</b>${l >= 0 ? ` · ${L("Sıran", "Your rank")}: <b>${l + 1}</b>` : c ? ` · ${L("Sıran", "Your rank")}: <b>30+</b>` : ""} · ${L("Öldürme 10 puan, galibiyet 50 puan", "Kill 10 points, win 50 points")}</p>`;
+      } catch {
+        i.innerHTML = `<p class="meta">${L("Sıralama yüklenemedi. İnternet bağlantını kontrol et.", "Could not load the leaderboard. Check your internet connection.")}</p>`;
+      }
+    };
+  // --- Klip ---
+  var Clp = { on: 0, rs: [], cv: null, cx: null, st: null, mt: "", ad: null, last: null };
+  function clpMime() {
+    if (!window.MediaRecorder) return "";
+    for (let i of ["video/mp4;codecs=avc1,mp4a", "video/webm;codecs=vp8,opus", "video/mp4", "video/webm"])
+      try {
+        if (MediaRecorder.isTypeSupported(i)) return i;
+      } catch {}
+    return "";
+  }
+  function clpOn() {
+    return N.set.clip != null ? !!N.set.clip : !(be && !N.set.q);
+  }
+  function clpStart() {
+    if (Clp.on || Clp.no) return;
+    let i = clpMime();
+    if (!i || !HTMLCanvasElement.prototype.captureStream) return void (Clp.no = 1);
+    try {
+      let t = Math.min(960, ia.width) & ~1,
+        e = Math.round((t * ia.height) / ia.width) & ~1,
+        n = Clp.cv || (Clp.cv = document.createElement("canvas"));
+      ((n.width = t), (n.height = e), (Clp.cx = n.getContext("2d")), (Clp.st = n.captureStream(30)));
+      try {
+        Ke && (Clp.ad || ((Clp.ad = Ke.createMediaStreamDestination()), $r.connect(Clp.ad)), Clp.st.addTrack(Clp.ad.stream.getAudioTracks()[0]));
+      } catch {}
+      ((Clp.mt = i), (Clp.on = 1), (Clp.t0 = Date.now()), clpRec(0), (Clp.tm = setTimeout(() => Clp.on && clpRec(1), 6e3)));
+    } catch {
+      Clp.no = 1;
+    }
+  }
+  function clpRec(i) {
+    let t = Clp.rs[i];
+    t && ((t.want = t.want || null), clearTimeout(t.tm), t.state != "inactive" && t.stop());
+    let e = new MediaRecorder(Clp.st, { mimeType: Clp.mt, videoBitsPerSecond: 3e6 }),
+      n = [];
+    ((e.ondataavailable = (s) => s.data && s.data.size && n.push(s.data)),
+      (e.onstop = () => e.want && e.want(new Blob(n, { type: Clp.mt.split(";")[0] }))),
+      e.start(1e3),
+      (e.t0 = Date.now()),
+      (Clp.rs[i] = e),
+      (e.tm = setTimeout(() => Clp.on && Clp.rs[i] === e && clpRec(i), 12e3)));
+  }
+  function clpStop() {
+    if (Clp.on) {
+      ((Clp.on = 0), clearTimeout(Clp.tm));
+      for (let i of Clp.rs) i && (clearTimeout(i.tm), i.state != "inactive" && i.stop());
+      Clp.rs = [];
+    }
+  }
+  function clpFrame() {
+    let i = Yt == "game" && clpOn() && !document.hidden && !(drs < 0.99);
+    if ((i && !Clp.on ? clpStart() : !i && Clp.on && clpStop(), !Clp.on)) return;
+    if (ad < 26 && Date.now() - Clp.t0 > 8e3) return void (clpStop(), (Clp.no = 1), bn(L("Akıcılık için klip kaydı kapatıldı", "Clip recording turned off for smoothness"), "#ffcf6b"));
+    let f = performance.now();
+    if (f - (Clp.lf || 0) < 31) return;
+    Clp.lf = f;
+    let t = Clp.cx,
+      e = Clp.cv.width,
+      n = Clp.cv.height;
+    t.drawImage(ia, 0, 0, e, n);
+    let s = Math.max(12, (n / 30) | 0);
+    ((t.font = `800 ${s}px system-ui,sans-serif`),
+      (t.textAlign = "right"),
+      (t.textBaseline = "bottom"),
+      (t.fillStyle = "rgba(0,0,0,.5)"),
+      t.fillText("ARENA STRIKE 3D · tanto81pro.github.io/Arena-Strike-3D", e - s * 0.6 + 2, n - s * 0.5 + 2),
+      (t.fillStyle = "#ffcf6b"),
+      t.fillText("ARENA STRIKE 3D · tanto81pro.github.io/Arena-Strike-3D", e - s * 0.6, n - s * 0.5));
+  }
+  function clpSave(i) {
+    if (!Clp.on || Clp.busy) return void (Clp.no || !clpMime() ? bn(L("Bu cihaz klip kaydını desteklemiyor", "This device can't record clips"), "#ff8a9b") : Clp.last ? clpShow(Clp.last) : bn(L("Klip kaydı kapalı. Ayarlar'dan aç.", "Clip recording is off. Turn it on in Settings."), "#ff8a9b"));
+    let t = Clp.rs.map((n, s) => [n, s]).filter(([n]) => n && n.state == "recording").sort((n, s) => n[0].t0 - s[0].t0)[0];
+    if (!t || Date.now() - t[0].t0 < 1500) return;
+    Clp.busy = 1;
+    let [e, n] = t;
+    ((e.want = (s) => {
+      ((Clp.busy = 0), (Clp.last = s), i ? i(s) : clpShow(s));
+    }),
+      clearTimeout(e.tm),
+      e.stop(),
+      setTimeout(() => Clp.on && clpRec(n), 50),
+      ct("ui"),
+      bn(L("🎬 Son 10 saniye kaydedildi", "🎬 Last 10 seconds saved"), "#8fffb6"));
+  }
+  function clpFile(i) {
+    let t = /mp4/.test(i.type) ? "mp4" : "webm";
+    return new File([i], `arena-strike-klip-${Date.now().toString(36)}.${t}`, { type: i.type });
+  }
+  function clpDown(i) {
+    let t = clpFile(i),
+      e = document.createElement("a");
+    ((e.href = URL.createObjectURL(t)), (e.download = t.name), document.body.append(e), e.click(), e.remove(), setTimeout(() => URL.revokeObjectURL(e.href), 6e4));
+  }
+  async function clpShare(i) {
+    let t = clpFile(i),
+      e = { files: [t], title: "Arena Strike 3D", text: L("Arena Strike 3D'de bak ne yaptım! Ücretsiz oyna: ", "Look what I did in Arena Strike 3D! Play free: ") + invLink() };
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [t] })) return void (await navigator.share(e));
+    } catch (n) {
+      if (n && n.name == "AbortError") return;
+    }
+    clpDown(i);
+  }
+  function clpShow(i) {
+    if (!be && Yt == "game" && !H("end").classList.contains("on")) return void (clpDown(i), bn(L("Klip indirildi", "Clip downloaded"), "#8fffb6"));
+    let t = H("clipc");
+    t.classList.add("on");
+    let e = t.querySelector("video");
+    (e.src && URL.revokeObjectURL(e.src), (e.src = URL.createObjectURL(i)), e.play().catch(() => {}), (t.blob = i));
+  }
+  // --- Şampiyon kılıcı görselleri ---
+  function chPlate(i, t) {
+    let e = i + "|" + t;
+    if (chTex[e]) return chTex[e];
+    let n = szTh(i),
+      s = document.createElement("canvas");
+    ((s.width = 512), (s.height = 64));
+    let r = s.getContext("2d"),
+      a = String(t || "").toUpperCase().slice(0, 14);
+    ((r.font = "900 46px system-ui,sans-serif"), (r.textAlign = "center"), (r.textBaseline = "middle"));
+    let o = Math.min(1, 470 / Math.max(1, r.measureText(a).width));
+    (r.translate(256, 34),
+      r.scale(o, 1),
+      (r.shadowColor = n.j),
+      (r.shadowBlur = 14),
+      (r.lineWidth = 7),
+      (r.strokeStyle = n.h),
+      r.strokeText(a, 0, 0),
+      (r.fillStyle = n.e),
+      r.fillText(a, 0, 0));
+    let l = new Or(s);
+    return ((l.colorSpace = wn), (chTex[e] = l));
+  }
+  function chAt(i, t, e) {
+    let n = en[t],
+      s = i.chg;
+    if (!n || n.ch == null) {
+      s && (s.visible = !1);
+      return;
+    }
+    if (!s) {
+      ((s = i.chg = new Ve()), i.add(s), chFx.push(s), (s.sp = []));
+      for (let a = 0; a < 2; a++) {
+        let o = new kt(new Ss(13 / 32, 2.1 / 32), new cn({ transparent: !0, depthWrite: !1, toneMapped: !1 }));
+        ((o.rotation.y = a ? -Math.PI / 2 : Math.PI / 2), o.position.set(a ? -0.3 / 32 : 0.3 / 32, 0, 10 / 32), (o.renderOrder = 2), s.add(o));
+      }
+      for (let a = 0; a < 8; a++) {
+        let o = new kt(Sr, new cn({ transparent: !0, depthWrite: !1, blending: Ri, toneMapped: !1 }));
+        (o.scale.setScalar(0.016), s.add(o), s.sp.push(o));
+      }
+    }
+    s.visible = !0;
+    let r = t + "|" + e;
+    if (s.key != r) {
+      s.key = r;
+      let a = szTh(n.ch),
+        o = chPlate(n.ch, e);
+      for (let l = 0; l < 2; l++) ((s.children[l].material.map = o), (s.children[l].material.needsUpdate = !0));
+      (s.sp.forEach((l, c) => l.material.color.set(a.f[c % a.f.length])), (s.th = a));
+    }
+  }
+  function chTick(i) {
+    for (let t of chFx) {
+      if (!t.visible || !t.parent || !t.parent.visible) continue;
+      let e = 0.75 + Math.sin(i * 4) * 0.25;
+      ((t.children[0].material.opacity = t.children[1].material.opacity = 0.85 + Math.sin(i * 3) * 0.15),
+        t.sp.forEach((n, s) => {
+          let r = (i * 0.45 + s / t.sp.length) % 1,
+            a = i * 5 + s * 2.1;
+          (n.position.set(Math.sin(a) * 0.035, Math.cos(a) * 0.07, (1 + r * 21) / 32), n.scale.setScalar(0.01 + 0.012 * Math.sin(r * Math.PI) * e), (n.material.opacity = Math.sin(r * Math.PI)));
+        }));
+    }
+  }
+  function chKill(i, t, e, n) {
+    let s = en[n];
+    if (!s || s.ch == null) return;
+    let r = szTh(s.ch).f;
+    (os(i, t + 1, e, 70, r, 7, 0.16, 2.2), os(i, t + 2.2, e, 30, r, 3, 0.1, 1.4));
+    for (let a = 0; a < 24; a++) {
+      let o = (a / 24) * Math.PI * 2;
+      gn(i, t + 0.15, e, Math.cos(o) * 6, 0.6, Math.sin(o) * 6, r[a % r.length], 0.12, 1.1, 0);
+    }
+  }
+  // --- Menü ve paneller ---
+  function mEnter() {
+    (dlUi(),
+      srvSync().then((i) => {
+        if (i) {
+          (dlUi(), szCheck());
+          let t = dlNext();
+          t && !dlShown && Yt == "menu" && document.body.dataset.s == "menu" && ((dlShown = 1), setTimeout(() => Yt == "menu" && document.body.dataset.s == "menu" && dlOpen(), 700));
+        }
+      }),
+      invSend(),
+      invCheck(),
+      lbPush().catch(() => {}),
+      svBad == 2 &&
+        ((svBad = 0),
+        Gi(L("Kayıt dosyası oyunun dışından değiştirilmiş. Güvenlik için kabul edilmedi ve kayıt sıfırlandı.", "Your save was changed outside the game. For safety it was rejected and reset."))));
+  }
+  (qn("m-lb", () => {
+    (Ui(), ct("ui"), ls("lb"), lbDraw());
+  }),
+    qn("m-inv", () => {
+      (Ui(), ct("ui"), ls("inv"));
+      let i = Array.isArray(N.inv) ? N.inv.length : 0;
+      ((H("invl").value = invLink()),
+        (H("invs").innerHTML = L(
+          `Davetinle gelen arkadaşın ilk maçını bitirince <b>ikiniz de 5.000 SC</b> kazanırsınız. Ödül gelen arkadaşlar: <b>${i}/10</b>`,
+          `When a friend who comes with your link finishes their first match, <b>you both get 5,000 SC</b>. Rewarded friends: <b>${i}/10</b>`,
+        )),
+        invT = 0,
+        invCheck());
+    }),
+    qn("m-day", () => {
+      (Ui(), dlOpen());
+    }),
+    qn("invc", async () => {
+      try {
+        (await navigator.clipboard.writeText(invLink()), bn(L("Davet linki kopyalandı", "Invite link copied"), "#8fffb6"));
+      } catch {
+        (H("invl").select(), document.execCommand("copy"));
+      }
+    }),
+    qn("invsh", async () => {
+      let i = { title: "Arena Strike 3D", text: L("Benimle Arena Strike 3D oyna! Bu linkle gir, ilk maçında 5.000 SC kazan:", "Play Arena Strike 3D with me! Join with this link and get 5,000 SC after your first match:"), url: invLink() };
+      try {
+        navigator.share ? await navigator.share(i) : H("invc").click();
+      } catch {}
+    }),
+    document.querySelectorAll("#lbt button").forEach(
+      (i) =>
+        (i.onclick = () => {
+          ((lbTab = i.dataset.t), ct("ui"), lbDraw());
+        }),
+    ),
+    qn("wnok", () => {
+      (ct("ui"), ls("menu"));
+    }),
+    qn("clps", () => H("clipc").blob && clpShare(H("clipc").blob)),
+    qn("clpd", () => H("clipc").blob && clpDown(H("clipc").blob)),
+    qn("clpx", () => {
+      let i = H("clipc");
+      (i.classList.remove("on"), i.querySelector("video").pause());
+    }),
+    H("bK") &&
+      H("bK").addEventListener("pointerdown", (i) => {
+        (i.preventDefault(), i.stopPropagation(), clpSave());
+      }),
+    addEventListener("keydown", (i) => {
+      i.code == "KeyK" && !i.repeat && i.target.tagName != "INPUT" && V0() && clpSave();
+    }),
+    Fi(
+      "s-lang",
+      [
+        ["tr", "Türkçe"],
+        ["en", "English"],
+      ],
+      () => LG,
+      (i) => {
+        if (i != LG) {
+          try {
+            localStorage.setItem("as3d_lang", i);
+          } catch {}
+          (Si(), location.reload());
+        }
+      },
+    ),
+    Fi(
+      "s-clip",
+      [
+        [0, L("Kapalı", "Off")],
+        [1, L("Açık", "On")],
+      ],
+      () => (clpOn() ? 1 : 0),
+      (i) => {
+        ((N.set.clip = i), Si(), i || clpStop());
+      },
+    ),
+    setInterval(() => Yt == "menu" && dlUi(), 6e4),
+    (mReady = 1),
+    mEnter());
+  function fxTick() {
+    if (mReady)
+      try {
+        (chTick(performance.now() / 1e3), clpFrame());
+      } catch (i) {
+        (fxTick.e = (fxTick.e | 0) + 1) < 3 && console.warn(i);
+      }
+  }
+  function chIns(i, t, e) {
+    let n = szTh(en[N.kn].ch);
+    ((pt.position.y += e * 0.26),
+      (pt.position.x -= e * 0.1),
+      (pt.rotation.z -= e * 0.35),
+      (ii.rotation.x = i * Math.PI * 4),
+      (ii.rotation.z = Math.sin(t * Math.PI * 2) * 0.5));
+    if (Q() < 0.5) {
+      let s = Math.cos(Me),
+        r = Math.sin(Me);
+      gn(D.x + r * 0.7 + (Q() - 0.5) * 0.4, D.y + 1.35 + e * 0.4, D.z + s * 0.7 + (Q() - 0.5) * 0.4, 0, 0.6, 0, n.f[(Q() * 3) | 0], 0.035, 0.7, -0.5);
+    }
+  }
+  function chSwing(i, t) {
+    let e = szTh(en[N.kn].ch),
+      n = Math.sin(i * Math.PI);
+    if (((pt.rotation.z += Math.sin(i * Math.PI * 2) * 0.8 * Md), (pt.rotation.y += n * 1.25 * Md), (pt.rotation.x += (i < 0.35 ? i / 0.35 : 1 - (i - 0.35) / 0.65) * 0.7 - n * 0.6), (pt.position.z -= n * 0.3), (pt.position.x -= n * 0.18 * Md), (pt.position.y += n * 0.07), i > 0.15 && i < 0.85))
+      for (let s = 0; s < 3; s++) {
+        let r = Me + (i - 0.5) * 2.2 * Md + (Q() - 0.5) * 0.15;
+        gn(D.x + Math.sin(r) * 1.05, D.y + 1.35 + (i - 0.5) * 0.5 * Md, D.z + Math.cos(r) * 1.05, 0, 0.3, 0, e.f[(Q() * 3) | 0], 0.06, 0.45, 0);
+      }
+  }
+  // --- Google hesabı ile bulut kayıt ---
+  var GA = { u: null, busy: 0, a: null, ok: 0 },
+    gPT = 0,
+    gPQ = 0,
+    pid = () => (N.gl && N.gid ? "g" + N.gid : so),
+    gLoad = async () => {
+      if (GA.a) return GA.a;
+      (await fbL(), firebase.auth || (await f0("https://www.gstatic.com/firebasejs/12.16.0/firebase-auth-compat.js")));
+      let i = firebase.auth();
+      try {
+        i.languageCode = LG;
+      } catch {}
+      return (GA.a = i);
+    },
+    gProg = (i) => (i.lv | 0) * 1e7 + (i.wp | 0) + (i.st ? (i.st.k | 0) * 10 : 0);
+  function gDirty() {
+    try {
+      mReady && N.gl && (localStorage.setItem("as3d_cd", "1"), gPush());
+    } catch {}
+  }
+  async function gPush(i) {
+    if (!N.gl || !GA.u) return;
+    if (!i && Date.now() - gPT < 15e3) {
+      gPQ || (gPQ = setTimeout(() => ((gPQ = 0), gPush(1)), 15e3));
+      return;
+    }
+    gPT = Date.now();
+    try {
+      N.csq = (N.csq | 0) + 1;
+      let t = JSON.stringify(N);
+      (svW(N),
+        await (await fbL())
+          .collection("asSave")
+          .doc(GA.u.uid)
+          .set({ d: svPack(t, "cl"), sq: N.csq, t: srvT(), lv: N.lv, c: N.coins | 0 }),
+        localStorage.removeItem("as3d_cd"),
+        gUi());
+    } catch (e) {
+      console.warn("bulut kayıt", e && e.code);
+    }
+  }
+  function gAdopt(i, t) {
+    ((i.set = { ...i.set, ...N.set }), (i.gl = 1), (i.gid = N.gid), (i.csq = t.sq | 0));
+    try {
+      (svW(i), localStorage.removeItem("as3d_cd"));
+    } catch {}
+    location.reload();
+  }
+  async function gAfter(i, t) {
+    GA.u = i;
+    let e = sgH("g|" + i.uid).replace(".", "").slice(0, 16),
+      n = await (await fbL()).collection("asSave").doc(i.uid).get(),
+      s = n.exists ? n.data() : null,
+      r = s && s.d ? svOpen(s.d, "cl") : null,
+      a = !1;
+    try {
+      a = localStorage.getItem("as3d_cd") == "1";
+    } catch {}
+    if (!N.gl || N.gid != e) {
+      if (
+        r &&
+        confirm(
+          L(
+            `Google hesabında kayıtlı ilerleme var: Seviye ${r.lv | 0} · ${(r.coins | 0).toLocaleString(LGL)} SC\nBu cihazdaki ilerleme: Seviye ${N.lv} · ${N.coins.toLocaleString(LGL)} SC\n\nTamam: hesaptaki kaydı bu cihaza yükle\nİptal: bu cihazdaki ilerlemeyi hesaba kaydet`,
+            `Your Google account has saved progress: Level ${r.lv | 0} · ${(r.coins | 0).toLocaleString(LGL)} SC\nProgress on this device: Level ${N.lv} · ${N.coins.toLocaleString(LGL)} SC\n\nOK: load the account's save on this device\nCancel: save this device's progress to the account`,
+          ),
+        )
+      )
+        return ((N.gid = e), gAdopt(r, s));
+      let o = so;
+      ((N.gl = 1),
+        (N.gid = e),
+        (N.gem = String(i.email || "").slice(0, 60)),
+        (N.csq = Math.max(N.csq | 0, s ? s.sq | 0 : 0)),
+        await gPush(1),
+        bn(L("☁️ Google hesabı bağlandı, ilerlemen kaydediliyor", "☁️ Google account linked, your progress is saved"), "#8fffb6"),
+        (lbT = 0),
+        lbPush(1).catch(() => {}));
+      try {
+        let l = await fbL(),
+          c = SV.co != null ? SZ(srvT()) : 0;
+        (await l.collection("asW").doc(o).delete(), c && (await l.collection("asS" + c).doc(o).delete()));
+      } catch {}
+    } else {
+      if (r && (s.sq | 0) > (N.csq | 0) && (!a || gProg(r) >= gProg(N))) return gAdopt(r, s);
+      ((N.gem = String(i.email || N.gem || "").slice(0, 60)), a && gPush(1));
+    }
+    gUi();
+  }
+  function gErr(i) {
+    let t = (i && i.code) || "";
+    /popup-closed|cancelled-popup|user-cancelled/.test(t) ||
+      Gi(
+        /unauthorized-domain|operation-not-allowed|configuration-not-found|invalid-api-key|admin-restricted/.test(t)
+          ? L("Google ile giriş şu an kullanılamıyor. Biraz sonra tekrar dene.", "Google sign-in is not available right now. Try again a bit later.") + ` (${t})`
+          : /network/.test(t) || !t
+            ? L("Google'a bağlanılamadı. İnternet bağlantını kontrol et.", "Could not reach Google. Check your internet connection.")
+            : L("Google ile giriş yapılamadı: ", "Google sign-in failed: ") + t,
+      );
+  }
+  async function gLink() {
+    if (!GA.busy) {
+      ((GA.busy = 1), gUi());
+      try {
+        let i = await gLoad(),
+          t = new firebase.auth.GoogleAuthProvider();
+        t.setCustomParameters({ prompt: "select_account" });
+        let e;
+        try {
+          e = await i.signInWithPopup(t);
+        } catch (n) {
+          if (/popup-blocked|operation-not-supported-in-this-environment/.test((n && n.code) || "")) {
+            (localStorage.setItem("as3d_gr", "1"), await i.signInWithRedirect(t));
+            return;
+          }
+          throw n;
+        }
+        await gAfter(e.user, 1);
+      } catch (i) {
+        gErr(i);
+      }
+      ((GA.busy = 0), gUi());
+    }
+  }
+  async function gOut() {
+    if (confirm(L("Google hesabından çıkılsın mı? İlerlemen bu cihazda kalır.", "Sign out of Google? Your progress stays on this device."))) {
+      try {
+        GA.a && (await GA.a.signOut());
+      } catch {}
+      ((GA.u = null), (N.gl = 0), (N.gid = ""), (N.gem = ""), Si(), gUi(), bn(L("Google hesabından çıkıldı", "Signed out of Google"), "#fff"));
+    }
+  }
+  async function gAvail() {
+    if (!/^http/.test(location.protocol)) return gUi();
+    try {
+      let i = await (await fetch("https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?key=" + lM.apiKey)).json();
+      GA.ok = (i.authorizedDomains || []).includes(location.hostname) && (i.idpConfig || []).some((t) => /google/i.test(t.provider) && t.enabled !== !1) ? 1 : 0;
+    } catch {}
+    gUi();
+  }
+  function gUi() {
+    let i = H("m-g"),
+      r = H("s-g");
+    r && (r.parentNode.style.display = GA.ok || N.gl ? "" : "none");
+    i &&
+      ((i.style.display = N.gl || !GA.ok ? "none" : ""),
+      (i.disabled = !!GA.busy),
+      (i.innerHTML = GA.busy
+        ? L("☁️ Bağlanıyor...", "☁️ Connecting...")
+        : L("☁️ Google ile kaydet<small>İlerlemen hiç kaybolmasın</small>", "☁️ Save with Google<small>Never lose your progress</small>")));
+    let t = H("s-g");
+    t &&
+      ((t.innerHTML = N.gl
+        ? `<span style="align-self:center;color:#8fffb6;font-size:13px;overflow:hidden;text-overflow:ellipsis;max-width:220px">✓ ${as(N.gem || "Google")}${GA.u ? "" : " · " + L("bağlanıyor", "connecting")}</span><button id="s-gout">${L("Çıkış", "Sign out")}</button>`
+        : `<button id="s-gin">${L("Google ile bağlan", "Link Google")}</button>`),
+      H("s-gin") && (H("s-gin").onclick = () => (ct("ui"), gLink())),
+      H("s-gout") && (H("s-gout").onclick = () => (ct("ui"), gOut())));
+  }
+  async function gStart() {
+    let i = 0;
+    try {
+      ((i = localStorage.getItem("as3d_gr") == "1"), i && localStorage.removeItem("as3d_gr"));
+    } catch {}
+    if (!N.gl && !i) return gUi();
+    try {
+      let t = await gLoad();
+      if (i)
+        try {
+          let e = await t.getRedirectResult();
+          if (e && e.user) return void (await gAfter(e.user, 1));
+        } catch (e) {
+          gErr(e);
+        }
+      let e = t.onAuthStateChanged((n) => {
+        (e(), n ? gAfter(n, 0).catch(() => {}) : N.gl && ((GA.u = null), gUi()));
+      });
+    } catch {}
+    gUi();
+  }
+  (qn("m-g", () => (ct("ui"), gLink())),
+    addEventListener("visibilitychange", () => {
+      try {
+        document.hidden && N.gl && localStorage.getItem("as3d_cd") == "1" && gPush(1);
+      } catch {}
+    }));
+  (gAvail(), gStart());
+  if (LG == "en") {
+    let D = {"ayrıldı": "left", "katıldı": "joined", "odadan atıldı": "was kicked from the room", "zombi oldu!": "turned into a zombie!", "· EL: sonraki": "· EL: next", "· Z kapatır": "· Z closes", "· Z: 2. sayfa": "· Z: page 2", "· oda sahibi sensin": "· you are the host", "+50 can": "+50 HP", "1 maç kazan": "Win 1 match", "10 sn boyunca 50 hasar emer.": "Absorbs 50 damage for 10 s.", "10 öldürme yap": "Get 10 kills", "1v1. İlk 5 öldürmeyi yapan kazanır.": "1v1. First to 5 kills wins.", "2 kez üçlü seri yap": "Get 2 triple kills", "2 maç bitir": "Finish 2 matches", "3 asist yap": "Get 3 assists", "4 ekipman kullan": "Use 4 gear items", "5 kişiyi kafadan indir": "Get 5 headshot kills", "5 sn boyunca hasarın 1,5 katı.": "1.5x damage for 5 s.", "5 sn boyunca saniyede 12 can. Hasar alsan da durmaz.": "12 HP per second for 5 s. Keeps going even when hit.", "50 kalkan": "50 shield", "8 sandık aç": "Open 8 chests", "8 sn boyunca 1,5 kat hasar": "1.5x damage for 8 s", "ELENDİN": "ELIMINATED", "Görevler": "Quests", "Odalar aranıyor...": "Searching for rooms...", "Şu an açık oda yok. Bir oda kur, arkadaşların kodla girsin.": "No open rooms right now. Create a room and let your friends join with the code.", "Botlarla tek başına oynuyorsun": "You are playing alone with bots", "öldürme": "kills", "Akıcılık için grafik düşürüldü": "Graphics lowered for smoothness", "Altın": "Gold", "Altın Hançer": "Golden Dagger", "Altın Yağmuru": "Gold Rain", "Arkadaşın seni davet etti": "Your friend invited you", "Ateş": "Fire", "Atılarak 3 öldürme yap": "Get 3 kills while dashing", "Atılma izi": "Dash trail", "Avcı": "Hunter", "Aynı Wi-Fi:": "Same Wi-Fi:", "Açık": "On", "Ağla Ağla": "Cry Cry", "Aşçı": "Chef", "BAŞLA!": "GO!", "BIÇAK, son silah!": "KNIFE, last weapon!", "Bağlandı, harita geliyor...": "Connected, loading map...", "Bağlantı hatası": "Connection error", "Bağlantı koptu": "Connection lost", "Bağlantı koptu, odaya geri dönülüyor...": "Connection lost, rejoining the room...", "Bağlantı kurulamadı": "Could not connect", "Bağlantı tekrar deneniyor...": "Retrying connection...", "Başla": "Start", "Başlangıç": "Starter", "Beğendim": "Like", "Beğenmedim": "Dislike", "Biri zombi başlar. Zombiler bıçakla avlar, ölen insan zombi olur. 2:30 dayanan insanlar kazanır!": "One player starts as a zombie. Zombies hunt with knives, and every human who dies turns. Humans who survive 2:30 win!", "Bomba Fırlatıcı": "Grenade Launcher", "Botlarla oyna": "Play with bots", "Bu bir oyun kaydı değil. Önce diğer yerde Ayarlar’dan “Kaydı kopyala”ya bas.": "This is not a game save. First press “Copy save” in Settings on the other device.", "Bu kod geçersiz.": "This code is invalid.", "Bu kodu kopyala:": "Copy this code:", "Bu kodu zaten kullandın.": "You already used this code.", "Bu maçta": "This match you earned", "Bu oda oyunun başka bir sürümünde. Herkes sayfayı yenilesin.": "This room is on another game version. Everyone should refresh the page.", "Bu odadan atıldın.": "You were kicked from this room.", "Burada yer yok": "No room here", "Buradaki kaydın yerine bu gelsin mi?": "Replace the save on this device with this one?", "Buz Kristali": "Ice Crystal", "BÖLGE DARALIYOR": "ZONE SHRINKING", "Bölge": "Zone", "Bıçak": "Knife", "Bıçakla 3 öldürme yap": "Get 3 knife kills", "Bıçaklandın! Bir silah geri düştün": "Knifed! You dropped back one weapon", "Bıçakların hasarı aynı, görünümü ve savurması farklı.": "All knives deal the same damage; only the look and swing differ.", "Cep Bariyeri": "Pocket Barrier", "Cep Kalkanı": "Pocket Shield", "Dalgalandır": "Wave", "Dalgalanır, burnuyla saplar. Guluk guluk!": "Wobbles and stabs with its nose. Glug glug!", "Dalgıç": "Diver", "Destek Sinyali": "Support Flare", "Değerli sandığı aç": "Open the valuable chest", "Değirmen": "Windmill", "Döner, saplar": "Spins, stabs", "Döner, yukarıdan indirir": "Spins, strikes from above", "Düello": "Duel", "Düşük": "Low", "Ekipman sandığını aç": "Open the gear chest", "El Baltası": "Hatchet", "El Salla": "Wave Hello", "El sallar": "Waves", "Elde döner, sağ-sol savurur": "Spins in hand, swings left-right", "Emin misin?": "Are you sure?", "Eşleşme sunucusu izin vermedi": "Matchmaking server refused", "Fırtına": "Storm", "Gece Kuşu": "Night Owl", "Gel Gel": "Come Here", "Geniş savurma": "Wide swing", "Gökkuşağı": "Rainbow", "Gölge": "Shadow", "Görev tamam:": "Quest complete:", "Güç": "Power", "Güç Kiti": "Power Kit", "Hasarın 1,5 kat, 100 kalkanın var. Dayan!": "1.5x damage and 100 shield. Hold on!", "Havai Fişek": "Fireworks", "Açık bir odaya gir, yoksa botlu oda kur": "Join an open room, or start one with bots", "Her öldürmede silahın değişir. 13 silahı bitiren kazanır, sonuncusu bıçak! Bıçaklanan bir silah geri düşer.": "Every kill changes your weapon. First through all 13 wins, the last is the knife! Getting knifed drops you back one.", "Herkes tek. 2:30 sürer, en çok öldüren kazanır.": "Every player for themselves. Lasts 2:30, most kills wins.", "Herkese açık": "Public", "Hile tespit edildi:": "Cheat detected:", "Işıldar, saplar": "Glows, stabs", "Kaktüs": "Cactus", "Kapalı": "Off", "Kara Kurt": "Black Wolf", "Kaydı kopyala": "Copy save", "Kayıt kopyalandı": "Save copied", "Kendi etrafında döner": "Spins around", "Kesik kesik hareket": "Robot moves", "Keskin Nişancı": "Sniper", "Klasik savurma": "Classic swing", "Kollar bacaklar açılır kapanır": "Jumping jacks", "Kollar fır fır döner": "Arms spin round and round", "Kopyaladığın kaydı buraya yapıştır:": "Paste the save you copied here:", "Kopyalandı": "Copied", "Kurbağa": "Frog", "Kuşan": "Equip", "Kuşandığın ekipman her doğuşta yanında olur.": "Your equipped gear comes with you every spawn.", "Kuşandığın silahla doğarsın. Diğerleri haritadaki sandıklardan çıkar.": "You spawn with your equipped weapon. Others drop from chests on the map.", "Kuşanıldı": "Equipped", "Küpler": "Cubes", "Küçücük": "Tiny", "Kılıç Balığı": "Swordfish", "Kış Kış": "Shoo Shoo", "Lazer Tüfeği": "Laser Rifle", "MAÇ BİTTİ": "MATCH OVER", "Mavi turuncuya karşı. 40 öldürme.": "Blue vs orange. 40 kills.", "Maç sürüyor, sıradaki maçta katılacaksın": "Match in progress, you will join the next one", "Maçta B tuşuna bas, hareket edince dans biter.": "Press B in a match; moving stops the dance.", "Maçta DANS tuşuna bas.": "Press the DANCE button in a match.", "Menüye dön": "Back to menu", "Neon Kılıç": "Neon Sword", "Neon Üs": "Neon Base", "Oda aranıyor...": "Looking for a room...", "Oda bağlantısı koptu, tek başına devam ediyorsun": "Room connection lost, you continue alone", "Oda başka cihaza geçmiş, geri bağlanılıyor...": "Room moved to another device, reconnecting...", "Oda bulunamadı. Kodu kontrol et, oda kapanmış da olabilir.": "Room not found. Check the code; the room may have closed.", "Oda bulunamadı": "Room not found", "Oda bulundu ama iki cihaz birbirine doğrudan bağlanamadı. Aynı evdeyseniz BASLAT.bat ile oynayın, değilseniz Wi-Fi yerine mobil internet deneyin.": "Room found, but the two devices could not connect directly. If you are in the same house use BASLAT.bat; otherwise try mobile data instead of Wi-Fi.", "Oda devralınmış": "Room was taken over", "Oda dolu": "Room is full", "Oda kapandı": "Room closed", "Oda kodu 4 karakter olmalı": "Room code must be 4 characters", "Oda kuruluyor...": "Creating room...", "Oda sahibi seni odadan çıkardı.": "The host removed you from the room.", "Oda sahibi yanıt vermiyor, oda kapanmış olabilir.": "The host is not responding; the room may have closed.", "Oda sahibi yanıt vermiyor.": "The host is not responding.", "Oda sahibi çıktı, oda devrediliyor...": "The host left, handing over the room...", "Odadan atıldın": "You were kicked from the room", "Odama gel:": "Join my room:", "Odaya bağlanılıyor...": "Connecting to the room...", "Odaya geri dönülüyor...": "Rejoining the room...", "Odayı kur": "Create room", "Onu yakala!": "Catch them!", "Oynamak için ekrana tıkla": "Click the screen to play", "Paraları Say": "Count the Money", "Parlar, sağ-sol savurur": "Shines, swings left-right", "Parmak Şıklat": "Finger Snap", "Parmakta döner, sağ-sol savurur": "Spins on a finger, swings left-right", "Pençe": "Claw", "Pompalı Tüfek": "Shotgun", "RAKİP TAKIM KAZANDI": "ENEMY TEAM WINS", "Renk değiştiren isim": "Color-changing name", "SALGIN BAŞLADI!": "OUTBREAK STARTED!", "SC hesabına eklendi.": "added to your SC.", "SEN ZOMBİSİN!": "YOU ARE A ZOMBIE!", "SENİ İNDİREN": "KILLED BY", "SEVİYE": "LEVEL", "SON İNSAN SENSİN!": "YOU ARE THE LAST HUMAN!", "SON İNSAN:": "LAST HUMAN:", "Sadece kodla": "Code only", "Sandığı aç": "Open the chest", "Satır": "Cleaver", "Savaşçı": "Warrior", "Sekmeli Tüfek": "Burst Rifle", "Serbest Savaş": "Free for All", "Seviye": "Level", "Silah Yarışı": "Gun Game", "Son Kalan": "Last One Standing", "Sunucu kapandı": "Server closed", "Sunucu yanıt vermedi": "Server did not respond", "Sıradaki harita:": "Next map:", "TAKIMIN KAZANDI": "YOUR TEAM WINS", "Takım Savaşı": "Team Deathmatch", "Taramalı": "SMG", "Tatar Yayı": "Crossbow", "Tek can, bol sandık, daralan bölge.": "One life, lots of chests, shrinking zone.", "Tepeden indirir. Bonk!": "Strikes from above. Bonk!", "Topaç": "Spinning Top", "Tozunu Silk": "Dust Off", "Uykum Geldi": "Sleepy", "Uzun, sağ-sol savurur": "Long, swings left-right", "Vahşi": "Savage", "Vır Vır": "Yap Yap", "Yaygın": "Common", "Yerel sunucu: aynı evdeki cihazlar": "Local server: devices in the same house", "Yerel sunucuya bağlanılamadı": "Could not connect to the local server", "Yeşil": "Green", "Yok Öyle": "No Way", "Yukarıdan indirir": "Strikes from above", "Yumruk At": "Punch", "Yüksek": "High", "Yılan": "Snake", "ZOMBİ OLDUN!": "YOU BECAME A ZOMBIE!", "ZOMBİLER KAZANDI": "ZOMBIES WIN", "Zombi Salgını": "Zombie Outbreak", "Zombilerden kaç, süre bitene kadar dayan": "Run from zombies, survive until time runs out", "Zıpzıp": "Bouncy", "adlı oyuncunun odası bulundu ama cihazlarınız birbirine doğrudan bağlanamadı. Aynı evdeyseniz BASLAT.bat ile oynayın, değilseniz biriniz mobil internet denesin.": "'s room was found, but your devices could not connect directly. If you are in the same house use BASLAT.bat; otherwise one of you should try mobile data.", "adlı oyuncunun odasına geçtin": "— you moved to their room", "adlı oyuncunun odasına giriliyor...": "— joining their room...", "atılarak": "while dashing", "canı kaldı": "HP left", "duvar arkasından vurma": "shooting through walls", "duvardan geçme": "walking through walls", "galibiyet · sürüm": "wins · version", "gönder": "send", "hız / ışınlanma": "speed / teleport", "hızlı ateş": "rapid fire", "ilk kan": "first blood", "kazandın": "earned", "maç sonu": "match end", "mesaj yağmuru": "message spam", "nişan almadan vurma": "hitting without aiming", "oda sahibi": "host", "odasına gir": "join room", "olmayan silahla ateş": "firing a weapon you don't have", "sn sonra daralıyor": "s until it shrinks", "sn sonra doğacaksın": "s until you respawn", "sınırsız mermi": "infinite ammo", "uzaktan ateş": "shooting from too far", "uçma": "flying", "· Şarjör": "· Magazine", "Çakal": "Jackal", "Çarşı": "Bazaar", "Çift Tabanca": "Dual Pistols", "Çok": "Many", "Çömelip zıplar": "Squats and hops", "Çırak": "Apprentice", "Öldürme": "Kills", "Öldürme efekti": "Kill effect", "Öldürme efekti, atılma izi ve isim rengi. Odadaki herkes görür.": "Kill effect, dash trail and name color. Everyone in the room sees them.", "Ölüm": "Deaths", "Önüne 300 canlı bir duvar diker.": "Builds a wall with 300 HP in front of you.", "Önüne bir sarı sandık çağırır.": "Calls in a yellow chest in front of you.", "ÜÇLÜ!": "TRIPLE!", "İKİLİ!": "DOUBLE!", "İNSANLAR KAZANDI": "HUMANS WIN", "İlk Yardım Kiti": "First Aid Kit", "İnsanlar": "Humans", "İnsanları bıçakla, onlar da zombi olsun": "Knife the humans so they turn too", "İnternet bağlantısı yok": "No internet connection", "İnternet odaları": "Online rooms", "İnternet odası": "Online room", "İsim rengi": "Name color", "İsmin": "Your name", "İzliyorsun": "Spectating", "değiştirmek için dokun/tıkla": "tap/click to switch", "Şimşek": "Lightning", "+2.500 SC kazan": "Earn +2,500 SC", "ATEŞ": "FIRE", "ATIL": "DASH", "Ayarlar": "Settings", "Az": "Few", "Baloncuk": "Bubbles", "Bağlantı zayıf, bekleniyor…": "Weak connection, waiting…", "Beyaz": "White", "Bot sayısı": "Bots", "Bot seviyesi": "Bot skill", "Bu ayarlarla yeni maç": "New match with these settings", "Buz": "Ice", "BÖLGE DIŞINDASIN": "YOU ARE OUTSIDE THE ZONE", "Büyük": "Large", "Bıçaklar": "Knives", "Can": "HP", "DANS": "DANCE", "DOLDUR": "RELOAD", "Danslar": "Dances", "Devam et": "Resume", "Dur": "Stop", "Duraklatıldı": "Paused", "Efsanevi": "Legendary", "Ekipman": "Gear", "Ezik": "Dented", "FPS göster": "Show FPS", "Geri": "Back", "Grafik": "Graphics", "Görüş açısı": "Field of view", "Harita": "Map", "Hassasiyet": "Sensitivity", "Hemen oyna": "Play now", "KAY": "SLIDE", "KOD": "CODE", "Kale": "Castle", "Kalkan": "Shield", "Karabina": "Carbine", "Karakter": "Character", "Karakterler": "Characters", "Kardan": "Snowy", "Kaydı yapıştır": "Paste save", "Kayıt": "Save", "Kelebek": "Butterfly", "Kimse": "Nobody", "Klasik": "Classic", "Kod": "Code", "Kod adın": "Your code name", "Kodla gir": "Join with code", "Kodu yaz": "Enter code", "Kolay": "Easy", "Konfeti": "Confetti", "Kullan": "Use", "Küçük": "Small", "Liman": "Harbor", "Mavi": "Blue", "Mağaza": "Shop", "Mesaj yaz, Enter ile gönder": "Type a message, Enter to send", "Nadir": "Rare", "Nişan desteği": "Aim assist", "NİŞAN": "AIM", "Oda": "Room", "Oda kodu": "Room code", "Odaya katıl": "Join room", "Orta": "Medium", "Otomatik ateş": "Auto fire", "Pala": "Scimitar", "Pembe": "Pink", "Reis": "Chief", "Roketatar": "Rocket Launcher", "SANDIĞI AÇ": "OPEN CHEST", "SKOR": "SCORE", "Samuray": "Samurai", "Selam": "Salute", "Ses": "Volume", "Silahlar": "Weapons", "SİLAH": "WEAPON", "Sıfırla": "Reset", "Tabanca": "Pistol", "Tamam": "OK", "Tava": "Pan", "Teneke": "Tin", "Ters dikey bakış": "Invert vertical look", "Turkuaz": "Turquoise", "Turuncu": "Orange", "Tuşlar": "Buttons", "Tuşları parmağınla sürükle": "Drag the buttons with your finger", "Uygulama olarak ekle": "Add as app", "Vadi": "Valley", "Vazgeç": "Cancel", "Yenile": "Refresh", "Yerini ve boyutunu ayarla": "Adjust position and size", "Yok": "None", "ZIPLA": "JUMP", "Zafer": "Victory", "Zehir": "Poison", "Zombiler": "Zombies", "Zor": "Hard", "Stil": "Style", "Mod": "Mode", "Kırmızı": "Red", "Mor": "Purple", "Elmas": "Diamond", "Galaksi": "Galaxy", "Kalpler": "Hearts", "Lav": "Lava", "Elmas Tozu": "Diamond Dust", "Lav Katana": "Lava Katana", "Gece Hançeri": "Night Dagger", "Elmas Kılıç": "Diamond Sword", "Galaksi Bıçağı": "Galaxy Knife", "Reklam izle": "Watch an ad", "KAZANDIN!": "YOU WIN!", "KAZANDI": "WINS", "BERABERE": "DRAW", "isabet": "accuracy", "hasar": "damage", "en iyi seri": "best streak", "kafadan": "headshots", "Sıradaki:": "Next:", "galibiyet": "win", "sandık": "chest", "görev": "quest", "ekipman": "gear", "asist": "assist", "seviye": "level", "reklam": "ad", "sıra": "place", "kaldı": "left", "düştü": "fell", "GÖR": "VIEW", "sürüm": "version", "WASD hareket · Boşluk zıpla · Shift kay · Q atıl · B dans · Z el ifadesi · H görünüm · Sağ tık nişan · 1/2/3 silah · R doldur / bıçağı oynat · X önceki silah · F silahı incele · 4 ekipman · E sandık · Tab skor · Enter sohbet · K klip": "WASD move · Space jump · Shift slide · Q dash · B dance · Z emote · H view · Right click aim · 1/2/3 weapons · R reload / play with knife · X previous weapon · F inspect weapon · 4 gear · E chest · Tab score · Enter chat · K save clip", "Oda kur": "Create room", "Safari’de Paylaş simgesine bas (kareden çıkan ok).": "In Safari tap the Share icon (arrow out of a square).", "“Ana Ekrana Ekle”yi seç, sonra “Ekle”ye bas.": "Choose “Add to Home Screen”, then tap “Add”.", "Bundan sonra oyunu ana ekrandaki ikonundan aç.": "From now on open the game from its home screen icon.", "SC ve seviyen kendiliğinden taşınmaz: önce Ayarlar’dan kaydını kopyala, uygulamada yine Ayarlar’dan yapıştır.": "Your SC and level don't move over by themselves: copy your save in Settings first, then paste it in Settings inside the app.", "Tarayıcının menüsünü aç (⋮).": "Open the browser menu (⋮).", "“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.": "Choose “Add to Home screen” or “Install app”.", "Güç Küresi": "Power Orb", "Kalkan Küresi": "Shield Orb", "Can Küresi": "Health Orb", "DURDURULAMAZ!": "UNSTOPPABLE!", "KASIRGA!": "HURRICANE!", "EFSANE!": "LEGENDARY!", "indirildi": "eliminated", "arkadan": "backstab", "seri": "streak", "sonraki seviye": "next level", "Kod kabul edildi!": "Code accepted!", "Hasar": "Damage", "🏆 Sıralama": "🏆 Leaderboard", "Dönem": "Season", "Dünya": "World", "🎁 Arkadaşını davet et": "🎁 Invite a friend", "🎁 Davet et": "🎁 Invite", "Davet linki": "Invite link", "Kopyala": "Copy", "Paylaş": "Share", "📅 Günlük ödül": "📅 Daily reward", "Harika!": "Awesome!", "İndir": "Download", "Klip kaydı": "Clip recording", "KLİP": "CLIP", "Klibi paylaş": "Share clip", "🎬 Klibi paylaş": "🎬 Share clip", "Google hesabı": "Google account", "☁️ Google ile kaydet": "☁️ Save with Google", "Akıcılık için klip kaydı kapatıldı": "Clip recording turned off for smoothness", "Uzun, kızgın lav rengi": "Long, glowing lava color", "Elmas gibi parlar": "Shines like a diamond", "Klasik savurma, uzay renkleri": "Classic swing, space colors", "Alev gibi yanan isim": "Name that burns like fire", "Parlayan isim": "Glowing name", "Uzay renklerinde akan isim": "Name flowing in space colors", "Önden görünüm": "Front view", "Arkadan görünüm": "Behind view", "Birinci şahıs": "First person", "Takip": "Follow", "1. şahıs görünüm": "First-person view", "İzin ver": "Allow"},
+      PH = ["ayrıldı", "katıldı", "odadan atıldı", "zombi oldu!", "· EL: sonraki", "· Z kapatır", "· Z: 2. sayfa", "· oda sahibi sensin", "+50 can", "1 maç kazan", "10 sn boyunca 50 hasar emer.", "10 öldürme yap", "1v1. İlk 5 öldürmeyi yapan kazanır.", "2 kez üçlü seri yap", "2 maç bitir", "3 asist yap", "4 ekipman kullan", "5 kişiyi kafadan indir", "5 sn boyunca hasarın 1,5 katı.", "5 sn boyunca saniyede 12 can. Hasar alsan da durmaz.", "50 kalkan", "8 sandık aç", "8 sn boyunca 1,5 kat hasar", "ELENDİN", "Görevler", "Odalar aranıyor...", "Şu an açık oda yok. Bir oda kur, arkadaşların kodla girsin.", "Botlarla tek başına oynuyorsun", "öldürme", "Akıcılık için grafik düşürüldü", "Altın Hançer", "Altın Yağmuru", "Arkadaşın seni davet etti", "Atılarak 3 öldürme yap", "Atılma izi", "Aynı Wi-Fi:", "Açık", "Ağla Ağla", "BAŞLA!", "BIÇAK, son silah!", "Bağlandı, harita geliyor...", "Bağlantı hatası", "Bağlantı koptu", "Bağlantı koptu, odaya geri dönülüyor...", "Bağlantı kurulamadı", "Bağlantı tekrar deneniyor...", "Başlangıç", "Beğendim", "Beğenmedim", "Biri zombi başlar. Zombiler bıçakla avlar, ölen insan zombi olur. 2:30 dayanan insanlar kazanır!", "Bomba Fırlatıcı", "Botlarla oyna", "Bu bir oyun kaydı değil. Önce diğer yerde Ayarlar’dan “Kaydı kopyala”ya bas.", "Bu kod geçersiz.", "Bu kodu kopyala:", "Bu kodu zaten kullandın.", "Bu maçta", "Bu oda oyunun başka bir sürümünde. Herkes sayfayı yenilesin.", "Bu odadan atıldın.", "Burada yer yok", "Buradaki kaydın yerine bu gelsin mi?", "Buz Kristali", "BÖLGE DARALIYOR", "Bölge", "Bıçak", "Bıçakla 3 öldürme yap", "Bıçaklandın! Bir silah geri düştün", "Bıçakların hasarı aynı, görünümü ve savurması farklı.", "Cep Bariyeri", "Cep Kalkanı", "Dalgalandır", "Dalgalanır, burnuyla saplar. Guluk guluk!", "Destek Sinyali", "Değerli sandığı aç", "Döner, saplar", "Döner, yukarıdan indirir", "Düello", "Düşük", "Ekipman sandığını aç", "El Baltası", "El Salla", "El sallar", "Elde döner, sağ-sol savurur", "Emin misin?", "Eşleşme sunucusu izin vermedi", "Gel Gel", "Geniş savurma", "Gökkuşağı", "Görev tamam:", "Güç Kiti", "Hasarın 1,5 kat, 100 kalkanın var. Dayan!", "Havai Fişek", "Açık bir odaya gir, yoksa botlu oda kur", "Her öldürmede silahın değişir. 13 silahı bitiren kazanır, sonuncusu bıçak! Bıçaklanan bir silah geri düşer.", "Herkes tek. 2:30 sürer, en çok öldüren kazanır.", "Herkese açık", "Hile tespit edildi:", "Işıldar, saplar", "Kapalı", "Kaydı kopyala", "Kayıt kopyalandı", "Kendi etrafında döner", "Kesik kesik hareket", "Keskin Nişancı", "Klasik savurma", "Kollar bacaklar açılır kapanır", "Kollar fır fır döner", "Kopyaladığın kaydı buraya yapıştır:", "Kopyalandı", "Kuşan", "Kuşandığın ekipman her doğuşta yanında olur.", "Kuşandığın silahla doğarsın. Diğerleri haritadaki sandıklardan çıkar.", "Kuşanıldı", "Küpler", "Küçücük", "Kılıç Balığı", "Kış Kış", "Lazer Tüfeği", "MAÇ BİTTİ", "Mavi turuncuya karşı. 40 öldürme.", "Maç sürüyor, sıradaki maçta katılacaksın", "Maçta B tuşuna bas, hareket edince dans biter.", "Maçta DANS tuşuna bas.", "Menüye dön", "Neon Kılıç", "Neon Üs", "Oda aranıyor...", "Oda bağlantısı koptu, tek başına devam ediyorsun", "Oda başka cihaza geçmiş, geri bağlanılıyor...", "Oda bulunamadı. Kodu kontrol et, oda kapanmış da olabilir.", "Oda bulunamadı", "Oda bulundu ama iki cihaz birbirine doğrudan bağlanamadı. Aynı evdeyseniz BASLAT.bat ile oynayın, değilseniz Wi-Fi yerine mobil internet deneyin.", "Oda devralınmış", "Oda dolu", "Oda kapandı", "Oda kodu 4 karakter olmalı", "Oda kuruluyor...", "Oda sahibi seni odadan çıkardı.", "Oda sahibi yanıt vermiyor, oda kapanmış olabilir.", "Oda sahibi yanıt vermiyor.", "Oda sahibi çıktı, oda devrediliyor...", "Odadan atıldın", "Odama gel:", "Odaya bağlanılıyor...", "Odaya geri dönülüyor...", "Odayı kur", "Onu yakala!", "Oynamak için ekrana tıkla", "Paraları Say", "Parlar, sağ-sol savurur", "Parmak Şıklat", "Parmakta döner, sağ-sol savurur", "Pençe", "Pompalı Tüfek", "RAKİP TAKIM KAZANDI", "Renk değiştiren isim", "SALGIN BAŞLADI!", "SC hesabına eklendi.", "SEN ZOMBİSİN!", "SENİ İNDİREN", "SEVİYE", "SON İNSAN SENSİN!", "SON İNSAN:", "Sadece kodla", "Sandığı aç", "Satır", "Savaşçı", "Sekmeli Tüfek", "Serbest Savaş", "Seviye", "Silah Yarışı", "Son Kalan", "Sunucu kapandı", "Sunucu yanıt vermedi", "Sıradaki harita:", "TAKIMIN KAZANDI", "Takım Savaşı", "Taramalı", "Tatar Yayı", "Tek can, bol sandık, daralan bölge.", "Tepeden indirir. Bonk!", "Tozunu Silk", "Uykum Geldi", "Uzun, sağ-sol savurur", "Vır Vır", "Yaygın", "Yerel sunucu: aynı evdeki cihazlar", "Yerel sunucuya bağlanılamadı", "Yok Öyle", "Yukarıdan indirir", "Yumruk At", "Yüksek", "ZOMBİ OLDUN!", "ZOMBİLER KAZANDI", "Zombi Salgını", "Zombilerden kaç, süre bitene kadar dayan", "Zıpzıp", "adlı oyuncunun odası bulundu ama cihazlarınız birbirine doğrudan bağlanamadı. Aynı evdeyseniz BASLAT.bat ile oynayın, değilseniz biriniz mobil internet denesin.", "adlı oyuncunun odasına geçtin", "adlı oyuncunun odasına giriliyor...", "atılarak", "canı kaldı", "duvar arkasından vurma", "duvardan geçme", "galibiyet · sürüm", "gönder", "hız / ışınlanma", "hızlı ateş", "ilk kan", "kazandın", "maç sonu", "mesaj yağmuru", "nişan almadan vurma", "oda sahibi", "odasına gir", "olmayan silahla ateş", "sn sonra daralıyor", "sn sonra doğacaksın", "sınırsız mermi", "uzaktan ateş", "uçma", "· Şarjör", "Çift Tabanca", "Çömelip zıplar", "Çırak", "Öldürme", "Öldürme efekti", "Öldürme efekti, atılma izi ve isim rengi. Odadaki herkes görür.", "Ölüm", "Önüne 300 canlı bir duvar diker.", "Önüne bir sarı sandık çağırır.", "ÜÇLÜ!", "İKİLİ!", "İNSANLAR KAZANDI", "İlk Yardım Kiti", "İnsanlar", "İnsanları bıçakla, onlar da zombi olsun", "İnternet bağlantısı yok", "İnternet odaları", "İnternet odası", "İsim rengi", "İsmin", "İzliyorsun", "değiştirmek için dokun/tıkla", "+2.500 SC kazan", "ATEŞ", "ATIL", "Ayarlar", "Baloncuk", "Bağlantı zayıf, bekleniyor…", "Bot sayısı", "Bot seviyesi", "Bu ayarlarla yeni maç", "BÖLGE DIŞINDASIN", "Büyük", "Bıçaklar", "DANS", "DOLDUR", "Danslar", "Devam et", "Duraklatıldı", "Efsanevi", "Ekipman", "FPS göster", "Grafik", "Görüş açısı", "Harita", "Hassasiyet", "Hemen oyna", "Kalkan", "Karabina", "Karakter", "Karakterler", "Kaydı yapıştır", "Kayıt", "Kimse", "Klasik", "Kod adın", "Kodu yaz", "Kolay", "Konfeti", "Kullan", "Küçük", "Mağaza", "Mesaj yaz, Enter ile gönder", "Nadir", "Nişan desteği", "NİŞAN", "Oda kodu", "Odaya katıl", "Orta", "Otomatik ateş", "Roketatar", "SANDIĞI AÇ", "SKOR", "Silahlar", "SİLAH", "Sıfırla", "Tabanca", "Ters dikey bakış", "Tuşlar", "Tuşları parmağınla sürükle", "Uygulama olarak ekle", "Vazgeç", "Yenile", "Yerini ve boyutunu ayarla", "ZIPLA", "Zombiler", "Stil", "Kalpler", "Elmas Tozu", "Lav Katana", "Gece Hançeri", "Elmas Kılıç", "Galaksi Bıçağı", "Reklam izle", "KAZANDIN!", "KAZANDI", "BERABERE", "isabet", "hasar", "en iyi seri", "kafadan", "Sıradaki:", "galibiyet", "sandık", "görev", "ekipman", "asist", "seviye", "reklam", "sıra", "kaldı", "düştü", "sürüm", "WASD hareket · Boşluk zıpla · Shift kay · Q atıl · B dans · Z el ifadesi · H görünüm · Sağ tık nişan · 1/2/3 silah · R doldur / bıçağı oynat · X önceki silah · F silahı incele · 4 ekipman · E sandık · Tab skor · Enter sohbet · K klip", "Oda kur", "Safari’de Paylaş simgesine bas (kareden çıkan ok).", "“Ana Ekrana Ekle”yi seç, sonra “Ekle”ye bas.", "Bundan sonra oyunu ana ekrandaki ikonundan aç.", "SC ve seviyen kendiliğinden taşınmaz: önce Ayarlar’dan kaydını kopyala, uygulamada yine Ayarlar’dan yapıştır.", "Tarayıcının menüsünü aç (⋮).", "“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.", "Güç Küresi", "Kalkan Küresi", "Can Küresi", "DURDURULAMAZ!", "KASIRGA!", "EFSANE!", "indirildi", "arkadan", "seri", "sonraki seviye", "Kod kabul edildi!", "Hasar", "🏆 Sıralama", "Dönem", "Dünya", "🎁 Arkadaşını davet et", "🎁 Davet et", "Davet linki", "Kopyala", "Paylaş", "📅 Günlük ödül", "Harika!", "İndir", "Klip kaydı", "KLİP", "Klibi paylaş", "🎬 Klibi paylaş", "Google hesabı", "☁️ Google ile kaydet", "Akıcılık için klip kaydı kapatıldı", "Uzun, kızgın lav rengi", "Elmas gibi parlar", "Klasik savurma, uzay renkleri", "Alev gibi yanan isim", "Parlayan isim", "Uzay renklerinde akan isim", "Önden görünüm", "Arkadan görünüm", "Birinci şahıs", "Takip", "1. şahıs görünüm", "İzin ver"],
+      P = PH.map((i) => [i, D[i], new RegExp("(^|[^\\p{L}])" + i.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}])", "gu")]).sort((i, t) => t[0].length - i[0].length),
+      C = new Map(),
+      T = (i) => {
+        if (!i || !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(i)) return i;
+        let t = C.get(i);
+        if (t != null) return t;
+        let e = i.trim(),
+          n = i;
+        if (D[e] != null) n = i.replace(e, () => D[e]);
+        else for (let [s, r, a] of P) n.includes(s) && (n = n.replace(a, (o, l) => l + r));
+        return (C.size > 5e3 && C.clear(), C.set(i, n), n);
+      },
+      A = ["placeholder", "aria-label", "title"],
+      W = (i) => {
+        if (i.nodeType == 3) {
+          let t = i.nodeValue,
+            e = T(t);
+          e != t && (i.nodeValue = e);
+        } else if (i.nodeType == 1 && i.tagName != "SCRIPT" && i.tagName != "STYLE") {
+          for (let t of A) {
+            let e = i.getAttribute(t);
+            if (e) {
+              let n = T(e);
+              n != e && i.setAttribute(t, n);
+            }
+          }
+          for (let t = i.firstChild; t; t = t.nextSibling) W(t);
+        }
+      };
+    (W(document.body),
+      new MutationObserver((i) => {
+        for (let t of i) t.type == "childList" ? t.addedNodes.forEach(W) : W(t.target);
+      }).observe(document.body, { subtree: !0, childList: !0, characterData: !0, attributes: !0, attributeFilter: A }));
+    let cf = window.confirm.bind(window),
+      pr = window.prompt.bind(window);
+    ((window.confirm = (i) => cf(T(i))), (window.prompt = (i, t) => pr(T(i), t)), (document.documentElement.lang = "en"), (TRf = T));
+  }
 })();
 /*! Bundled license information:
 

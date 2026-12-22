@@ -27,13 +27,20 @@ Telefonda ve tablette tuşlar ekranda çıkar.
 
 ## İçinde neler var
 
-- 5 mod: Serbest Savaş, Takım Savaşı, Silah Yarışı, Son Kalan, Düello
+- 6 mod: Serbest Savaş, Takım Savaşı, Silah Yarışı, Son Kalan, Düello, Zombi Salgını
 - Seviye sistemi, danslar, öldürme efektleri, isim renkleri
 - 5 harita: Liman, Çarşı, Kale, Neon Üs, Vadi
 - 13 silah, 5 ekipman, 8 karakter, 12 bıçak görünümü
 - 3 bot seviyesi: Kolay, Orta, Zor
 - Maçta kazanılan puanlarla alışveriş yapılan mağaza
 - Ek puan kazandıran görevler
+- Türkçe ve İngilizce dil desteği (Ayarlar > Dil / Language)
+- Dünya sıralaması ve 3 ayda bir yenilenen dönem sıralaması: dönem birincisine adının yazılı olduğu, her dönem farklı tasarımlı, efektli ve özel animasyonlu şampiyon kılıcı + 150.000 SC + 5 seviye; ikinciye ve üçüncüye SC ve seviye
+- Günlük giriş ödülü (7 günlük seri, 7. gün 25.000 SC)
+- Arkadaş davet linki: gelen arkadaş ilk maçını bitirince ikisi de 5.000 SC alır
+- Tek tuşla klip: K tuşu (telefonda KLİP) son 10 saniyeyi video olarak kaydeder, paylaşılabilir
+- Google hesabıyla bulut kayıt: ilerleme cihazlar arasında taşınır
+- Kayıt koruması: kayıt dosyası imzalı saklanır, dışarıdan değiştirilirse kabul edilmez; SC kazanma hızı sınırlıdır, günlük ödül ve dönemler sunucu saatine göre işler
 
 ## Geliştirme
 
@@ -49,3 +56,11 @@ Oyunun düzenlenebilir kaynak kodu `kaynak/` klasöründe durur. `kaynak/game.js
 ## İsteğe bağlı reklam (reklam izle, SC kazan)
 
 Reklam butonu hazır ama gizli. Google AdSense hesabı açılıp "H5 Games Ads" (oyun reklamları) beta başvurusu onaylanınca, `kaynak/game.js` içindeki `ADC = ""` satırına yayıncı kimliği (`ca-pub-...`) yazılır ve oyun yeniden derlenir. Buton o zaman menüde görünür: bir reklam 2.500 SC verir, 3 dakikada bir izlenebilir. Boş yere çıkan reklam yoktur.
+
+## Google ile kaydetme ve sıralama güvenliği (Firebase ayarları)
+
+Oyundaki "Google ile kaydet" butonu, Firebase'de Google girişi açılınca kendiliğinden görünür. Açmak için Firebase konsolunda (`arena-strike` projesi):
+
+1. Authentication > Sign-in method > Google'ı etkinleştir.
+2. Authentication > Settings > Authorized domains bölümüne `tanto81pro.github.io` ekle.
+3. Firestore Database > Rules sekmesine bu klasördeki `firestore.rules` dosyasının içeriğini yapıştırıp yayınla. Bu kurallar sıralamada sahte puanı sunucu tarafında engeller, bulut kayıtları sadece sahibinin okumasına izin verir ve çok oyunculu odaları eskisi gibi açık tutar. Firestore "test modu"nda açıldıysa bu kurallar, test modunun süresi dolunca oyunun bozulmasını da önler.
