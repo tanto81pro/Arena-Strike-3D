@@ -30970,7 +30970,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${7}.0`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${7}.1`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -32071,7 +32071,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       let a = 1 - zn;
       trTick(trF, r && a > 0.12 && a < 0.72 ? ii : null, en[N.kn].c || "#ffffff", i, N.kn == YYI ? 0.24 : 0.13);
       // Ying-Yang: beyazın ardından gelen siyah iz
-      if (N.kn == YYI || (trK && trK.pts.length)) {
+      if (yyLo()) trK && (trK.visible = !1);
+      else if (N.kn == YYI || (trK && trK.pts.length)) {
         trK || ((trK = mkTrail(Mo, 1)), (trK.fp = 1));
         trTick(trK, r && N.kn == YYI && a > 0.12 && a < 0.72 ? ii : null, "#ffffff", i, 0.32);
       }
@@ -32091,6 +32092,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       // Süzülür, iki yöne döner, dengede durur
       id: 3.2, in: [[0], [0.12, -0.14, 0.1, -0.08, 0.5, 0.6, 0.6, 0, 0.1], [0.36, -0.14, 0.13, -0.08, 0.5, 0.7, 0.4, P2 * 3, 0.16], [0.44, -0.14, 0.13, -0.08, 0.5, 0.7, 0, P2 * 3, 0.16], [0.68, -0.14, 0.13, -0.08, 0.5, 0.7, -0.4, 0, 0.16], [0.86, -0.16, 0.14, -0.1, 0.9, 0.5, 0, 0, 0.08, P2], [1, 0, 0, 0, 0, 0, 0, 0, 0, P2]],
     },
+    // Düşük grafikte hafif sürüm
+    yyLo = () => !N.set.q,
     yyT = null,
     yyTex = () => {
       if (yyT) return yyT;
@@ -32135,14 +32138,16 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       e.sy.forEach((r, a) => {
         ((r.rotation.z = (a ? -1 : 1) * t * (1.6 + n * 5 + s * 10)), r.scale.setScalar(1 + Math.sin(t * 3) * 0.06 + n * 0.9 + s * 0.35), (r.material.opacity = 0.92 - n * 0.15));
       });
+      let lo = yyLo();
       e.orb.forEach((r, a) => {
+        if (!(r.visible = !lo || a < 2)) return;
         let c = (a / 2) | 0,
           h = t - c * 0.035,
           o = h * (3.4 + n * 4 + s * 9) + (a % 2) * Math.PI,
           l = (3.4 + n * 3.4 + s * 1.5) / 32;
         (r.position.set(Math.cos(o) * l, Math.sin(o) * l + 0.02, (5 + Math.sin(h * 1.7) * 4) / 32), r.rotation.set(o, o * 0.7, 0), r.scale.setScalar(0.034 * (1 - c * 0.15)), (r.material.opacity = 1 - c * 0.17));
       });
-      ((e.tw.visible = n > 0.12), e.tw.visible && (e.tw.scale.setScalar(Math.min(1, n * 1.6)), (e.tw.rotation.x = Math.PI * Math.min(1, n * 1.5))));
+      ((e.tw.visible = n > 0.12 && !lo), e.tw.visible && (e.tw.scale.setScalar(Math.min(1, n * 1.6)), (e.tw.rotation.x = Math.PI * Math.min(1, n * 1.5))));
     },
     // Simge efektleri: g yerde açılır, w ileri uçar, v dik döner
     yyFx = (i, t, e, n, s, r, a) => {
@@ -32164,7 +32169,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         }
         (t.m.scale.setScalar(t.z * (0.12 + 0.88 * (1 - (1 - Math.min(1, e * (t.k == "w" ? 1.2 : 2.4))) ** 3))), (t.m.rotation.z += i * t.w * (1 - e * 0.5)), (t.m.material.opacity = Math.min(1, (1 - e) * 2) * (t.k == "w" ? 0.8 : 1)));
         ((t.m.position.x += t.v[0] * i), (t.m.position.y += t.v[1] * i), (t.m.position.z += t.v[2] * i));
-        if (t.k == "w" && Q() < i * 90) {
+        if (t.k == "w" && Q() < i * 90 && !yyLo()) {
           let n = Q() * Math.PI * 2,
             s = t.m.scale.x * 0.45,
             r = t.m.rotation.y;
@@ -32190,7 +32195,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     yyBody = (i, t, e, n) => {
       let s = i.w == 2 && t == YYI;
       if (s && !i.aur) ((i.aur = yyAura()), (i.aur.position.y = 0.045), i.g.add(i.aur));
-      i.aur && ((i.aur.visible = s && !n && i !== Sv), (i.aur.rotation.z = We.uT.value * 0.9 - i.g.rotation.y));
+      i.aur && ((i.aur.visible = s && !n && i !== Sv && (!yyLo() || Math.hypot(i.g.position.x - D.x, i.g.position.z - D.z) < 14)), (i.aur.rotation.z = We.uT.value * 0.9 - i.g.rotation.y));
     },
     // Üçüncü vuruş: baktığın yöne dönen simge fırlar
     yyWave = (i, t, e, n) => {
@@ -32208,14 +32213,15 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     yyKill = (i, t, e, n) => {
       yyFx("g", [i, t + 0.06, e], [0, 0], 5, 2.2, 4.8);
       yyFx("v", [i, t + 1.3, e], [Math.atan2(D.x - i, D.z - e), 0], -9, 1.1, 2.6, [0, 1.1, 0]);
-      for (let s = 0; s < 70; s++) {
-        let r = s / 70,
+      let l = yyLo() ? 20 : 70;
+      for (let s = 0; s < l; s++) {
+        let r = s / l,
           a = r * Math.PI * 6 + (s % 2) * Math.PI,
           o = 0.25 + r * 1.7;
         gn(i + Math.cos(a) * o, t + 0.1 + r * 1.2, e + Math.sin(a) * o, -Math.sin(a) * 3.6, 2.4 + r * 4.4, Math.cos(a) * 3.6, s % 2 ? "#ffffff" : "#08080a", 0.14, 1.5, 3);
       }
       yySnd([i, t, e], 0);
-      n && (yyG = 0.62);
+      n && !yyLo() && (yyG = 0.62);
     },
     yyWins = (i) => Object.values(chMap).filter((t) => t && t[0] && String(t[0].n).trim().toLowerCase() == String(i || "").trim().toLowerCase()).length,
     yyCheck = () => {
@@ -32806,9 +32812,11 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     if (!s || s.ch == null) return;
     let r = szTh(s.ch).f;
     s.ch == 99 && yyKill(i, t, e, own);
-    (os(i, t + 1, e, 70, r, 7, 0.16, 2.2), os(i, t + 2.2, e, 30, r, 3, 0.1, 1.4));
-    for (let a = 0; a < 24; a++) {
-      let o = (a / 24) * Math.PI * 2;
+    let lo = yyLo(),
+      hz = lo ? 10 : 24;
+    (os(i, t + 1, e, lo ? 24 : 70, r, 7, 0.16, 2.2), lo || os(i, t + 2.2, e, 30, r, 3, 0.1, 1.4));
+    for (let a = 0; a < hz; a++) {
+      let o = (a / hz) * Math.PI * 2;
       gn(i, t + 0.15, e, Math.cos(o) * 6, 0.6, Math.sin(o) * 6, r[a % r.length], 0.12, 1.1, 0);
     }
   }
