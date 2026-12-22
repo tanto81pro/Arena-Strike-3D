@@ -32269,7 +32269,16 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     if (!/^http/.test(location.protocol)) return gUi();
     try {
       let i = await (await fetch("https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?key=" + lM.apiKey)).json();
-      GA.ok = (i.authorizedDomains || []).includes(location.hostname) && (i.idpConfig || []).some((t) => /google/i.test(t.provider) && t.enabled !== !1) ? 1 : 0;
+      if ((i.authorizedDomains || []).includes(location.hostname)) {
+        let t = await (
+          await fetch("https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=" + lM.apiKey, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ providerId: "google.com", continueUri: location.origin + location.pathname }),
+          })
+        ).json();
+        GA.ok = t && t.authUri ? 1 : 0;
+      }
     } catch {}
     gUi();
   }

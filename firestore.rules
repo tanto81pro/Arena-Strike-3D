@@ -4,8 +4,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Cok oyunculu odalar (eskisi gibi acik)
+    // Cok oyunculu odalar (eskisi gibi acik). duelRooms eski 2D Arena Strike'in.
     match /ffaRooms/{room} {
+      allow read, write: if true;
+      match /{rest=**} {
+        allow read, write: if true;
+      }
+    }
+    match /duelRooms/{room} {
       allow read, write: if true;
       match /{rest=**} {
         allow read, write: if true;
@@ -31,13 +37,13 @@ service cloud.firestore {
     }
     match /asW/{id} {
       allow read: if true;
-      allow create: if id.size() <= 30 && lbShape(request.resource.data) && request.resource.data.g <= 3 && request.resource.data.s == 0;
+      allow create: if id.size() <= 30 && lbShape(request.resource.data) && request.resource.data.g <= 10 && request.resource.data.s == 0;
       allow update: if lbShape(request.resource.data) && lbGrow(resource.data, request.resource.data);
       allow delete: if false;
     }
     match /{col}/{id} {
       allow read: if col.matches('asS[0-9]+');
-      allow create: if col.matches('asS[0-9]+') && id.size() <= 30 && lbShape(request.resource.data) && request.resource.data.g <= 3;
+      allow create: if col.matches('asS[0-9]+') && id.size() <= 30 && lbShape(request.resource.data) && request.resource.data.g <= 10;
       allow update: if col.matches('asS[0-9]+') && lbShape(request.resource.data) && lbGrow(resource.data, request.resource.data)
         && request.resource.data.s == resource.data.s;
       allow delete: if false;
