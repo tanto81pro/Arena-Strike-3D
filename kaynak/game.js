@@ -25431,7 +25431,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     ],
     SZN = 16,
     SZ0 = en.length,
-    szTh = (i) => SZT[(i - 1) % SZT.length],
+    szTh = (i) => (i == 99 ? SZY : SZT[(i - 1) % SZT.length]),
     szName = (i) => szTh(i).n[LG == "en" ? 1 : 0],
     chFx = [],
     chTex = {},
@@ -25511,6 +25511,36 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         d: L(`Dönem ${i} şampiyonunun kılıcı. Üstünde sahibinin adı yazar.`, `Season ${i} champion's sword. Its owner's name is written on it.`),
         ch: i,
       }));
+  }
+  // Ying-Yang Pençe: satılmaz; 4 dönem şampiyonluğu ya da yönetim panelinden
+  var SZY = { n: ["Ying-Yang", "Yin-Yang"], b: "#ffffff", e: "#ffffff", g: "#0b0b0d", h: "#0b0b0d", j: "#ffffff", f: ["#ffffff", "#08080a", "#ffffff", "#1c1c22"], k: 9 },
+    YYI = en.length;
+  {
+    let W = "#ffffff",
+      B = "#08080b",
+      n = [
+        // Kabza: yarısı siyah yarısı beyaz
+        [-0.65, -0.8, -3.8, 0.65, 1.8, 5, W, 1.15],
+        [0, -0.8, -3.8, 0.65, 1.8, 5, B],
+        // Halka: üstü beyaz, altı siyah
+        [-0.4, 0.6, -7.2, 0.8, 0.8, 3.4, W, 1.7],
+        [-0.4, -0.2, -7.2, 0.8, 0.9, 0.8, W, 1.7],
+        [-0.4, -2.2, -7.2, 0.8, 0.8, 3.4, B],
+        [-0.4, -1.5, -7.2, 0.8, 1.3, 0.8, B],
+        [-0.4, -1.5, -4.6, 0.8, 1, 0.8, B],
+      ];
+    // Kıvrık ağız: her parçanın sırtı siyah, keskin yanı parlayan beyaz
+    for (let [y, z, h, l] of [
+      [-1.3, 1.2, 2.6, 3],
+      [-0.9, 4, 2.7, 2.8],
+      [-0.1, 6.6, 2.8, 2.5],
+      [1.2, 8.8, 2.7, 2.2],
+      [3, 10.6, 2.5, 1.8],
+    ])
+      n.push([-0.32, y, z, 0.64, h * 0.55, l, B], [-0.24, y + h * 0.5, z, 0.48, h * 0.5, l, W, 1.9], [-0.36, y - 0.16, z, 0.72, 0.22, l, W, 2.2]);
+    n.push([-0.22, 5, 11.8, 0.44, 2, 1.1, W, 2.4], [-0.16, 6.6, 12.5, 0.32, 1.2, 0.7, W, 2.8]);
+    ((Di["k" + YYI] = n),
+      en.push({ n: L("Ying-Yang Pençe", "Yin-Yang Claw"), p: 0, s: 4, f: 3, c: W, ch: 99, d: L("Dengenin pençesi. Satılmaz: 4 kez dönem şampiyonu olanlara verilir.", "The claw of balance. Not for sale: given to 4-time season champions.") }));
   }
   {
     let i = (t, e) => {
@@ -26069,6 +26099,8 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         }
       }
       tpBody(this, t, e, kt_, r);
+      yyBody(this, r.kn | 0, t, r.air);
+      this.w == 2 && (r.kn | 0) == YYI && r.mp > 0.46 && (this.mc | 0) % 3 == 2 && this.ws != this.mc && this !== Sv && ((this.ws = this.mc), yyWave([this.g.position.x, this.g.position.y + 1.35, this.g.position.z], this.g.rotation.y, s, 1));
     }
   };
   var Ke,
@@ -28059,7 +28091,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         let e = Lt[i.w],
           n = AM(t);
         if ((t.ch && (t.ch.rec = 1), e.k == "melee")) {
-          ((t.mel = 1), (t.md = -(t.md || -1)), (t.ins = 0), kSnd(t.kn | 0, [t.x, t.y + 1, t.z]), trGet(t));
+          ((t.mel = 1), (t.md = -(t.md || -1)), t.ch && (t.ch.mc = (t.ch.mc | 0) + 1), (t.ins = 0), kSnd(t.kn | 0, [t.x, t.y + 1, t.z]), trGet(t));
           break;
         }
         (to(i.w, [t.x, t.y + 1.2, t.z]), F0(i.w, n, i.e));
@@ -28890,7 +28922,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     let t = Jt.get(i.b),
       e = Jt.get(i.a);
     (e && e.cos && e.cos[2] && B0(e.cos[2], i.x, i.y, i.z),
-      e && i.w == 2 && chOk(e.kn | 0, e.name) && chKill(i.x, i.y, i.z, e.kn | 0));
+      e && i.w == 2 && chOk(e.kn | 0, e.name) && chKill(i.x, i.y, i.z, e.kn | 0, i.a === Ht));
     let n = (r) =>
       r
         ? `<b class="${ue[le].team ? (r.team ? (ue[le].zm ? "zg" : "or") : "bl") : r.id === Ht ? "me" : ""}">${bh(r)}</b>`
@@ -29198,7 +29230,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       t = Lt[i],
       e = Ye == 3 ? "s" : i;
     if (t.k == "melee") {
-      ((Fs = t.cd), (zn = 1), (Xn = 0), (Md = -Md), kSnd(N.kn));
+      ((Fs = t.cd), (zn = 1), (Xn = 0), (Md = -Md), swC++, kSnd(N.kn));
       let u = go(),
         f = Xr(Me, ri),
         m = null,
@@ -30375,7 +30407,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       _t)
     )
       for (let n of gl) n.cl && (n.position.x = ((We.uT.value * 1.2) % 200) - 100);
-    (trRun(i), tuTick(i));
+    (trRun(i), tuTick(i), yyRun(i));
     if ((Yt == "menu" ? nb(i) : (eb(i), Ns && UM(hh)), Yt == "game" && wM(), Yt == "game" && ue[le]?.zm))
       for (let n of Jt.values())
         n.al &&
@@ -30478,7 +30510,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           air: p.fl & 1,
           slide: p.fl & 2,
           crouch: p.fl & 4,
-          kn: p.kn,
+          kn: chK(p.kn, p.name),
           mp: p.mel > 0 ? 1 - p.mel : -1,
           md: p.md || 1,
           ip: p.ins > 0 ? 1 - p.ins : -1,
@@ -30663,6 +30695,8 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           (Sv.g.visible = !0),
           Sv.g.position.set(D.x, D.y, D.z),
           (Sv.g.rotation.y = Me),
+          (Sv.mc = swC),
+          zn > 0 && zn < 0.54 && Vn() == 2 && N.kn == YYI && swC % 3 == 2 && yyS != swC && ((yyS = swC), yyWave(go(), Me, ri)),
           Sv.setGun(Vn(), N.kn, N.name),
           Sv.pose(i, [D.vx, D.vz], Math.sign(D.vx * Math.sin(Me) + D.vz * Math.cos(Me)), ri, {
             air: !D.gr,
@@ -30936,7 +30970,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${6}.9`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${7}.0`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -31877,13 +31911,16 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     kDR = [[0, 0, -0.55, 0.05, 1.5, 0, 0, 0, 0, -P2], [0.45, -0.12, 0.12, -0.06, 1.2, 0.12, 0, 0, 0.04, -1], [0.62, -0.12, 0.14, -0.06, 1.25, 0.12], [0.85, 0, -0.03, -0.04, -0.12], [1]],
     kSet = (i) => {
       let t = en[i | 0];
-      return t && t.ch != null ? KC[(t.ch - 1) % KC.length] : KA[i | 0] || KA[0];
+      return t && t.ch == 99 ? KYY : t && t.ch != null ? KC[(t.ch - 1) % KC.length] : KA[i | 0] || KA[0];
     },
     kFx = (i) => {
       let t = en[i | 0];
       return t && t.ch != null ? szTh(t.ch).f : kSet(i).fx;
     },
     kDur = (i) => kSet(i).du,
+    swC = 0,
+    // Üç vuruşlu setlerde sıra sayacı, diğerlerinde sağ-sol
+    kSw = (i, t, e) => (i.sw.length > 2 ? i.sw[e % i.sw.length] : i.sw[t > 0 ? 0 : 1]),
     // --- Silahlar: çekme ve inceleme (F) ---
     gD0 = [[0, 0.06, -0.42, 0.08, -0.95, 0.25, 0.35], [0.55, 0, 0.02, -0.02, 0.08, -0.03, -0.05], [1]],
     GN = {
@@ -31911,15 +31948,16 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   ((GN[7] = { ...GN[0], in: GN[12].in, rk: 1 }), (GN[10] = { ...GN[3], rk: 1, in: GN[5].in }));
   for (let i of KC) ((i.dd = 0.75), (i.dr = kDR));
   // --- Kılıç izi: ucun geçtiği yoldan solan şerit ---
-  var mkTrail = (i, t) => {
+  var mkTrail = (i, k) => {
       let e = 14,
         n = new vn(),
         s = new Float32Array(e * 6),
-        r = new Float32Array(e * 6),
+        r = new Float32Array(e * (k ? 8 : 6)),
         a = [];
       for (let l = 0; l < e - 1; l++) a.push(l * 2, l * 2 + 1, l * 2 + 2, l * 2 + 1, l * 2 + 3, l * 2 + 2);
-      (n.setAttribute("position", new Re(s, 3)), n.setAttribute("color", new Re(r, 3)), n.setIndex(a));
-      let o = new kt(n, new cn({ vertexColors: !0, transparent: !0, blending: Ri, depthWrite: !1, side: Kn, fog: !1 }));
+      (n.setAttribute("position", new Re(s, 3)), n.setAttribute("color", new Re(r, k ? 4 : 3)), n.setIndex(a));
+      let o = new kt(n, new cn({ vertexColors: !0, transparent: !0, blending: k ? 1 : Ri, depthWrite: !1, side: Kn, fog: !1 }));
+      ((o.dk = k), k && (o.renderOrder = 4));
       return ((o.frustumCulled = !1), (o.visible = !1), (o.pts = []), (o.renderOrder = 5), i.add(o), o);
     },
     trC = new Tt(),
@@ -31948,11 +31986,14 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           h = Math.max(0, 1 - c.t / s) * (Math.min(l, r.length - 1) / (r.length - 1)),
           u = h * 1.05;
         (a.setXYZ(l * 2, c.a[0], c.a[1], c.a[2]), a.setXYZ(l * 2 + 1, c.b[0], c.b[1], c.b[2]));
-        (o.setXYZ(l * 2, trC.r * u * 0.25, trC.g * u * 0.25, trC.b * u * 0.25), o.setXYZ(l * 2 + 1, trC.r * u, trC.g * u, trC.b * u));
+        if (i.dk) (o.setXYZW(l * 2, 0.01, 0.01, 0.015, u * 0.2), o.setXYZW(l * 2 + 1, 0.01, 0.01, 0.015, Math.min(0.85, u)));
+        else (o.setXYZ(l * 2, trC.r * u * 0.25, trC.g * u * 0.25, trC.b * u * 0.25), o.setXYZ(l * 2 + 1, trC.r * u, trC.g * u, trC.b * u));
       }
       ((a.needsUpdate = o.needsUpdate = !0));
     },
-    trF = null;
+    trF = null,
+    trK = null,
+    yyS = -1;
   // --- Bıçak sesi: her birinin tonu ayrı ---
   function kSnd(i, t) {
     if (!h0()) return;
@@ -31999,7 +32040,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     // Savurma
     if (r) {
       let a = 1 - zn;
-      (ptAdd(kf(s.sw[Md > 0 ? 0 : 1], a)), (pt.position.y += Math.sin(a * Math.PI) * 0.075));
+      (ptAdd(kf(kSw(s, Md, swC), a)), (pt.position.y += Math.sin(a * Math.PI) * 0.075));
       a > 0.15 && a < 0.75 && kPart(a, kFx(N.kn), en[N.kn].ch != null ? 3 : 1);
     }
     // İnceleme
@@ -32028,15 +32069,165 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     if (n || (trF && trF.pts.length)) {
       trF || ((trF = mkTrail(Mo)), (trF.fp = 1));
       let a = 1 - zn;
-      trTick(trF, r && a > 0.12 && a < 0.72 ? ii : null, en[N.kn].c || "#ffffff", i, 0.13);
-    } else trF && (trF.visible = !1);
+      trTick(trF, r && a > 0.12 && a < 0.72 ? ii : null, en[N.kn].c || "#ffffff", i, N.kn == YYI ? 0.24 : 0.13);
+      // Ying-Yang: beyazın ardından gelen siyah iz
+      if (N.kn == YYI || (trK && trK.pts.length)) {
+        trK || ((trK = mkTrail(Mo, 1)), (trK.fp = 1));
+        trTick(trK, r && N.kn == YYI && a > 0.12 && a < 0.72 ? ii : null, "#ffffff", i, 0.32);
+      }
+      r && N.kn == YYI && swC % 3 == 2 && a > 0.46 && yyS != swC && ((yyS = swC), yyWave(go(), Me, ri), (ss = Math.max(ss, 0.45)));
+    } else trF && ((trF.visible = !1), trK && (trK.visible = !1));
   }
+  // --- Ying-Yang Pençe: hareketler ve efektler ---
+  var KYY = {
+      du: 0.5, sn: [260, 6800, 220, "sine"], sw: [
+        // Yin: karanlıktan yükselen tam dönüş
+        [[0], [0.16, 0.16, -0.2, 0.08, -0.6, -0.9, 1.1, -1.2], [0.4, -0.2, 0.08, -0.36, 0.2, 0.9, 1.5, P2 * 0.6], [0.58, -0.26, 0.2, -0.24, 0.9, 0.7, 1, P2], [0.76, -0.16, 0.1, -0.12, 0.5, 0.3, 0.4, P2], [1, 0, 0, 0, 0, 0, 0, P2]],
+        // Yang: ışıktan inen ters dönüş
+        [[0], [0.16, -0.32, 0.22, 0.06, 0.9, 1.1, -1.1, 1.2], [0.4, 0.06, 0.02, -0.38, -0.1, -0.5, -1.5, -P2 * 0.6], [0.58, 0.12, -0.08, -0.26, -0.5, -0.7, -1, -P2], [0.76, 0.06, 0, -0.1, -0.2, -0.3, -0.4, -P2], [1, 0, 0, 0, 0, 0, 0, -P2]],
+        // Denge: ikisi birleşir, ileri dalga fırlatır
+        [[0], [0.14, -0.1, 0.16, 0.06, 1.1, 0.2, 0.2, P2 * 0.5], [0.36, -0.12, 0.26, 0.06, 1.45, 0.15, 0.1, P2 * 2], [0.52, -0.2, 0.02, -0.46, -0.25, 0.3, 0, P2 * 2], [0.74, -0.19, 0.03, -0.42, -0.2, 0.3, 0, P2 * 2], [1, 0, 0, 0, 0, 0, 0, P2 * 2]] ],
+      dd: 0.9, dr: [[0, -0.12, -0.5, 0.05, 1.3, 0.1, 0, -P2 * 3, 0.1], [0.4, -0.14, 0.12, -0.06, 0.6, 0.35, 0.5, -P2 * 1.2, 0.1], [0.68, -0.14, 0.14, -0.06, 0.5, 0.4, 0.4, 0, 0.05], [0.84, 0, -0.03, -0.05, -0.1], [1]],
+      // Süzülür, iki yöne döner, dengede durur
+      id: 3.2, in: [[0], [0.12, -0.14, 0.1, -0.08, 0.5, 0.6, 0.6, 0, 0.1], [0.36, -0.14, 0.13, -0.08, 0.5, 0.7, 0.4, P2 * 3, 0.16], [0.44, -0.14, 0.13, -0.08, 0.5, 0.7, 0, P2 * 3, 0.16], [0.68, -0.14, 0.13, -0.08, 0.5, 0.7, -0.4, 0, 0.16], [0.86, -0.16, 0.14, -0.1, 0.9, 0.5, 0, 0, 0.08, P2], [1, 0, 0, 0, 0, 0, 0, 0, 0, P2]],
+    },
+    yyT = null,
+    yyTex = () => {
+      if (yyT) return yyT;
+      let i = document.createElement("canvas");
+      i.width = i.height = 256;
+      let t = i.getContext("2d"),
+        e = Math.PI,
+        n = (s, r, a, o) => ((t.fillStyle = o), t.beginPath(), t.arc(s, r, a, 0, e * 2), t.fill());
+      ((t.shadowColor = "#fff"), (t.shadowBlur = 22), n(128, 128, 104, "#fff"), (t.shadowBlur = 0));
+      ((t.fillStyle = "#050507"), t.beginPath(), t.arc(128, 128, 97, e / 2, e * 1.5), t.fill());
+      (n(128, 79.5, 48.5, "#050507"), n(128, 176.5, 48.5, "#fff"), n(128, 79.5, 14, "#fff"), n(128, 176.5, 14, "#050507"));
+      let s = new Or(i);
+      return ((s.colorSpace = wn), (yyT = s));
+    },
+    yyD = [],
+    // Pençenin üstündeki dönen simge ve çevresindeki siyah/beyaz iki küre
+    yyAt = (i, t) => {
+      let e = i.yy;
+      if (!t) return void (e && (e.visible = !1));
+      if (!e) {
+        ((e = i.yy = new Ve()), i.add(e));
+        e.sy = [1, -1].map((n) => {
+          let s = new kt(new Ss(5.4 / 32, 5.4 / 32), new cn({ map: yyTex(), transparent: !0, depthWrite: !1, toneMapped: !1 }));
+          ((s.rotation.order = "YXZ"), (s.rotation.y = (n * Math.PI) / 2), s.position.set((n * 1) / 32, 0.1 / 32, 0.6 / 32), (s.renderOrder = 3), e.add(s));
+          return s;
+        });
+        e.orb = [];
+        for (let n = 0; n < 12; n++) {
+          let s = new kt(Sr, new cn({ color: n % 2 ? "#060608" : "#ffffff", toneMapped: !1, transparent: !0, depthWrite: !1 }));
+          (e.add(s), e.orb.push(s));
+        }
+        // İncelerken beliren ikiz: ters yöne bakar, birlikte simgeyi tamamlar
+        ((e.tw = new kt(hn("k" + YYI), i.parent && i.parent.material)), (e.tw.rotation.x = Math.PI), (e.tw.visible = !1), e.add(e.tw));
+      }
+      e.visible = !0;
+    },
+    yyTick = (i, t) => {
+      let e = i.yy;
+      if (!e || !e.visible) return;
+      let n = i.parent === ii && Xn > 0 ? Math.sin((1 - Xn) * Math.PI) : 0,
+        s = i.parent === ii && zn > 0 ? 1 : 0;
+      e.sy.forEach((r, a) => {
+        ((r.rotation.z = (a ? -1 : 1) * t * (1.6 + n * 5 + s * 10)), r.scale.setScalar(1 + Math.sin(t * 3) * 0.06 + n * 0.9 + s * 0.35), (r.material.opacity = 0.92 - n * 0.15));
+      });
+      e.orb.forEach((r, a) => {
+        let c = (a / 2) | 0,
+          h = t - c * 0.035,
+          o = h * (3.4 + n * 4 + s * 9) + (a % 2) * Math.PI,
+          l = (3.4 + n * 3.4 + s * 1.5) / 32;
+        (r.position.set(Math.cos(o) * l, Math.sin(o) * l + 0.02, (5 + Math.sin(h * 1.7) * 4) / 32), r.rotation.set(o, o * 0.7, 0), r.scale.setScalar(0.034 * (1 - c * 0.15)), (r.material.opacity = 1 - c * 0.17));
+      });
+      ((e.tw.visible = n > 0.12), e.tw.visible && (e.tw.scale.setScalar(Math.min(1, n * 1.6)), (e.tw.rotation.x = Math.PI * Math.min(1, n * 1.5))));
+    },
+    // Simge efektleri: g yerde açılır, w ileri uçar, v dik döner
+    yyFx = (i, t, e, n, s, r, a) => {
+      let o = yyD.find((l) => !l.m.visible);
+      if (!o) {
+        if (yyD.length > 7) return;
+        let l = new kt(new Ss(1, 1), new cn({ map: yyTex(), transparent: !0, depthWrite: !1, toneMapped: !1, side: Kn }));
+        ((l.rotation.order = "YXZ"), (l.frustumCulled = !1), yyD.push((o = { m: l })));
+      }
+      (o.m.parent || ie.add(o.m), Object.assign(o, { k: i, t: 0, d: s, z: r, v: a || [0, 0, 0] }), o.m.position.set(t[0], t[1], t[2]), o.m.rotation.set(i == "g" ? -Math.PI / 2 : e[1], i == "g" ? 0 : e[0], 0), (o.w = n), (o.m.visible = !0));
+    },
+    yyRun = (i) => {
+      for (let t of yyD) {
+        if (!t.m.visible) continue;
+        let e = (t.t += i) / t.d;
+        if (e >= 1) {
+          t.m.visible = !1;
+          continue;
+        }
+        (t.m.scale.setScalar(t.z * (0.12 + 0.88 * (1 - (1 - Math.min(1, e * (t.k == "w" ? 1.2 : 2.4))) ** 3))), (t.m.rotation.z += i * t.w * (1 - e * 0.5)), (t.m.material.opacity = Math.min(1, (1 - e) * 2) * (t.k == "w" ? 0.8 : 1)));
+        ((t.m.position.x += t.v[0] * i), (t.m.position.y += t.v[1] * i), (t.m.position.z += t.v[2] * i));
+        if (t.k == "w" && Q() < i * 90) {
+          let n = Q() * Math.PI * 2,
+            s = t.m.scale.x * 0.45,
+            r = t.m.rotation.y;
+          gn(t.m.position.x + Math.cos(n) * s * Math.cos(r), t.m.position.y + Math.sin(n) * s, t.m.position.z - Math.cos(n) * s * Math.sin(r), 0, 0.3, 0, Q() < 0.5 ? "#ffffff" : "#08080a", 0.07, 0.5, 0);
+        }
+      }
+      // Kendi ayağımızın altındaki simge
+      let n = Yt == "game" && D.al && Vn() == 2 && N.kn == YYI && !Rn;
+      if (n && !yyA) ie.add((yyA = yyAura()));
+      yyA && (yyA.parent || ie.add(yyA), (yyA.visible = n && D.gr), yyA.position.set(D.x, D.y + 0.045, D.z), (yyA.rotation.z = We.uT.value * 0.9), (yyA.material.opacity = 0.5 + Math.sin(We.uT.value * 2.5) * 0.12));
+      if (yyG > 0) {
+        yyG = Math.max(0, yyG - i);
+        ia.style.filter = yyG > 0 ? (yyG > 0.5 ? "grayscale(1) invert(1) contrast(1.3)" : `grayscale(${Math.min(1, yyG * 4)}) contrast(${1 + yyG * 0.7})`) : "";
+      }
+    },
+    yyA = null,
+    yyG = 0,
+    yyAura = () => {
+      let i = new kt(new Ss(1.9, 1.9), new cn({ map: yyTex(), transparent: !0, depthWrite: !1, toneMapped: !1, opacity: 0.55 }));
+      return ((i.rotation.x = -Math.PI / 2), (i.renderOrder = 1), i);
+    },
+    // Diğer oyuncularda (ve 3. şahıs görünümde) ayak altı simgesi
+    yyBody = (i, t, e, n) => {
+      let s = i.w == 2 && t == YYI;
+      if (s && !i.aur) ((i.aur = yyAura()), (i.aur.position.y = 0.045), i.g.add(i.aur));
+      i.aur && ((i.aur.visible = s && !n && i !== Sv), (i.aur.rotation.z = We.uT.value * 0.9 - i.g.rotation.y));
+    },
+    // Üçüncü vuruş: baktığın yöne dönen simge fırlar
+    yyWave = (i, t, e, n) => {
+      let s = Math.cos(e);
+      yyFx("w", [i[0] + Math.sin(t) * s * 0.9, i[1] + Math.sin(e) * 0.9, i[2] + Math.cos(t) * s * 0.9], [t, -e], 16, 0.65, 2.3, [Math.sin(t) * s * 13, Math.sin(e) * 13, Math.cos(t) * s * 13]);
+      yySnd(n ? i : null, 1);
+    },
+    yySnd = (i, t) => {
+      if (!h0()) return;
+      let e = Qf(i, 16);
+      if (t) (se(e, 0.35, 0.35, 400, 5200, "bandpass", 1), vt(e, 880, 1760, 0.3, "sine", 0.1), vt(e, 110, 55, 0.4, "sine", 0.22));
+      else (vt(e, 98, 49, 1.3, "sine", 0.4), vt(e, 1568, 1560, 1.1, "sine", 0.09), vt(e, 2093, 2080, 1.3, "sine", 0.06, 0.12), se(e, 0.7, 0.25, 6000, 200));
+    },
+    // Öldürme: yerde dev simge, havada dönen ikinci simge, siyah ve beyaz iki sarmal
+    yyKill = (i, t, e, n) => {
+      yyFx("g", [i, t + 0.06, e], [0, 0], 5, 2.2, 4.8);
+      yyFx("v", [i, t + 1.3, e], [Math.atan2(D.x - i, D.z - e), 0], -9, 1.1, 2.6, [0, 1.1, 0]);
+      for (let s = 0; s < 70; s++) {
+        let r = s / 70,
+          a = r * Math.PI * 6 + (s % 2) * Math.PI,
+          o = 0.25 + r * 1.7;
+        gn(i + Math.cos(a) * o, t + 0.1 + r * 1.2, e + Math.sin(a) * o, -Math.sin(a) * 3.6, 2.4 + r * 4.4, Math.cos(a) * 3.6, s % 2 ? "#ffffff" : "#08080a", 0.14, 1.5, 3);
+      }
+      yySnd([i, t, e], 0);
+      n && (yyG = 0.62);
+    },
+    yyWins = (i) => Object.values(chMap).filter((t) => t && t[0] && String(t[0].n).trim().toLowerCase() == String(i || "").trim().toLowerCase()).length,
+    yyCheck = () => {
+      if (N.knives.includes(YYI) || Object.values(chMap).filter((i) => i && i[0] && i[0].id == pid()).length < 4) return;
+      (N.knives.push(YYI), (N.kn = YYI), Si(), ct("win"), Gi(L("☯️ 4 kez dönem şampiyonu oldun! Ying-Yang Pençe artık senin.", "☯️ You are a 4-time season champion! The Yin-Yang Claw is yours.")));
+    };
   // --- Üçüncü şahıs: aynı kareler gövdeye uygulanır ---
   function tpKnife(i, t, e, n, s, p) {
     // i: model, t: bıçak no, e: savurma 0-1 (yoksa -1), n: yön, s: çekme 0-1 (yoksa -1)
     let r = kSet(t),
       a = i.gun,
-      o = e >= 0 && e < 1 ? kf(r.sw[n > 0 ? 0 : 1], e) : s >= 0 && s < 1 ? kf(r.dr, s) : p >= 0 && p < 1 ? kf(r.in || KA[0].in, p) : null;
+      o = e >= 0 && e < 1 ? kf(kSw(r, n, i.mc | 0), e) : s >= 0 && s < 1 ? kf(r.dr, s) : p >= 0 && p < 1 ? kf(r.in || KA[0].in, p) : null;
     (a.rotation.set(0, 0, 0), (a.position.y = -0.02));
     let l = 0;
     if (o) {
@@ -32340,7 +32531,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     })(),
     chOk = (i, t) => {
       let e = en[i];
-      if (!e || e.ch == null) return !0;
+      if (!e || e.ch == null || agSwOk(e.ch, t) || (e.ch == 99 && yyWins(t) > 3)) return !0;
       let n = chMap[e.ch];
       return !!n && n[0] && String(t || "").trim().toLowerCase() == String(n[0].n).trim().toLowerCase();
     },
@@ -32375,6 +32566,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
               ? gift(n == 1 ? 75e3 : 4e4, L(`Dönem ${t}: ${n + 1}. oldun`, `Season ${t}: you placed ${n + 1}`), n == 1 ? 2 : 1)
               : Si();
         }
+        yyCheck();
       } catch {}
       szBusy = 0;
     },
@@ -32581,7 +32773,12 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         (o.scale.setScalar(0.016), s.add(o), s.sp.push(o));
       }
     }
-    s.visible = !0;
+    ((s.visible = !0), yyAt(s, n.ch == 99));
+    for (let a = 0; a < 2; a++) {
+      let o = s.children[a],
+        l = n.ch == 99;
+      (o.scale.setScalar(l ? 0.4 : 1), o.position.set(((a ? -1 : 1) * (l ? 0.72 : 0.3)) / 32, l ? 0.1 / 32 : 0, (l ? -2.2 : 10) / 32));
+    }
     let r = t + "|" + e;
     if (s.key != r) {
       s.key = r;
@@ -32594,6 +32791,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   function chTick(i) {
     for (let t of chFx) {
       if (!t.visible || !t.parent || !t.parent.visible) continue;
+      yyTick(t, i);
       let e = 0.75 + Math.sin(i * 4) * 0.25;
       ((t.children[0].material.opacity = t.children[1].material.opacity = 0.85 + Math.sin(i * 3) * 0.15),
         t.sp.forEach((n, s) => {
@@ -32603,10 +32801,11 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         }));
     }
   }
-  function chKill(i, t, e, n) {
+  function chKill(i, t, e, n, own) {
     let s = en[n];
     if (!s || s.ch == null) return;
     let r = szTh(s.ch).f;
+    s.ch == 99 && yyKill(i, t, e, own);
     (os(i, t + 1, e, 70, r, 7, 0.16, 2.2), os(i, t + 2.2, e, 30, r, 3, 0.1, 1.4));
     for (let a = 0; a < 24; a++) {
       let o = (a / 24) * Math.PI * 2;
@@ -33219,7 +33418,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   // Yönetici anahtarı: gizli kısım koddan türetilen anahtarla şifreli, kod burada YOK
   var AGK = { s: "IajIV9UbJ3OiCh7USP9dwA==", i: "rOFMf7BUEq0lc97n", c: "RgaQFTW+UispM5he/HUs0EulkPDI7Rm8mrKKnpKnqKXFFRqdZ1u0hECzuJaZHYqqwPD4ns7SIw5CGKNBQwcXPQXzw6aDd/gUbqkDnMkjvO+4NRYbGKF9C1DDaejMQEDMJLvoKYc8+J9Lor+wtSZI/1fKOSLa6wiPS19F3Btw0ay52GD1Rhd9qc4C/IaX0lyarKQdwoiyQifaEw==", p: "BBcUKCNCG6dZtrY6xCzp5ZT6uQPmfUkNWQaCTPxajUEBQgiYbq3JORLG3PDOfsLNG9vu+C14cf0fecpQiosHi2c=" };
   // ===== Yönetim: kodla açılır, verilen her şey imzalıdır; imzasız ya da değiştirilmiş kayıt uygulanmaz =====
-  var AG = { k: null, v: null, to: null, un: [], hide: new Set(), log: [] },
+  var AG = { k: null, v: null, to: null, un: [], hide: new Set(), sw: new Set(), log: [] },
     agE = new TextEncoder(),
     agB = (i) => Uint8Array.from(atob(i), (t) => t.charCodeAt(0)),
     agS = (i) => btoa(String.fromCharCode(...new Uint8Array(i))),
@@ -33262,10 +33461,11 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         return null;
       }
     },
-    // Verilebilecek eşyalar (şampiyon kılıçları sadece dönem birincisinindir)
+    // Verilebilecek eşyalar. Şampiyon kılıcının başkalarında görünmesi için ayrıca imzalı izin gider (agSw)
     agCats = () => [
       ["w", L("Silahlar", "Weapons"), Lt.map((i, t) => [t, i.n, !!i.price])],
       ["k", L("Bıçaklar", "Knives"), en.map((i, t) => [t, i.n, i.ch == null && t > 0])],
+      ["ch", L("Şampiyon kılıçları", "Champion swords"), en.map((i, t) => [t, i.n, (i.ch >= 1 && i.ch <= SZT.length) || i.ch == 99])],
       ["s", L("Karakterler", "Characters"), qa.map((i, t) => [t, i.n, t > 0])],
       ["g", L("Ekipman", "Gear"), Qn.map((i) => [i.id, i.n, !0])],
       ["da", L("Danslar", "Dances"), vi.da.map((i, t) => [t, i.n, t > 0])],
@@ -33273,7 +33473,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       ["tr", L("Atılma izi", "Dash trail"), vi.tr.map((i, t) => [t, i.n, t > 0])],
       ["nc", L("İsim rengi", "Name color"), vi.nc.map((i, t) => [t, i.n, t > 0])],
     ].map(([i, t, e]) => [i, t, e.filter((n) => n[2])]),
-    agArr = (i) => (i == "w" ? N.owned : i == "k" ? N.knives : i == "s" ? N.skins : i == "g" ? N.gear : N.cos[i]),
+    agArr = (i) => (i == "w" ? N.owned : i == "k" || i == "ch" ? N.knives : i == "s" ? N.skins : i == "g" ? N.gear : N.cos[i]),
     agItem = (i, t, e) => {
       let n = agCats().find((a) => a[0] == i),
         s = n && n[2].find((a) => a[0] === t),
@@ -33282,7 +33482,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       let a = r.indexOf(t);
       if (e) {
         a >= 0 && r.splice(a, 1);
-        (i == "w" && N.eqp == t && (N.eqp = 1), i == "k" && N.kn == t && (N.kn = 0), i == "s" && N.skin == t && (N.skin = 0), i == "g" && N.gearOn == t && (N.gearOn = null), vi[i] && N.con[i] == t && (N.con[i] = 0));
+        (i == "w" && N.eqp == t && (N.eqp = 1), (i == "k" || i == "ch") && N.kn == t && (N.kn = 0), i == "s" && N.skin == t && (N.skin = 0), i == "g" && N.gearOn == t && (N.gearOn = null), vi[i] && N.con[i] == t && (N.con[i] = 0));
       } else a < 0 && r.push(t);
       return s[1];
     };
@@ -33330,7 +33530,17 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         n && n.to == "hide" && (n.v ? t.add(n.id) : t.delete(n.id));
       }
       AG.hide = t;
-    };
+    },
+    agSwK = (i, t) => i + "|" + String(t || "").trim().toLowerCase(),
+    agSwIn = async (i) => {
+      let t = new Set();
+      for (let e of i && Array.isArray(i.l) ? i.l.slice(-300) : []) {
+        let n = await agVer(e);
+        if (n && n.to == "sw" && Array.isArray(n.ch)) for (let s of n.ch) n.v ? t.add(agSwK(s, n.n)) : t.delete(agSwK(s, n.n));
+      }
+      AG.sw = t;
+    },
+    agSwOk = (i, t) => AG.sw.has(agSwK(i, t)) || AG.sw.has(agSwK(i, "*"));
   async function agWatch() {
     if (!agOk()) return;
     await srvSync();
@@ -33338,6 +33548,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     AG.un.forEach((t) => t());
     AG.un = [...new Set([so, pid(), "all"])].map((t) => i.doc("ag_" + t).onSnapshot((e) => e.exists && agIn(e.data(), t), () => {}));
     AG.un.push(i.doc("ag_hide").onSnapshot((t) => agHide(t.exists ? t.data() : null), () => {}));
+    AG.un.push(i.doc("ag_sw").onSnapshot((t) => agSwIn(t.exists ? t.data() : null), () => {}));
     AG.id = pid();
   }
   // --- Yönetici tarafı ---
@@ -33347,7 +33558,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       r = { p: s, s: agS(await crypto.subtle.sign(agSg, AG.k, agE.encode(s))) },
       a = await n.get(),
       o = a.exists && Array.isArray(a.data().l) ? a.data().l : [];
-    if (i != "hide")
+    if (i != "hide" && i != "sw")
       o = o.filter((l) => {
         try {
           return JSON.parse(l.p).x > srvT();
@@ -33365,6 +33576,17 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     try {
       await srvSync();
       if (i.a == "ban") await agPut("hide", { id: e.id, v: i.v ? 1 : 0 }, 300);
+      let n = i.a == "all" ? [...SZT.map((s, r) => r + 1), 99] : i.c == "ch" ? [en[i.v].ch] : null;
+      if (n) {
+        // Kılıçta yazacak isim: başkaları kılıcı bu isimle görür
+        let s = e.id == "all" ? "*" : e.id == pid() ? pName() : e.rn || "";
+        if (!s) {
+          let r = await (await fbL()).collection("asW").doc(e.id).get();
+          s = r.exists ? r.data().n : (prompt("Bu oyuncunun oyundaki adı ne? Kılıçta bu yazacak:") || "").trim().slice(0, 14);
+          if (!s) return;
+        }
+        await agPut("sw", { id: e.id, n: s, ch: n, v: i.a == "rm" ? 0 : 1 }, 300);
+      }
       await agPut(e.id, i);
       (AG.log.unshift(`${e.n}: ${t}`), (AG.log.length = Math.min(AG.log.length, 8)), bn(`✅ ${e.n}: ${t}`, "#8fffb6"), agLog());
     } catch (n) {
@@ -33385,11 +33607,11 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         n = (s) => {
           s.id && !e.has(s.id) && (e.add(s.id), t.push(s));
         };
-      if (Je && yt) for (let s of yt.humans()) s.id != Ht && s.did && n({ id: s.did, n: s.name, x: "odanda" });
+      if (Je && yt) for (let s of yt.humans()) s.id != Ht && s.did && n({ id: s.did, n: s.name, rn: s.name, x: "odanda" });
       try {
         let s = await srvSync();
-        for (let r of await lbGet("asW")) n({ id: r.id, n: r.n, x: "Sv " + r.lv });
-        if (i) (await (await fbL()).collection("asW").where("n", "==", i).get()).forEach((r) => n({ id: r.id, n: r.data().n, x: "Sv " + r.data().lv }));
+        for (let r of await lbGet("asW")) n({ id: r.id, n: r.n, rn: r.n, x: "Sv " + r.lv });
+        if (i) (await (await fbL()).collection("asW").where("n", "==", i).get()).forEach((r) => n({ id: r.id, n: r.data().n, rn: r.data().n, x: "Sv " + r.data().lv }));
       } catch {}
       let s = (i || "").toLowerCase();
       let r = t.filter((a) => !s || a.n.toLowerCase().includes(s) || a.id == i);
