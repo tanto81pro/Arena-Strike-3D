@@ -22967,6 +22967,32 @@ void main() {
         } else t.inT = 0;
         return !0;
       }
+      // Oynatma hızı: oyuncunun saati odanınkinden hızlı akamaz
+      clkOk(t, e, n) {
+        if (this.ac === !1) return !0;
+        if (t.c0 == null || n - t.r0 > 30 || e < t.c0) return ((t.c0 = e), (t.r0 = n), !0);
+        if (n - t.r0 > 10) {
+          let s = (e - t.c0) / (n - t.r0);
+          ((t.c0 = e), (t.r0 = n), s > 1.2 ? (t.cq = (t.cq || 0) + 1) > 1 && this.sus(t, 3.5, "oyun hızlandırma") : (t.cq = 0));
+        }
+        return !0;
+      }
+      // Şarjörü bitirmeden doldurmadan ateş edilemez
+      magOk(t, e, n) {
+        if (this.ac === !1 || !e.mag || this.M.gg) return !0;
+        let s = t.mg || (t.mg = {});
+        if ((s[n] = (s[n] || 0) + 1) > e.mag * 2 + 4) return ((s[n] = e.mag), this.sus(t, 1.6, "şarjörsüz ateş"), !1);
+        return !0;
+      }
+      // Kafa isabeti oranı insanüstüyse
+      hsOk(t, e) {
+        if (this.ac === !1 || !Array.isArray(e) || !e.length) return;
+        ((t.hn = (t.hn || 0) + 1), e.some((n) => n && n[1]) && (t.hh = (t.hh || 0) + 1));
+        if (t.hn >= 40) {
+          let n = t.hh / t.hn;
+          ((t.hn = t.hh = 0), n > 0.92 && this.sus(t, 3.5, "otomatik nişan"));
+        }
+      }
       owns(t, e) {
         return e == 2 || e == t.start || (t.sp && t.sp.w == e) || (t.ow && t.ow.w == e && this.T - t.ow.t < 2.5);
       }
@@ -22979,6 +23005,13 @@ void main() {
         // Gecikmeli oyuncu hedefi eski yerinde görür: açı, hedefin son konumlarının hepsine göre denetlenir
         if (Math.hypot(a, o) > 4 && r.every((c) => Math.abs(Ji(t.yaw, Math.atan2(c[0] - t.x, c[2] - t.z))) > 1.35))
           return (this.sus(t, 0.7, "nişan almadan vurma"), !1);
+        // Hedef uzaktaysa namlu gerçekten ona dönük olmalı (son açılar ve hedefin son yerleriyle)
+        let nd = Math.hypot(a, o);
+        if (nd > 6) {
+          let c = 0.5 + 2.4 / nd,
+            h = [t.yaw, ...(t.yh || [])];
+          if (r.every((u) => h.every((f) => Math.abs(Ji(f, Math.atan2(u[0] - t.x, u[2] - t.z))) > c))) return (this.sus(t, 0.35, "namlu hedefte değil"), !1);
+        }
         for (let c of s)
           for (let h of r)
             for (let u of [1.5, 0.9, 0.3]) if (this.v.los([c[0], c[1] + 1.6, c[2]], [h[0], h[1] + u, h[2]])) return !0;
@@ -23278,6 +23311,7 @@ void main() {
             this.M.team && this.T < this.t0 + 2 && (h += l[2] < this.v.Z / 2 == (t.team == 0) ? 60 : 0),
             h > s && ((s = h), (n = l)));
         }
+        ((t.mg = {}), (t.rlT = 0));
         let a = this.M.zm && t.team == 1,
           o = a ? 2 : this.M.gg ? Xm(t) : t.bot ? Fm(St(this.o.diff | 0, 0, 2), ve) : t.sw;
         (Object.assign(t, Za(n[0], n[1] + 0.01, n[2]), {
@@ -23609,11 +23643,16 @@ void main() {
                 return;
               let r = e.rt ?? this.T;
               if (e.c != null) {
-                if (e.c < (n.lc || -1) || !this.moveOk(n, s)) return;
+                if (e.c < (n.lc || -1) || !this.moveOk(n, s) || !this.clkOk(n, e.c, r)) return;
                 ((n.lc = e.c), (n.lr = r), (n.pg = e.pg || 0));
                 let a = (n.ck || (n.ck = new lr())).add(r - e.c, r);
                 n.ts = Math.min(e.c + a, r);
               } else n.ts = r;
+              // Dolum bayrağı: şarjör sayacı buradan sıfırlanır
+              (s[6] & 512 ? (n.rlT = (n.rlT || 0) + Math.min(0.2, this.T - (n.rlL ?? this.T))) : (n.rlT = 0), (n.rlL = this.T));
+              n.rlT > 0.45 && (n.mg = {});
+              (n.yh || (n.yh = [])).push(s[3]);
+              n.yh.length > 12 && n.yh.shift();
               (([n.x, n.y, n.z, n.yaw, n.pt, n.h, n.fl, n.w] = s),
                 (n.x = St(n.x, 0, this.v.X)),
                 (n.z = St(n.z, 0, this.v.Z)),
@@ -23633,12 +23672,14 @@ void main() {
                 return;
               }
               if (
-                ((n.bk = Math.min(14, (n.bk ?? 14) + ((this.T - (n.bt || 0)) / s.cd) * 1.15)), (n.bt = this.T), n.bk < 1)
+                ((n.bk = Math.min(s.cd > 0.45 ? 3 : 14, (n.bk ?? 3) + ((this.T - (n.bt || 0)) / s.cd) * 1.15)), (n.bt = this.T), n.bk < 1)
               ) {
                 this.sus(n, 0.12, "hızlı ateş");
                 return;
               }
-              (n.bk--, this.all({ t: "sh", id: t, w: e.w, e: e.e }, t), (n.prot = 0), (n.noise = this.T));
+              if (!this.magOk(n, s, e.w)) return;
+              (n.bk--, this.all({ t: "sh", id: t, w: e.w, e: Array.isArray(e.e) ? e.e.slice(0, 48).map((r) => +r || 0) : [] }, t), (n.prot = 0), (n.noise = this.T));
+              s.mag && this.hsOk(n, e.h);
               let hk = {};
               for (let r of (e.h || []).slice(0, s.pel || 1)) {
                 let a = this.P.get(r[0]);
@@ -23706,6 +23747,9 @@ void main() {
                 e.skin != null && (n.skin = St(e.skin | 0, 0, 7)),
                 e.kn != null && (n.kn = St(e.kn | 0, 0, en.length - 1)),
                 e.cos && (n.cos = Wm(e.cos)));
+              break;
+            case "ins":
+              n.al && this.T - (n.iT || -9) > 0.6 && ((n.iT = this.T), this.all({ t: "ins", id: n.id }, n.id));
               break;
             case "ge":
               n.al &&
@@ -25957,7 +26001,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     setGun(t, e = 0, nm) {
       let n = t == 2 ? "k" + e : t;
       if ((chAt(this.gun, t == 2 ? e : -1, nm), this.gk === n)) return;
-      ((this.gk = n), (this.w = t), (this.gun.geometry = hn(n)), (this.g2.visible = t == 6));
+      ((this.dp = this.gk == null ? 1 : 0), (this.gk = n), (this.w = t), (this.gun.geometry = hn(n)), (this.g2.visible = t == 6));
       let s = 1.25;
       (this.gun.scale.setScalar(s), this.g2.scale.setScalar(s));
       let r = t == 2 ? 0.42 : 0.4;
@@ -25966,7 +26010,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     pose(t, e, n, s, r) {
       this.ga && ((this.ga.visible = !1), (this.aL.visible = !0));
       let a = Math.hypot(e[0], e[1]);
-      this.ph += a * t * 1.75;
+      this.ph += a * t * 1.75 * (n < 0 ? -1 : 1);
       let o = r.air ? 0.25 : Math.min(1, a / 6) * 0.95,
         l = Math.sin(this.ph);
       ((this.sl += ((r.slide ? 1 : 0) - this.sl) * Math.min(1, 14 * t)),
@@ -25986,13 +26030,15 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       let u = this.body.rotation.x + this.hip.rotation.x;
       ((this.head.rotation.x = -s * 0.75 - u),
         (this.hand.rotation.x = -s - u - this.rec * 0.12),
-        (this.hand.position.z = -this.rec * 0.06 + (r.melee || 0) * 0.35),
-        (this.aR.rotation.x = -1.45 - s - u - (r.melee || 0) * 0.5),
+        (this.hand.position.z = -this.rec * 0.06),
+        (this.hand.position.y = 7.6 * zt),
+        (this.aR.rotation.x = -1.45 - s - u),
         (this.aL.rotation.x = -1.35 - s - u),
         (this.aR.rotation.z = 0),
         (this.aR.rotation.y = -0.18),
         (this.aL.rotation.y = this.w == 6 || this.w == 2 ? 0 : -0.62),
         this.w == 2 && (this.aL.rotation.x = l * o * 0.8));
+      (this.dp ?? 1) < 1 && (this.dp = Math.min(1, this.dp + t / 0.5));
       let f = (this.rlk = (this.rlk || 0) + ((r.rl ? 1 : 0) - (this.rlk || 0)) * Math.min(1, 10 * t));
       if (f > 0.01) {
         this.rt = (this.rt || 0) + t * 5.5;
@@ -26012,6 +26058,17 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           (this.aL.rotation.y += (0.15 - this.aL.rotation.y) * p),
           this.itm.scale.setScalar(1.35 * p + 0.01));
       }
+      let kt_ = 0,
+        kd_ = this.dp ?? 1;
+      if (this.w == 2) kt_ = tpKnife(this, r.kn | 0, r.mp ?? -1, r.md || 1, kd_ < 1 ? kd_ : -1, r.ip ?? -1);
+      else {
+        (this.had && ((this.had = 0), (this.hand.rotation.y = 0), (this.aL.rotation.z = 0)), this.gun.rotation.set(0, 0, 0), (this.gun.position.y = -0.02));
+        if (kd_ < 1) {
+          let x = (1 - kd_) * (1 - kd_);
+          ((this.hand.rotation.x += x * 1.1), (this.aR.rotation.x += x * 0.9), (this.aL.rotation.x += x * 0.9));
+        }
+      }
+      tpBody(this, t, e, kt_, r);
     }
   };
   var Ke,
@@ -26914,6 +26971,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     bh = (i) =>
       `${i.bot ? "" : `<s class="lv">${i.cos?.[0] || 1}</s>`}<span class="nc${i.cos?.[1] || 0}">${as(i.name)}</span>`,
     na = (i, t, e, r) => {
+      if (acB) return;
       if (i) {
         let a = r ? 1 : 12;
         if (((i = Math.round(i * a)), !r)) {
@@ -27425,8 +27483,23 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     // Ana iş parçacığında mesajların ne kadar sırada beklediği (ms)
     lagQ = 0,
     lagA = 0,
-    netS = 0;
+    netS = 0,
+    // Sayfa saati değiştirilmiş mi (hız hilesi): işçinin kendi saatiyle karşılaştır
+    acB = 0,
+    acW = null,
+    acN = 0,
+    acClk = (i) => {
+      let t = performance.now();
+      if (!acW || document.hidden || i - acW[0] > 2e4) return void (acW = [i, t]);
+      let e = i - acW[0];
+      if (e > 6e3) {
+        let n = (t - acW[1]) / e;
+        acW = [i, t];
+        n > 1.15 || n < 0.85 ? ++acN > 1 && !acB && ((acB = 1), bn(L("Oyun hızı değiştirilmiş: bu oturumda puan ve SC kazanılmaz", "Game speed was modified: no points or SC this session"), "#ff6a89")) : (acN = 0);
+      }
+    };
   vM.onmessage = (lq) => {
+    acClk(lq.data);
     ((lagQ = Math.max(0, performance.timeOrigin + performance.now() - lq.data)), (lagA += (Math.min(lagQ, 1e3) - lagA) * 0.05));
     if (!Je || !yt) return;
     if (!At && H("pause").classList.contains("on") && yt.phase != "end") {
@@ -27985,7 +28058,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         let e = Lt[i.w],
           n = AM(t);
         if ((t.ch && (t.ch.rec = 1), e.k == "melee")) {
-          ((t.mel = 1), to(2, [t.x, t.y + 1, t.z]));
+          ((t.mel = 1), (t.md = -(t.md || -1)), (t.ins = 0), kSnd(t.kn | 0, [t.x, t.y + 1, t.z]), trGet(t));
           break;
         }
         (to(i.w, [t.x, t.y + 1.2, t.z]), F0(i.w, n, i.e));
@@ -28069,7 +28142,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           let t = Qn.find((e) => e.id == mr);
           bn(t.i + " " + t.n, t.c);
         } else {
-          ((an = { w: i.w, a: i.a }), (Bn.s = Math.min(i.a, Lt[i.w].mag)), (Ye = 3), (fe = 0), (zs = 0.35), oa());
+          ((an = { w: i.w, a: i.a }), (Bn.s = Math.min(i.a, Lt[i.w].mag)), (Ye = 3), (fe = 0), (zs = 0.35), drGo(), oa());
           let t = Ki[Lt[i.w].r];
           bn(Lt[i.w].n + " · " + t.n, t.c);
         }
@@ -28167,6 +28240,11 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       case "gd":
         bn("Bıçaklandın! Bir silah geri düştün", "#ff6a89");
         break;
+      case "ins": {
+        let t = Jt.get(i.id);
+        t && i.id !== Ht && t.al && (t.ins = 1);
+        break;
+      }
       case "ge": {
         if (i.id === Ht) fe <= 0 && !Rn && (es = { i: i.i, t: 0 });
         else {
@@ -28835,7 +28913,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       );
     if (
       (ct("pop", [i.x, i.y + 1, i.z]),
-      t && t !== Jt.get(Ht) && ((t.al = 0), t.ch && (t.ch.g.visible = !1), (t.buf.length = 0)),
+      t && t !== Jt.get(Ht) && (tpKill(t, e, i.w == 2), (t.al = 0), t.ch && (t.ch.g.visible = !1), (t.buf.length = 0)),
       i.b === Ht)
     )
       ((D.al = 0),
@@ -28849,6 +28927,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           e && e.id !== Ht
             ? `<small>SENİ İNDİREN</small><b>${as(e.name)}</b><span>${i.w == 2 ? en[e.kn | 0].n : Lt[i.w]?.n || ""} · ${Math.max(0, e.hp | 0)} canı kaldı</span>`
             : "<b>ELENDİN</b>"),
+        N.lv < 12 && (H("dead").innerHTML += `<em>💡 ${as(gdTip())}</em>`),
         Hi());
     else if (i.a === Ht) {
       (N.st.k++, ao++, (mSx.best = Math.max(mSx.best, ao)), i.h && i.w != 2 && mSx.hs++);
@@ -29118,7 +29197,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       t = Lt[i],
       e = Ye == 3 ? "s" : i;
     if (t.k == "melee") {
-      ((Fs = t.cd), (zn = 1), (Xn = 0), (Md = -Md), to(2));
+      ((Fs = t.cd), (zn = 1), (Xn = 0), (Md = -Md), kSnd(N.kn));
       let u = go(),
         f = Xr(Me, ri),
         m = null,
@@ -29138,7 +29217,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         g = [];
       if (m) {
         let d = Math.abs(Ji(m.yaw, Me)) < 0.9;
-        (p.push([m.id, d ? 1 : 0]), en[N.kn].bonk && ct("bonk"));
+        (p.push([m.id, d ? 1 : 0]), (kHit = 0.05), (ss = Math.max(ss, 0.32)), en[N.kn].bonk && ct("bonk"));
       }
       if ((en[N.kn].fish && ct("guluk1"), !m)) {
         let d = _t.ray(...u, ...f, t.rng);
@@ -29409,13 +29488,18 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       r
     );
   }
-  var yh = 0;
+  var yh = 0,
+    // İnceleme herkeste görünsün
+    insp = () => {
+      Xn = 1;
+      Vn() == 2 && pi({ t: "ins" });
+    };
   function Al() {
     let i = Vn(),
       t = Lt[i],
       e = Ye == 3 ? "s" : i;
     if (i == 2) {
-      Xn <= 0 && zn <= 0 && D.al && (Xn = 1);
+      Xn <= 0 && zn <= 0 && D.al && insp();
       return;
     }
     !t.mag || fe > 0 || Bn[e] >= Math.min(t.mag, Ye == 3 ? an.a : 99) || ((fe = t.rel), ct("rel"));
@@ -29427,14 +29511,14 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     if ((i == Ye && i != 1) || !D.al || (i == 3 && !an) || i == Ye) return;
     ((gd = Ye), (Ye = i), (fe = 0), (Fs = Math.max(Fs, 0.18)), (zs = 0.32), (sa = 0), (Wi = 0));
     let t = i == 3 ? "s" : Vn();
-    (Bn[t] == null && (Bn[t] = Lt[Vn()].mag), oa(), Hi(), (Xn = i == 2 ? 1 : 0), ct("rel2"));
+    (Bn[t] == null && (Bn[t] = Lt[Vn()].mag), oa(), Hi(), (Xn = 0), drGo(), i == 2 ? kSnd(N.kn) : ct("rel2"));
   }
   var Vd = () => {
       D.al && mr && qe == "play" && pi({ t: "us" });
     },
     ur = -1,
     Gd = () => {
-      ur >= 0 && D.al && pi({ t: "op", i: ur });
+      ur >= 0 && D.al && (TU && (TU.op = 1), pi({ t: "op", i: ur }));
     },
     pt = new Ve(),
     ii = new kt(hn(1), Bs),
@@ -29569,6 +29653,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     let t = WM(i),
       e = Yt == "game" && D.al && !Rn && !Tp && !(Lt[Vn()].scope && sn > 0.75);
     if (((pt.visible = e), !e)) {
+      ((zn = Math.max(0, zn - i / kDur(N.kn))), (Xn = Math.max(0, Xn - i / 2)), (drT = Math.max(0, drT - i / 0.5)), trF && ((trF.visible = !1), (trF.pts.length = 0)));
       es && M0(i);
       return;
     }
@@ -29578,13 +29663,13 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     (D.gr && D.sl <= 0 && (Jr += n * i * 1.35),
       (hr = Math.max(0, hr - i * (r.cd < 0.08 ? 16 : 8.5))),
       (zs = Math.max(0, zs - i)),
-      (zn = Math.max(0, zn - i * (Vn() == 2 && en[N.kn].s == 4 ? 2.2 : 3.4))),
+      (zn = Math.max(0, kHit > 0 ? ((kHit -= i), zn) : zn - i / kDur(N.kn))),
       (jr *= Math.exp(-11 * i)),
       (hl *= Math.exp(-11 * i)));
     let a = sn,
       o = Math.min(1, n / 7) * (D.gr ? 1 : 0.2) * (1 - a * 0.85),
       l = 0,
-      c = zs / 0.32,
+      c = drT > 0 ? 0 : zs / 0.32,
       h = D.sl > 0 ? 1 : 0;
     pt.sl = Ft(pt.sl || 0, h, Math.min(1, 12 * i));
     let u = s == 2;
@@ -29605,47 +29690,20 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         Math.PI - jr + (u ? 0.25 : 0) + pt.sl * 0.12,
         -pt.sl * 0.42 - l * 0.3 + jr * 0.6,
       ),
-      zn > 0)
-    ) {
-      let p = 1 - zn,
-        g = Math.sin(p * Math.PI),
-        d = en[N.kn].s;
-      d == 4
-        ? chSwing(p, g)
-        : d == 1
-        ? ((pt.position.z -= g * 0.46),
-          (pt.position.x -= g * 0.15),
-          (pt.position.y += g * 0.05),
-          (pt.rotation.y += g * 0.2),
-          (pt.rotation.z -= g * 0.5))
-        : d == 2
-          ? ((pt.rotation.x +=
-              p < 0.3 ? (p / 0.3) * 0.8 : p < 0.62 ? 0.8 - ((p - 0.3) / 0.32) * 1.9 : -1.1 * (1 - (p - 0.62) / 0.38)),
-            (pt.position.z -= g * 0.24),
-            (pt.position.x -= g * 0.16),
-            (pt.position.y += g * 0.1))
-          : d == 3 && Md < 0
-            ? ((pt.rotation.y += 1.2 * (p < 0.25 ? p / 0.25 : 1 - (p - 0.25) / 0.75) - g * 0.5),
-              (pt.rotation.z += g * 0.9),
-              (pt.position.z -= g * 0.24),
-              (pt.position.x -= g * 0.3))
-            : ((pt.rotation.y += g * 1.1),
-              (pt.rotation.x -= g * 0.7),
-              (pt.position.z -= g * 0.22),
-              (pt.position.x -= g * 0.2));
-    }
+      0)
+    );
     (t &&
       ((pt.position.y -= t * 0.07),
       (pt.position.x += t * 0.05),
       (pt.rotation.z -= t * 0.22),
       Ye != 2 && Vn() != 1 && (De.visible = ze.visible = t < 0.15)),
       (ii.rotation.x = ii.rotation.z = 0),
-      u && zn > 0 && en[N.kn].bonk && (ii.rotation.z = -1.5 * we((1 - zn) / 0.28) * we(zn / 0.3)),
-      u && zn > 0 && en[N.kn].s == 4 && (ii.rotation.z = (1 - zn) * Math.PI * 2 * Md),
       (ii.position.y = (u && en[N.kn].y) || 0),
       (ii.rotation.y = 0));
+    let kr = pt.rotation.x;
+    (fpAnim(i, r, s), (kr = pt.rotation.x - kr));
     let f = u && en[N.kn].fish;
-    if ((f && OM(i), Xn <= 0 && (ii.fs = 0), Xn > 0)) {
+    if ((f && OM(i), Xn <= 0 && (ii.fs = 0), f && Xn > 0)) {
       (f && !ii.fs && ((ii.fs = 1), ct("guluk")),
         (Xn = Math.max(0, Xn - i / (f ? 1.5 : u && en[N.kn].f ? (en[N.kn].f == 3 ? 1.5 : 0.75) : 1.15))));
       let p = 1 - Xn,
@@ -29702,14 +29760,9 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         (s == 6 ? ((yh ? vh : fi).position.z = d) : (s == 0 || s == 1 || s == 7 || s == 12) && (fi.position.z = d),
         BM(s, r, i),
         M0(i),
-        u && zn > 0 && en[N.kn].s == 2)
+        u && kr < -0.12)
       ) {
-        let v = 1 - zn,
-          M =
-            Math.min(
-              0,
-              v < 0.3 ? (v / 0.3) * 0.8 : v < 0.62 ? 0.8 - ((v - 0.3) / 0.32) * 1.9 : -1.1 * (1 - (v - 0.62) / 0.38),
-            ) * 1.1,
+        let M = (kr + 0.12) * 1.2,
           y = Math.cos(M),
           A = Math.sin(M);
         (rs.position.set(0.02, -0.1 + (-0.05 * y + 0.32 * A), -0.12 + (-0.05 * A - 0.32 * y)),
@@ -29727,7 +29780,6 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         }
         M > 0.42 && !ho.s && !fi.s && ((fi.s = 1), ct("rack"));
       }
-      s == 8 && (ii.rotation.z = 0);
     }
     ((pt.da = Ft(pt.da || 0, D.da > 0 ? 1 : 0, Math.min(1, 18 * i))),
       (pt.position.z += pt.da * 0.13),
@@ -29795,7 +29847,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         i.code == "KeyX" && ta(gd == 3 && !an ? 1 : gd),
         i.code == "KeyQ" && (bl = 1),
         i.code == "KeyB" && Hd(),
-        i.code == "KeyF" && fe <= 0 && (Xn = 1),
+        i.code == "KeyF" && fe <= 0 && zn <= 0 && insp(),
         i.code == "Enter" && (i.preventDefault(), cd(1)),
         (i.code == "Escape" || i.code == "KeyP") && !vr && So(1));
     }
@@ -30322,6 +30374,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       _t)
     )
       for (let n of gl) n.cl && (n.position.x = ((We.uT.value * 1.2) % 200) - 100);
+    (trRun(i), tuTick(i));
     if ((Yt == "menu" ? nb(i) : (eb(i), Ns && UM(hh)), Yt == "game" && wM(), Yt == "game" && ue[le]?.zm))
       for (let n of Jt.values())
         n.al &&
@@ -30389,11 +30442,18 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     }
     for (let p of Jt.values()) {
       if (p.id === Ht || !p.ch) continue;
+      if (p.dyT > 0) {
+        if (!p.al) {
+          (tpDie(p, i), (p.rx = null));
+          continue;
+        }
+        ((p.dyT = 0), p.ch.g.scale.setScalar(1), p.ch.g.rotation.set(0, p.yaw, 0), p.ch.dyR && p.ch.dyR());
+      }
       if (((p.ch.g.visible = !!p.al && p.buf.length > 0), !p.al || !p.buf.length)) {
         p.rx = null;
         continue;
       }
-      (EM(p, i), (p.mel = Math.max(0, (p.mel || 0) - i * 3)));
+      (EM(p, i), (p.mel = Math.max(0, (p.mel || 0) - i / kDur(p.kn))), p.ins > 0 && (p.ins = Math.max(0, p.ins - i / (kSet(p.kn).id || 1.6))));
       let g = p.ch;
       if ((g.g.position.set(p.x, p.y, p.z), (g.g.rotation.y = p.yaw), g.setGun(p.w, chK(p.kn, p.name), p.name), p.fl & 128)) {
         p.dz || ((p.dz = 1), ct("dash", [p.x, p.y + 1, p.z]));
@@ -30417,7 +30477,10 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
           air: p.fl & 1,
           slide: p.fl & 2,
           crouch: p.fl & 4,
-          melee: Math.sin(p.mel * Math.PI),
+          kn: p.kn,
+          mp: p.mel > 0 ? 1 - p.mel : -1,
+          md: p.md || 1,
+          ip: p.ins > 0 ? 1 - p.ins : -1,
           rl: p.fl & 512,
           eq: (p.eqA = Math.max(0, (p.eqA || 0) - i / 1.3)),
         }),
@@ -30604,7 +30667,10 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
             air: !D.gr,
             slide: D.sl > 0,
             crouch: D.h < 1.5,
-            melee: 0,
+            kn: N.kn,
+            mp: zn > 0 ? 1 - zn : -1,
+            md: Md,
+            ip: Xn > 0 ? 1 - Xn : -1,
             rl: fe > 0,
             eq: 0,
           }),
@@ -30869,7 +30935,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${6}.7`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${6}.8`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -31622,6 +31688,438 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       },
     });
   requestAnimationFrame(W0);
+  // ===== 6.8 animasyonlar: her bıçağın ve silahın kendi hareketi =====
+  // Kare: [t, x, y, z, rx, ry, rz, bıçak çevirme, bıçak yükseklik, bıçak yuvarlama, bıçak yana dönme]
+  // rx+ uç yukarı, ry+ uç sola. Kareler arası Catmull-Rom ile akar.
+  var P2 = Math.PI * 2,
+    kfO = new Float64Array(11),
+    kf = (i, t) => {
+      let e = i.length,
+        n = 0;
+      for (; n < e - 2 && t > i[n + 1][0];) n++;
+      let s = i[n],
+        r = i[n + 1],
+        a = i[n - 1],
+        o = i[n + 2],
+        l = r[0] - s[0] || 1e-3,
+        c = St((t - s[0]) / l, 0, 1),
+        h = c * c,
+        u = h * c;
+      for (let f = 1; f < 11; f++) {
+        let m = s[f] || 0,
+          x = r[f] || 0,
+          p = a ? ((x - (a[f] || 0)) / (r[0] - a[0])) * l : 0,
+          g = o ? (((o[f] || 0) - m) / (o[0] - s[0])) * l : 0;
+        // Yön değişiminde taşmayı önle
+        ((x - m) * p < 0 && (p = 0), (x - m) * g < 0 && (g = 0));
+        kfO[f] = (2 * u - 3 * h + 1) * m + (u - 2 * h + c) * p + (3 * h - 2 * u) * x + (u - h) * g;
+      }
+      return kfO;
+    },
+    // du: savurma süresi, sw: sırayla gelen vuruşlar, dr: çekme, in: inceleme (süre id), sn: [alt, üst, tını Hz, tını türü]
+    KA = {
+      // Bıçak: klasik çapraz çizgi
+      0: { du: 0.32, sn: [1200, 3800, 0], sw: [
+        [[0], [0.16, 0.1, 0.09, 0.05, 0.45, -0.5, 0.5], [0.46, -0.26, -0.05, -0.28, -0.4, 0.95, 0.4], [0.68, -0.22, -0.1, -0.12, -0.45, 0.8, 0.2], [1]],
+        [[0], [0.16, -0.24, 0.04, 0, 0.15, 0.9, -0.8], [0.46, 0.08, 0.03, -0.3, 0.2, -0.55, -0.9], [0.68, 0.1, 0, -0.1, 0.1, -0.4, -0.5], [1]] ],
+        dd: 0.42, dr: [[0, 0.05, -0.4, 0.1, -1.1, 0.3, 0.9], [0.55, -0.05, 0.05, -0.04, 0.22, 0.12, -0.25], [1]],
+        id: 1.7, in: [[0], [0.18, -0.14, 0.12, -0.02, 0.35, 0.75, 0.2], [0.42, -0.14, 0.13, -0.02, 0.3, 0.85, 1.5], [0.6, -0.12, 0.12, 0, 0.45, 0.6, -1.4], [0.8, -0.1, 0.1, 0, 0.3, 0.5, -1.2], [1]] },
+      // Satır: ağır, tepeden iner
+      1: { du: 0.42, sn: [500, 2200, 240, "square"], sw: [
+        [[0], [0.3, 0.02, 0.2, 0.1, 1.05, 0.1, 0.1], [0.5, -0.12, -0.04, -0.3, -0.75, 0.15, 0.05], [0.58, -0.12, 0.01, -0.28, -0.6, 0.15, 0.05], [0.72, -0.1, -0.02, -0.2, -0.65, 0.1], [1]],
+        [[0], [0.32, -0.3, 0.18, 0.05, 0.9, 0.7, -0.7], [0.52, 0.02, -0.08, -0.32, -0.6, -0.25, -0.75], [0.7, 0.04, -0.08, -0.18, -0.55, -0.2, -0.5], [1]] ],
+        dd: 0.5, dr: [[0, 0, 0.35, 0.15, 1.5], [0.42, 0, -0.1, -0.05, -0.35], [0.62, 0, 0.03, 0, 0.12], [0.8, 0, -0.01, 0, -0.04], [1]],
+        id: 1.9, in: [[0], [0.12, -0.12, 0.16, -0.05, 0.8, 0.3], [0.2, -0.12, 0.02, -0.12, -0.2, 0.3], [0.3, -0.12, 0.17, -0.05, 0.8, 0.3], [0.38, -0.12, 0.02, -0.12, -0.2, 0.3], [0.55, -0.15, 0.14, 0, 0.25, 0.9, 1.4], [0.8, -0.15, 0.14, 0, 0.25, 0.95, 1.5], [1]] },
+      // Kelebek: sap elde açılıp kapanır
+      2: { du: 0.28, sn: [2000, 5200, 1500, "triangle"], sw: [
+        [[0], [0.14, 0.08, 0.04, 0.06, 0.2, -0.4, 0.3, 1.6], [0.44, -0.2, 0.04, -0.34, -0.1, 0.6, 0.5, P2], [0.66, -0.2, 0, -0.14, -0.15, 0.6, 0.3, P2], [1, 0, 0, 0, 0, 0, 0, P2]],
+        [[0], [0.14, -0.2, 0, 0.02, 0, 0.7, -0.5, -1.6], [0.44, 0.06, 0.05, -0.34, 0.15, -0.4, -1.1, -P2], [0.66, 0.08, 0, -0.12, 0.1, -0.3, -0.6, -P2], [1, 0, 0, 0, 0, 0, 0, -P2]] ],
+        dd: 0.6, dr: [[0, 0.04, -0.35, 0.08, -0.6, 0.2, 0.4, -P2 * 1.5], [0.4, -0.06, 0.07, 0, 0.3, 0.25, 0.5, -P2 * 0.7], [0.72, -0.04, 0.05, 0, 0.15, 0.1, -0.3], [1]],
+        id: 2.1, in: [[0], [0.12, -0.1, 0.12, 0, 0.2, 0.4, 0.5, P2], [0.3, -0.16, 0.16, 0, 0.35, 0.7, -0.7, P2 * 0.5], [0.46, -0.1, 0.18, 0, 0.5, 0.3, 1, P2 * 2], [0.64, -0.18, 0.13, 0, 0.1, 0.8, 0.2, P2 * 2.5, 0, P2 * 0.5], [0.84, -0.1, 0.1, 0, 0.2, 0.3, 0, P2 * 4, 0, P2], [1, 0, 0, 0, 0, 0, 0, P2 * 4, 0, P2]] },
+      // Pençe: kanca gibi çeker, parmakta döner
+      3: { du: 0.28, sn: [1600, 4600, 900, "triangle"], sw: [
+        [[0], [0.2, 0.12, -0.06, -0.12, -0.25, -0.9, 1.1], [0.48, -0.24, 0.05, -0.22, 0.15, 1, 1.4], [0.7, -0.26, 0.06, 0.02, 0.2, 0.9, 1.1], [1]],
+        [[0], [0.2, -0.08, -0.2, -0.05, -0.8, 0.3, -0.4], [0.48, -0.12, 0.2, -0.26, 0.95, 0.2, -0.7], [0.7, -0.08, 0.17, -0.06, 0.8, 0.1, -0.4], [1]] ],
+        dd: 0.55, dr: [[0, 0.02, -0.35, 0.05, -0.5, 0, 0, -P2 * 2], [0.35, -0.04, 0.06, 0, 0.1, 0.2, 0.3, -P2 * 1.1], [0.75, -0.03, 0.03, 0, 0.1, 0.1, 0.1], [1]],
+        id: 1.9, in: [[0], [0.1, -0.1, 0.1, 0, 0.1, 0.5, 0.9, 0.6], [0.5, -0.12, 0.12, 0, 0.12, 0.55, 1, P2 * 4], [0.6, -0.12, 0.14, 0, 0.3, 0.4, 0.4, P2 * 4], [0.9, -0.05, 0.06, 0, 0.1, 0.15, 0, P2 * 2], [1, 0, 0, 0, 0, 0, 0, P2 * 2]] },
+      // Pala: geniş orak savurması
+      4: { du: 0.4, sn: [700, 3000, 420, "sine"], sw: [
+        [[0], [0.24, 0.16, 0.05, 0.08, 0.15, -1.1, 1.3], [0.52, -0.3, 0, -0.32, -0.05, 1.35, 1.5], [0.74, -0.34, -0.06, -0.1, -0.2, 1.3, 1.2], [1]],
+        [[0], [0.24, -0.34, 0.06, 0.04, 0.2, 1.3, -1.4], [0.52, 0.14, 0, -0.32, 0, -0.8, -1.5], [0.74, 0.16, -0.05, -0.08, -0.1, -0.8, -1], [1]] ],
+        dd: 0.55, dr: [[0, -0.55, -0.3, 0.1, -0.4, 1.8, -1.2], [0.5, 0.05, 0.05, -0.12, 0.15, -0.45, -0.8], [0.75, 0.02, 0, -0.02, 0.05, -0.1, -0.1], [1]],
+        id: 2, in: [[0], [0.2, 0.06, 0.12, 0.12, 1.5, -0.3, 0.3], [0.32, 0.06, 0.1, 0.14, 1.7, -0.35, 0.3], [0.46, 0.06, 0.12, 0.12, 1.5, -0.3, 0.3], [0.68, -0.16, 0.1, -0.12, 0.15, 1.1, 1.4], [0.84, -0.12, 0.08, -0.1, 0.1, 0.9, 1.3], [1]] },
+      // El Baltası: havaya atılıp yakalanır
+      5: { du: 0.42, sn: [450, 1900, 180, "square"], sw: [
+        [[0], [0.3, 0.06, 0.2, 0.1, 1.15, -0.15, 0.2], [0.52, -0.14, -0.06, -0.34, -0.8, 0.25, 0.15], [0.7, -0.14, -0.06, -0.24, -0.72, 0.25, 0.1], [1]],
+        [[0], [0.3, 0.18, 0.12, 0.06, 0.7, -0.9, 0.9], [0.52, -0.24, -0.06, -0.3, -0.35, 0.9, 0.9], [0.7, -0.26, -0.08, -0.14, -0.4, 0.9, 0.6], [1]] ],
+        dd: 0.62, dr: [[0, 0, -0.35, 0, -0.3, 0, 0, -P2 * 1.5, 0.1], [0.4, 0, 0.02, 0, 0.12, 0, 0, -P2 * 0.6, 0.3], [0.7, 0, -0.05, 0, -0.1, 0, 0, 0, 0], [0.85, 0, 0.01], [1]],
+        id: 2, in: [[0], [0.12, -0.08, -0.03, 0, -0.1], [0.3, -0.08, 0.08, 0, 0.12, 0, 0, P2 * 0.9, 0.36], [0.46, -0.08, 0, 0, -0.08, 0, 0, P2 * 2, 0], [0.6, -0.08, 0.02, 0, 0, 0.1, 0, P2 * 2, 0], [0.74, -0.08, 0.08, 0, 0.12, 0.1, 0, P2 * 3, 0.3], [0.88, -0.04, -0.02, 0, -0.05, 0, 0, P2 * 4, 0], [1, 0, 0, 0, 0, 0, 0, P2 * 4]] },
+      // Kılıç Balığı: kıvranarak saplar, kuyruğuyla tokatlar
+      6: { du: 0.42, sn: [500, 1500, 0], sw: [
+        [[0], [0.2, 0.04, 0, 0.14, 0.05, 0.1, 0.3], [0.42, -0.16, 0.05, -0.42, 0, 0.3, -0.5], [0.52, -0.16, 0.05, -0.4, 0, 0.14, 0.5], [0.62, -0.15, 0.05, -0.36, 0, 0.34, -0.4], [0.76, -0.1, 0.02, -0.14, 0, 0.12, 0.2], [1]],
+        [[0], [0.24, 0.16, 0.1, 0.06, 0.4, -1, 0.2], [0.46, -0.26, 0.04, -0.26, 0, 1.25, 0.4], [0.58, -0.3, 0, -0.16, -0.05, 1, 0.9], [0.68, -0.28, 0, -0.14, -0.05, 1.25, 0.1], [1]] ],
+        dd: 0.6, dr: [[0, 0, -0.45, 0, 1.2, 0, 0.6], [0.4, -0.05, 0.12, -0.05, 0.3, 0.2, -0.5], [0.55, -0.05, 0.06, -0.03, 0.1, -0.1, 0.5], [0.7, -0.03, 0.03, 0, 0, 0.15, -0.3], [1]] },
+      // Tava: tepeden bonk, sonra raket gibi
+      7: { du: 0.42, sn: [380, 1300, 520, "triangle"], sw: [
+        [[0], [0.3, 0, 0.24, 0.08, 1.2, 0.1, 0, 0, 0, -1.5], [0.5, -0.12, -0.02, -0.32, -0.7, 0.2, 0, 0, 0, -1.55], [0.57, -0.12, 0.05, -0.3, -0.4, 0.2, 0, 0, 0, -1.55], [0.7, -0.1, 0, -0.2, -0.55, 0.15, 0, 0, 0, -1.2], [1]],
+        [[0], [0.28, 0.22, 0, 0.1, 0.1, -1.2, 0.1], [0.5, -0.24, 0.06, -0.34, 0.1, 1.05, -0.2], [0.72, -0.28, 0.12, -0.1, 0.35, 1.1, -0.4], [1]] ],
+        dd: 0.5, dr: [[0, 0.1, -0.4, 0, 0, -0.6, 0, 0, 0, P2], [0.55, -0.04, 0.07, -0.03, 0.2, 0.15, 0, 0, 0, 0.3], [1]],
+        // Krep çevirir gibi
+        id: 1.9, in: [[0], [0.16, -0.14, 0.02, -0.08, 0, 0.4, 0, 0, 0, -1.5], [0.28, -0.14, -0.05, -0.08, -0.15, 0.4, 0, 0, 0, -1.5], [0.36, -0.14, 0.16, -0.1, 0.55, 0.4, 0, 0, 0, -1.5], [0.5, -0.14, 0.02, -0.08, -0.05, 0.4, 0, 0, 0, -1.5], [0.6, -0.14, -0.04, -0.08, -0.12, 0.4, 0, 0, 0, -1.5], [0.68, -0.14, 0.16, -0.1, 0.55, 0.4, 0, 0, 0, -1.5], [0.84, -0.1, 0.03, -0.05, 0, 0.3, 0, 0, 0, -1.4], [1]] },
+      // Buz Kristali: iki kez saplar, sonra matkap gibi döner
+      8: { du: 0.36, sn: [3000, 7000, 2600, "sine"], fx: ["#d8f6ff", "#8fe6ff", "#ffffff"], sw: [
+        [[0], [0.14, 0.03, 0, 0.1], [0.32, -0.16, 0.06, -0.4, 0.05, 0.2, 0.3], [0.46, -0.08, 0.03, -0.12, 0.05, 0.1, 0.5], [0.64, -0.2, 0.1, -0.44, 0.1, 0.28, 0.8], [1]],
+        [[0], [0.2, 0.05, 0.02, 0.14, 0, -0.1], [0.5, -0.17, 0.08, -0.46, 0.06, 0.22, 0, 0, 0, P2], [0.72, -0.12, 0.05, -0.2, 0.05, 0.15, 0, 0, 0, P2 * 1.4], [1, 0, 0, 0, 0, 0, 0, 0, 0, P2 * 1.5]] ],
+        dd: 0.6, dr: [[0, -0.05, -0.4, 0, 0.6, 0, 0, 0, 0, -P2], [0.5, -0.05, 0.08, 0, 0.5, 0.1, 0, 0, 0.04, -1.5], [1]],
+        // Avucun üstünde süzülür
+        id: 2.2, in: [[0], [0.18, -0.14, 0.05, -0.05, 0.9, 0.2, 0, 0, 0.1, 0.6], [0.5, -0.14, 0.07, -0.05, 1.1, 0.2, 0, 0, 0.2, P2], [0.78, -0.14, 0.05, -0.05, 1, 0.2, 0, 0, 0.14, P2 * 1.8], [1, 0, 0, 0, 0, 0, 0, 0, 0, P2 * 2]] },
+      // Katana: yandan çekiş (iai) ve dikey kesiş
+      9: { du: 0.4, sn: [1500, 6000, 1250, "sine"], sw: [
+        [[0], [0.26, -0.34, -0.06, 0.08, 0.05, 1.5, -1.45], [0.5, 0.12, 0.05, -0.34, 0.1, -0.75, -1.5], [0.74, 0.16, 0.06, -0.12, 0.2, -0.85, -1.2], [1]],
+        [[0], [0.28, -0.1, 0.26, 0.08, 1.35, 0.25, 0.15], [0.5, -0.16, -0.1, -0.34, -0.7, 0.3, 0.1], [0.72, -0.16, -0.14, -0.2, -0.72, 0.3], [1]] ],
+        // Kınından çekilir
+        dd: 0.7, dr: [[0, -0.6, -0.32, 0.2, -0.1, 2.1, -1.5], [0.3, -0.42, -0.14, 0.02, 0, 1.75, -1.5], [0.6, 0.08, 0.1, -0.2, 0.3, -0.35, -1], [0.82, 0.02, 0.02, -0.03, 0.08, -0.05, -0.15], [1]],
+        // Ağza dik bakış, kan silkme
+        id: 2.3, in: [[0], [0.2, -0.34, 0.14, -0.14, 0.12, 1.4, 1.5], [0.42, -0.34, 0.15, -0.14, 0.12, 1.45, 1.7], [0.56, -0.05, 0.22, 0, 1.1, 0.1, 0.3], [0.66, 0.1, -0.1, -0.16, -0.55, -0.5, 0.6], [0.78, 0.1, -0.11, -0.14, -0.55, -0.5, 0.6], [1]] },
+      // Altın Hançer: düz ve ters tutuş saplama
+      10: { du: 0.3, sn: [2200, 5600, 2100, "sine"], fx: ["#ffe08a", "#ffb52e"], sw: [
+        [[0], [0.16, 0.02, 0.02, 0.12, 0, -0.1, 0.2], [0.42, -0.18, 0.08, -0.46, 0.06, 0.26, -0.5], [0.6, -0.14, 0.05, -0.2, 0.04, 0.2, -0.3], [1]],
+        [[0, 0, 0, 0, 0, 0, 0, 0], [0.22, -0.02, 0.26, 0.04, 0.9, 0.05, 0, 2.6], [0.48, -0.12, -0.02, -0.34, -0.35, 0.2, 0, 1.7], [0.68, -0.08, 0, -0.14, -0.2, 0.1, 0, 1], [1]] ],
+        dd: 0.5, dr: [[0, 0, -0.35, 0, 0, 0, 0, 0, 0, 0, P2 * 1.5], [0.55, -0.05, 0.05, 0, 0.15, 0.1, 0.2, 0, 0, 0, 0.2], [1]],
+        // Parmak ucunda topaç
+        id: 2, in: [[0], [0.16, -0.12, 0.08, -0.04, 1.35, 0.1, 0, 0, 0.06], [0.68, -0.12, 0.1, -0.04, 1.4, 0.1, 0, 0, 0.1, P2 * 5], [0.82, -0.08, 0.08, 0, 0.4, 0.1, 0.3, P2 * 0.6, 0.04, P2 * 5], [1, 0, 0, 0, 0, 0, 0, P2, 0, P2 * 5]] },
+      // Neon Kılıç: sekiz çizer
+      11: { du: 0.36, sn: [300, 900, 110, "sawtooth"], fx: ["#4dffd2", "#b6fff0"], sw: [
+        [[0], [0.14, 0.12, 0.1, 0, 0.5, -0.6, 0.6], [0.34, -0.2, -0.08, -0.26, -0.5, 0.7, 0.8], [0.52, -0.28, 0.1, -0.18, 0.4, 0.9, -0.6], [0.72, 0.1, -0.06, -0.24, -0.4, -0.5, -0.9], [1]],
+        [[0], [0.14, -0.26, 0.1, 0, 0.5, 0.9, -0.6], [0.34, 0.1, -0.08, -0.26, -0.5, -0.5, -0.8], [0.52, 0.14, 0.1, -0.18, 0.4, -0.6, 0.6], [0.72, -0.26, -0.06, -0.24, -0.4, 0.8, 0.9], [1]] ],
+        dd: 0.5, dr: [[0, 0, -0.3, 0.05, 1.5, 0, 0, 0, -0.3], [0.45, -0.05, 0.08, 0, 1.1, 0.1, 0, 0, 0.02, 1], [0.8, 0, 0, 0, 0.1], [1]],
+        // Bilekte pervane
+        id: 2, in: [[0], [0.14, -0.1, 0.08, -0.12, 0.1, 0.9, 1.57, 0.5], [0.45, -0.1, 0.1, -0.12, 0.1, 1, 1.57, P2 * 3], [0.58, -0.14, 0.1, -0.12, 0.1, 0.5, 0, P2 * 4, 0, 0.4], [0.84, -0.08, 0.06, -0.06, 0.1, 0.2, 0, P2 * 6], [1, 0, 0, 0, 0, 0, 0, P2 * 6]] },
+      // Lav Katana: alttan kaldırır, yere çakar
+      12: { du: 0.44, sn: [300, 1800, 90, "sawtooth"], fx: ["#ff5a2a", "#ffb03a", "#ff2a12"], sw: [
+        [[0], [0.26, 0.1, -0.2, 0.06, -0.9, -0.4, 0.4], [0.52, -0.22, 0.2, -0.32, 0.8, 0.6, 0.5], [0.72, -0.22, 0.24, -0.12, 1.1, 0.6, 0.3], [1]],
+        [[0], [0.34, -0.02, 0.3, 0.14, 1.5, 0.1, 0.1], [0.54, -0.16, -0.12, -0.36, -0.85, 0.28, 0.1], [0.62, -0.16, -0.08, -0.34, -0.7, 0.28, 0.1], [0.78, -0.14, -0.1, -0.2, -0.7, 0.25], [1]] ],
+        dd: 0.75, dr: [[0, 0.05, -0.55, 0, 1.4, 0, 0.2], [0.45, -0.1, 0.1, -0.05, 1.3, 0.15], [0.62, -0.1, 0.12, -0.05, 1.35, 0.15], [0.84, 0, -0.04, -0.06, -0.15], [1]],
+        id: 2.3, in: [[0], [0.2, -0.22, 0.1, -0.12, 1.45, 0.05, 0], [0.5, -0.22, 0.12, -0.12, 1.5, 0.05, 1.6], [0.7, -0.2, 0.1, -0.12, 1.4, 0.05, 3.1], [0.84, 0.05, -0.04, -0.12, -0.3, -0.4, 1.2], [1]] },
+      // Gece Hançeri: gölgeden çıkar, çapraz keser
+      13: { du: 0.28, sn: [900, 2600, 300, "sine"], fx: ["#7b5cff", "#2a1a5c", "#b9a6ff"], sw: [
+        [[0], [0.2, 0.14, -0.22, 0.12, -0.3, -0.7, 1.4], [0.42, -0.24, 0.12, -0.42, 0.25, 0.75, 1.2], [0.62, -0.26, 0.12, -0.12, 0.3, 0.7, 0.7], [1]],
+        [[0], [0.2, -0.36, -0.2, 0.12, -0.3, 1.1, -1.4], [0.42, 0.06, 0.12, -0.42, 0.25, -0.4, -1.2], [0.62, 0.1, 0.1, -0.12, 0.25, -0.35, -0.7], [1]] ],
+        dd: 0.5, dr: [[0, 0.3, -0.3, 0.2, -0.2, -1.6, 2.4], [0.5, -0.08, 0.05, -0.12, 0.1, 0.35, -0.6, -P2], [1, 0, 0, 0, 0, 0, 0, -P2]],
+        id: 2, in: [[0], [0.12, -0.05, 0.08, 0, 0.1, 0.2, 0.4, -P2 * 0.8], [0.26, -0.26, 0.1, -0.04, 0.2, 1, -0.8, -P2 * 2], [0.4, 0.02, 0.14, 0, 0.4, -0.3, 0.8, -P2], [0.58, -0.16, 0.18, -0.04, 1.2, 0.2, 0, P2 * 2, 0.1], [0.72, -0.16, 0.06, -0.04, 0.3, 0.2, 0, P2 * 3, 0], [1, 0, 0, 0, 0, 0, 0, P2 * 3]] },
+      // Elmas Kılıç: X biçiminde keser
+      14: { du: 0.38, sn: [2600, 7500, 1900, "triangle"], fx: ["#9ff3ff", "#ffffff"], sw: [
+        [[0], [0.18, 0.14, 0.2, 0.04, 0.85, -0.6, 0.7], [0.44, -0.28, -0.14, -0.3, -0.65, 0.95, 0.7], [0.68, -0.28, -0.18, -0.1, -0.6, 0.85, 0.4], [1]],
+        [[0], [0.18, -0.36, 0.2, 0.04, 0.85, 1, -0.7], [0.44, 0.1, -0.14, -0.3, -0.65, -0.6, -0.7], [0.68, 0.12, -0.16, -0.1, -0.55, -0.5, -0.4], [1]] ],
+        dd: 0.6, dr: [[0, 0, -0.5, 0, 1.5, 0, 0, 0, 0, P2], [0.5, -0.08, 0.1, -0.03, 0.8, 0.15, 0, 0, 0, 0.4], [1]],
+        id: 2.2, in: [[0], [0.2, -0.2, 0.12, -0.1, 1.2, 0.3], [0.72, -0.2, 0.14, -0.1, 1.25, 0.35, 0, 0, 0, P2], [0.86, -0.08, 0.05, -0.05, 0.3, 0.1, 0.4, 0, 0, P2], [1, 0, 0, 0, 0, 0, 0, 0, 0, P2]] },
+      // Galaksi Bıçağı: elin çevresinde yörüngeye girer
+      15: { du: 0.36, sn: [600, 5000, 640, "sine"], fx: ["#ff5fd2", "#7b5cff", "#5ff6ff"], sw: [
+        [[0], [0.18, 0.1, 0.12, 0.02, 0.6, -0.6, 0.7, 1], [0.4, -0.16, 0.08, -0.32, 0.2, 0.7, 1.1, 3.6], [0.6, -0.22, -0.04, -0.24, -0.3, 0.85, 0.7, P2], [1, 0, 0, 0, 0, 0, 0, P2]],
+        [[0], [0.18, -0.24, 0.08, 0.02, 0.3, 0.9, -0.7, 0, 0, 0, 1], [0.4, 0.04, 0.04, -0.34, 0.1, -0.4, -1.1, 0, 0, 0, 3.6], [0.6, 0.1, 0.02, -0.22, 0.1, -0.5, -0.6, 0, 0, 0, P2], [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, P2]] ],
+        dd: 0.65, dr: [[0, -0.3, 0.3, 0.1, 0.8, 1, 0, P2 * 2, 0.3, 3], [0.5, -0.05, 0.05, 0, 0.2, 0.2, 0, P2 * 0.6, 0.12, 1], [0.85], [1]],
+        id: 2.3, in: [[0], [0.16, -0.12, 0.06, -0.05, 0.2, 0.2, 0, 0.6, 0.18], [0.4, -0.12, 0.08, -0.05, 0.3, 0.2, 0, P2, 0.24, 2, P2], [0.64, -0.12, 0.06, -0.05, 0.2, 0.2, 0, P2 * 2, 0.24, 4, P2 * 2], [0.84, -0.06, 0.03, 0, 0.1, 0.1, 0, P2 * 3, 0.06, P2, P2 * 3], [1, 0, 0, 0, 0, 0, 0, P2 * 3, 0, P2, P2 * 3]] },
+    },
+    // Şampiyon kılıçları: her temanın kendi iki vuruşu, çekişi ve gösterisi
+    KC = [
+      // Altın Ejder: pençe gibi yükselen sarmal
+      { du: 0.46, sn: [400, 3200, 160, "sawtooth"], sw: [
+        [[0], [0.2, 0.16, -0.2, 0.06, -0.8, -0.8, 0.8], [0.46, -0.2, 0.1, -0.34, 0.4, 0.8, 1.8], [0.66, -0.16, 0.24, -0.16, 1.1, 0.3, 3.6], [1, 0, 0, 0, 0, 0, P2]],
+        [[0], [0.26, 0.02, 0.3, 0.12, 1.5, -0.2, 0.2], [0.5, -0.2, -0.12, -0.36, -0.7, 0.6, 0.6], [0.72, -0.24, -0.12, -0.16, -0.6, 0.6, 0.3], [1]] ],
+        id: 2.4, in: [[0], [0.16, -0.18, 0.14, -0.1, 1.3, 0.1], [0.5, -0.18, 0.16, -0.1, 1.35, 0.1, 0, 0, 0, P2], [0.64, 0.1, 0.18, 0, 0.7, -0.7, 0.6, 0, 0, P2], [0.78, -0.3, 0.02, -0.2, -0.1, 1.1, 1.4, 0, 0, P2], [1, 0, 0, 0, 0, 0, 0, 0, 0, P2]] },
+      // Buz Fırtınası: dönen kar tanesi
+      { du: 0.44, sn: [2600, 7000, 2400, "sine"], sw: [
+        [[0], [0.2, 0.12, 0.05, 0.06, 0.1, -0.9, 1.5], [0.5, -0.26, 0.03, -0.32, 0, 1.2, 1.57, 0, 0, P2], [0.72, -0.26, 0, -0.1, 0, 1.1, 1.2, 0, 0, P2], [1, 0, 0, 0, 0, 0, 0, 0, 0, P2]],
+        [[0], [0.2, 0.02, 0.02, 0.16], [0.46, -0.18, 0.08, -0.48, 0.06, 0.25, 0, 0, 0, P2 * 1.5], [0.7, -0.12, 0.05, -0.2, 0, 0.15, 0, 0, 0, P2 * 2], [1, 0, 0, 0, 0, 0, 0, 0, 0, P2 * 2]] ],
+        id: 2.4, in: [[0], [0.18, -0.16, 0.08, -0.08, 1.4, 0.1, 0, 0, 0.14], [0.76, -0.16, 0.1, -0.08, 1.45, 0.1, 0, 0, 0.2, P2 * 3], [1, 0, 0, 0, 0, 0, 0, 0, 0, P2 * 3]] },
+      // Zümrüt Yılan: kıvrılıp sokar
+      { du: 0.42, sn: [900, 3400, 520, "triangle"], sw: [
+        [[0], [0.18, 0.1, 0.02, 0.1, 0.1, -0.35, 0.6], [0.3, -0.12, 0.04, -0.12, 0, 0.45, -0.6], [0.44, -0.04, 0.05, -0.3, 0.05, -0.1, 0.5], [0.58, -0.17, 0.08, -0.48, 0.05, 0.24], [1]],
+        [[0], [0.2, -0.3, -0.12, 0.05, -0.4, 1, -0.9], [0.46, 0.06, 0.16, -0.3, 0.6, -0.4, -1.4], [0.66, 0.04, 0.04, -0.2, 0, -0.35, -0.6], [1]] ],
+        id: 2.4, in: [[0], [0.15, -0.1, 0.1, -0.08, 0.2, 0.6, 0.8, P2 * 0.5], [0.32, -0.2, 0.12, -0.08, 0.3, 0.2, -0.8, P2], [0.5, -0.1, 0.14, -0.08, 0.4, 0.7, 0.8, P2 * 2], [0.7, -0.2, 0.1, -0.08, 1.2, 0.1, 0, P2 * 3], [1, 0, 0, 0, 0, 0, 0, P2 * 3]] },
+      // Kızıl Ay: hilal çizer
+      { du: 0.44, sn: [500, 4200, 700, "sine"], sw: [
+        [[0], [0.24, 0.16, 0.26, 0.06, 1.2, -0.9, 0.9], [0.4, -0.02, 0.1, -0.34, 0.3, 0.1, 1.2], [0.56, -0.3, -0.14, -0.26, -0.7, 1.1, 0.9], [0.74, -0.3, -0.18, -0.08, -0.7, 1, 0.5], [1]],
+        [[0], [0.24, -0.34, -0.2, 0.04, -0.7, 1.2, -0.9], [0.4, -0.12, 0.02, -0.34, 0, 0.2, -1.3], [0.56, 0.12, 0.2, -0.24, 0.9, -0.7, -1], [1]] ],
+        id: 2.4, in: [[0], [0.2, -0.32, 0.14, -0.14, 0.1, 1.45, 1.5], [0.44, -0.32, 0.18, -0.14, 0.15, 1.5, -1.4], [0.64, -0.1, 0.2, -0.05, 1.3, 0.1, 0, P2], [0.8, 0.08, -0.06, -0.12, -0.4, -0.4, 0.4, P2], [1, 0, 0, 0, 0, 0, 0, P2]] },
+      // Galaksi: tam tur döner
+      { du: 0.46, sn: [500, 6000, 880, "sine"], sw: [
+        [[0], [0.16, 0.1, 0.1, 0.04, 0.4, -0.6, 0.6], [0.5, -0.2, 0.02, -0.34, 0, 0.8, 1.2, P2], [0.72, -0.2, 0, -0.14, 0, 0.7, 0.6, P2 * 1.5], [1, 0, 0, 0, 0, 0, 0, P2 * 2]],
+        [[0], [0.16, -0.24, 0.1, 0.04, 0.4, 0.8, -0.6], [0.5, 0.06, 0.02, -0.34, 0, -0.5, -1.2, -P2], [0.72, 0.08, 0, -0.14, 0, -0.4, -0.6, -P2 * 1.5], [1, 0, 0, 0, 0, 0, 0, -P2 * 2]] ],
+        id: 2.6, in: [[0], [0.16, -0.14, 0.05, -0.08, 0.3, 0.2, 0, 0.6, 0.2], [0.5, -0.14, 0.08, -0.08, 0.4, 0.2, 0, P2 * 1.5, 0.3, 3, P2 * 1.5], [0.82, -0.08, 0.04, -0.04, 0.1, 0.1, 0, P2 * 3, 0.08, P2, P2 * 3], [1, 0, 0, 0, 0, 0, 0, P2 * 3, 0, P2, P2 * 3]] },
+      // Şimşek: zikzak
+      { du: 0.36, sn: [1800, 8000, 1400, "square"], sw: [
+        [[0], [0.12, 0.12, 0.2, 0.04, 0.9, -0.5, 0.5], [0.28, -0.2, 0.06, -0.3, 0.2, 0.7, 0.8], [0.42, 0.06, 0, -0.32, -0.05, -0.4, -0.6], [0.58, -0.2, -0.12, -0.32, -0.6, 0.6, 0.6], [1]],
+        [[0], [0.2, 0.02, 0.32, 0.12, 1.6, 0, 0], [0.38, -0.16, -0.1, -0.4, -0.8, 0.25, 0], [0.6, -0.15, -0.1, -0.24, -0.75, 0.2], [1]] ],
+        id: 2, in: [[0], [0.12, -0.14, 0.24, -0.05, 1.55, 0.05], [0.18, -0.12, 0.25, -0.05, 1.5, 0.1], [0.24, -0.16, 0.25, -0.05, 1.6, 0], [0.3, -0.13, 0.25, -0.05, 1.5, 0.08], [0.44, -0.14, 0.24, -0.05, 1.55, 0.05, 0, P2], [0.6, -0.14, 0.02, -0.2, -0.4, 0.2, 0, P2], [0.78, -0.12, 0.02, -0.14, -0.35, 0.2, 0, P2], [1, 0, 0, 0, 0, 0, 0, P2]] },
+      // Gölge: arkadan belirir
+      { du: 0.36, sn: [300, 1500, 130, "sine"], sw: [
+        [[0], [0.22, 0.3, -0.25, 0.25, -0.2, -1.4, 1.6], [0.44, -0.22, 0.1, -0.46, 0.2, 0.7, 1.3], [0.62, -0.26, 0.08, -0.14, 0.2, 0.8, 0.7], [1]],
+        [[0], [0.22, -0.5, -0.25, 0.25, -0.2, 1.8, -1.6], [0.44, 0.06, 0.1, -0.46, 0.2, -0.4, -1.3], [0.62, 0.1, 0.08, -0.14, 0.2, -0.4, -0.7], [1]] ],
+        id: 2.2, in: [[0], [0.16, 0.12, 0.1, 0.05, 0.2, -0.8, 1.2, -P2], [0.34, -0.34, 0.12, -0.05, 0.2, 1.2, -1.2, -P2 * 2], [0.52, -0.12, 0.24, -0.05, 1.5, 0, 0, -P2 * 3, 0.12], [0.7, -0.12, 0.02, -0.1, 0.1, 0.2, 0, -P2 * 4], [1, 0, 0, 0, 0, 0, 0, -P2 * 4]] },
+      // Güneş: doğup batan yay
+      { du: 0.46, sn: [700, 4000, 440, "triangle"], sw: [
+        [[0], [0.2, 0.22, -0.16, 0.04, -0.5, -1.2, 0.8], [0.36, 0.04, 0.2, -0.24, 0.8, -0.2, 0.8], [0.56, -0.34, -0.1, -0.24, -0.4, 1.3, 0.8], [0.76, -0.34, -0.14, -0.08, -0.4, 1.2, 0.4], [1]],
+        [[0], [0.28, -0.08, 0.32, 0.12, 1.55, 0.1, 0, 0, 0, P2 * 0.5], [0.5, -0.16, -0.08, -0.38, -0.7, 0.25, 0, 0, 0, P2], [0.72, -0.14, -0.1, -0.2, -0.65, 0.2, 0, 0, 0, P2], [1, 0, 0, 0, 0, 0, 0, 0, 0, P2]] ],
+        id: 2.6, in: [[0], [0.18, 0.12, 0.02, -0.1, 0.2, -1, 0.6], [0.4, -0.14, 0.26, -0.12, 1.5, 0, 0, 0, 0, P2], [0.62, -0.38, 0.04, -0.12, 0.2, 1.4, -0.6, 0, 0, P2 * 1.5], [0.8, -0.14, 0.18, -0.12, 1.2, 0, 0, 0, 0, P2 * 2], [1, 0, 0, 0, 0, 0, 0, 0, 0, P2 * 2]] },
+    ],
+    kDR = [[0, 0, -0.55, 0.05, 1.5, 0, 0, 0, 0, -P2], [0.45, -0.12, 0.12, -0.06, 1.2, 0.12, 0, 0, 0.04, -1], [0.62, -0.12, 0.14, -0.06, 1.25, 0.12], [0.85, 0, -0.03, -0.04, -0.12], [1]],
+    kSet = (i) => {
+      let t = en[i | 0];
+      return t && t.ch != null ? KC[(t.ch - 1) % KC.length] : KA[i | 0] || KA[0];
+    },
+    kFx = (i) => {
+      let t = en[i | 0];
+      return t && t.ch != null ? szTh(t.ch).f : kSet(i).fx;
+    },
+    kDur = (i) => kSet(i).du,
+    // --- Silahlar: çekme ve inceleme (F) ---
+    gD0 = [[0, 0.06, -0.42, 0.08, -0.95, 0.25, 0.35], [0.55, 0, 0.02, -0.02, 0.08, -0.03, -0.05], [1]],
+    GN = {
+      0: { dd: 0.5, dr: [[0, 0.12, -0.42, 0.05, -0.8, 0.7, 0.8], [0.5, -0.02, 0.03, -0.03, 0.1, 0.05, -0.12], [0.7, 0, 0, 0.03, 0.04], [1]],
+        id: 1.9, in: [[0], [0.2, -0.12, 0.08, 0.06, 0.35, 0.7, 0.5], [0.42, -0.12, 0.08, 0.06, 0.3, 0.75, 0.6], [0.6, -0.06, 0.1, 0.1, 0.45, -0.7, -0.6], [0.8, -0.06, 0.1, 0.1, 0.4, -0.75, -0.65], [1]] },
+      1: { dd: 0.42, dr: [[0, 0.05, -0.38, 0.05, -1.2, 0, 0.2, -P2], [0.6, 0, 0.03, 0, 0.12], [1]],
+        id: 1.7, in: [[0], [0.12, -0.06, 0.08, 0, 0.2, 0.1], [0.5, -0.06, 0.1, 0, 0.25, 0.1, 0, -P2 * 3], [0.62, -0.1, 0.1, 0, 0.5, 0.5, 0.5, -P2 * 3], [0.82, -0.1, 0.1, 0, 0.5, 0.55, 0.55, -P2 * 3], [1, 0, 0, 0, 0, 0, 0, -P2 * 3]] },
+      3: { dd: 0.7, dr: [[0, 0.2, -0.6, 0.2, -1.1, 0.3, 0.3], [0.45, 0, -0.1, 0.05, -0.2, 0.05], [0.65, 0, 0.05, 0, 0.12], [0.82, 0, -0.015], [1]],
+        id: 2.1, in: [[0], [0.2, -0.12, 0.06, 0.1, 0.7, 0.35, 0.2], [0.36, -0.12, 0.12, 0.1, 0.9, 0.35, 0.2], [0.44, -0.12, 0.05, 0.1, 0.65, 0.35, 0.2], [0.66, -0.08, 0.06, 0.08, 0.15, -0.8, -0.3], [0.82, -0.08, 0.06, 0.08, 0.15, -0.85, -0.35], [1]] },
+      4: { dd: 0.65, dr: [[0, 0.1, -0.5, 0.15, 1.2, 0.4, 0.2], [0.5, 0, 0, 0.03, 0.25, 0.05], [0.75, 0, -0.02, 0, -0.05], [1]],
+        id: 2.2, in: [[0], [0.2, -0.16, 0.06, 0.12, 0.1, 1, 0.2], [0.46, -0.16, 0.08, 0.12, 0.1, 1.05, 0.9], [0.66, -0.14, 0.12, 0.1, 0.9, 0.2, -0.2], [0.82, -0.14, 0.12, 0.1, 0.95, 0.2, -0.25], [1]] },
+      5: { dd: 0.55, dr: [[0, 0.05, -0.45, 0.1, 0.9, 0.3, -0.6], [0.5, 0, 0.03, 0.02, 0.2, 0, 0.1], [1]],
+        id: 1.9, rk: 1, in: [[0], [0.18, -0.1, 0.1, 0.05, 0.8, 0.2, 0.2], [0.34, -0.1, 0.1, 0.05, 0.75, 0.2, 0.2], [0.55, -0.12, 0.08, 0.06, 0.2, 0.8, 0.9], [0.78, -0.12, 0.08, 0.06, 0.2, 0.85, 1], [1]] },
+      6: { dd: 0.5, dr: [[0, 0, -0.45, 0.05, -1, 0, 0, -P2 * 1.5], [0.6, 0, 0.03, 0, 0.12], [1]],
+        id: 1.7, in: [[0], [0.12, 0, 0.05, 0, 0.15], [0.5, 0, 0.08, -0.03, 0.2, 0, 0, -P2 * 3], [0.62, 0, 0.12, -0.03, 0.5, 0, 0, -P2 * 3], [0.8, 0, 0.02, -0.03, 0, 0, 0, -P2 * 4], [1, 0, 0, 0, 0, 0, 0, -P2 * 4]] },
+      8: { dd: 0.7, sp: 1, dr: [[0, 0.1, -0.6, 0.15, -0.7, 0.2, 0.2], [0.5, 0, -0.03, 0.03, -0.08], [0.7, 0, 0.03, 0, 0.05], [1]],
+        id: 2.1, in: [[0], [0.22, -0.08, 0.08, 0.08, 0.5, 0.4, 0.2], [0.7, -0.08, 0.09, 0.08, 0.55, 0.45, 0.25], [1]] },
+      9: { dd: 0.6, dr: [[0, -0.1, -0.45, 0.1, -0.3, 0.6, 1.5], [0.55, 0, 0.03, 0, 0.08, 0, -0.1], [1]],
+        id: 2, in: [[0], [0.2, -0.12, 0.08, 0.06, 0.45, 0.6, 0.45], [0.45, -0.12, 0.1, 0.06, 0.5, 0.65, 0.5], [0.66, -0.05, 0.1, 0.05, 0.6, -0.4, -0.5], [0.82, -0.05, 0.1, 0.05, 0.6, -0.45, -0.5], [1]] },
+      11: { dd: 0.6, dr: [[0, 0, -0.45, 0.1, 0.7, 0, 0, 0, 0, 0], [0.5, 0, 0.04, 0, 0.2], [1]],
+        id: 2, in: [[0], [0.2, -0.12, 0.08, 0.06, 0.2, 0.9, 0.1], [0.42, -0.12, 0.1, 0.06, 0.25, 0.95, 0.75], [0.6, -0.08, 0.1, 0.06, 0.8, 0.2, -0.3], [0.8, -0.08, 0.1, 0.06, 0.85, 0.15, -0.35], [1]] },
+      12: { dd: 0.5, rk: 1, dr: [[0, 0.1, -0.42, 0.05, 0.6, 0.8, 1], [0.55, 0, 0.03, 0, 0.1, 0, -0.15], [1]],
+        id: 1.9, in: [[0], [0.16, -0.05, 0.12, 0.05, 1, 0.1, 0], [0.34, -0.05, 0.12, 0.05, 1.05, 0.1, 0.1], [0.55, -0.12, 0.08, 0.05, 0.2, 0.8, 0.6], [0.8, -0.12, 0.08, 0.05, 0.2, 0.85, 0.7], [1]] },
+    };
+  ((GN[7] = { ...GN[0], in: GN[12].in, rk: 1 }), (GN[10] = { ...GN[3], rk: 1, in: GN[5].in }));
+  for (let i of KC) ((i.dd = 0.75), (i.dr = kDR));
+  // --- Kılıç izi: ucun geçtiği yoldan solan şerit ---
+  var mkTrail = (i, t) => {
+      let e = 14,
+        n = new vn(),
+        s = new Float32Array(e * 6),
+        r = new Float32Array(e * 6),
+        a = [];
+      for (let l = 0; l < e - 1; l++) a.push(l * 2, l * 2 + 1, l * 2 + 2, l * 2 + 1, l * 2 + 3, l * 2 + 2);
+      (n.setAttribute("position", new Re(s, 3)), n.setAttribute("color", new Re(r, 3)), n.setIndex(a));
+      let o = new kt(n, new cn({ vertexColors: !0, transparent: !0, blending: Ri, depthWrite: !1, side: Kn, fog: !1 }));
+      return ((o.frustumCulled = !1), (o.visible = !1), (o.pts = []), (o.renderOrder = 5), i.add(o), o);
+    },
+    trC = new Tt(),
+    trA = new O(),
+    trB = new O(),
+    trTick = (i, t, e, n, s) => {
+      // t: iz bırakan bıçak (yoksa sadece soldur), s: ömür
+      let r = i.pts;
+      for (let l of r) l.t += n;
+      for (; r.length && r[0].t > s;) r.shift();
+      if (t) {
+        let l = t.geometry;
+        l.boundingBox || l.computeBoundingBox();
+        let c = l.boundingBox.max.z;
+        (t.updateWorldMatrix(!0, !1), trA.set(0, 0, c * 0.35).applyMatrix4(t.matrixWorld), trB.set(0, 0, c * 0.98).applyMatrix4(t.matrixWorld));
+        // Göze çok yakın geçen parça ekranı boyamasın
+        if (!i.fp || (trB.z < -0.3 && trA.z < -0.2)) r.push({ t: 0, a: trA.toArray(), b: trB.toArray() });
+        r.length > 14 && r.shift();
+      }
+      if (((i.visible = r.length > 2), !i.visible)) return;
+      trC.set(e);
+      let a = i.geometry.attributes.position,
+        o = i.geometry.attributes.color;
+      for (let l = 0; l < 14; l++) {
+        let c = r[Math.min(l, r.length - 1)],
+          h = Math.max(0, 1 - c.t / s) * (Math.min(l, r.length - 1) / (r.length - 1)),
+          u = h * 1.05;
+        (a.setXYZ(l * 2, c.a[0], c.a[1], c.a[2]), a.setXYZ(l * 2 + 1, c.b[0], c.b[1], c.b[2]));
+        (o.setXYZ(l * 2, trC.r * u * 0.25, trC.g * u * 0.25, trC.b * u * 0.25), o.setXYZ(l * 2 + 1, trC.r * u, trC.g * u, trC.b * u));
+      }
+      ((a.needsUpdate = o.needsUpdate = !0));
+    },
+    trF = null;
+  // --- Bıçak sesi: her birinin tonu ayrı ---
+  function kSnd(i, t) {
+    if (!h0()) return;
+    let e = kSet(i).sn || [1200, 3800, 0],
+      n = Qf(t, 11),
+      s = 0.94 + Q() * 0.12;
+    (se(n, 0.15, 0.3, e[0] * s, e[1] * s, "bandpass", 1.3), e[2] && vt(n, e[2] * s, e[2] * 0.55, e[3] == "sawtooth" ? 0.22 : 0.16, e[3] || "sine", e[3] == "sine" ? 0.09 : 0.05));
+  }
+  // --- Birinci şahıs ---
+  var kHit = 0,
+    drT = 0,
+    drM = 1,
+    rcY = 0,
+    rcV = 0,
+    rcR = 0,
+    rcW = 0,
+    hr0 = 0,
+    ldT = 0,
+    ptAdd = (i, t = 1) => {
+      ((pt.position.x += i[1] * t), (pt.position.y += i[2] * t), (pt.position.z += i[3] * t));
+      ((pt.rotation.x += i[4] * t), (pt.rotation.y += i[5] * t), (pt.rotation.z += i[6] * t));
+      ((ii.rotation.x += i[7] * t), (ii.position.y += i[8] * t), (ii.rotation.z += i[9] * t), (ii.rotation.y += i[10] * t));
+    },
+    kPart = (i, t, e) => {
+      if (!t || (be && !N.set.q)) return;
+      let n = Me + (i - 0.5) * 2 * Md + (Q() - 0.5) * 0.2;
+      for (let s = 0; s < e; s++) gn(D.x + Math.sin(n) * 1.05, D.y + 1.35 + (Q() - 0.5) * 0.35, D.z + Math.cos(n) * 1.05, 0, 0.4, 0, t[(Q() * t.length) | 0], 0.045 + Q() * 0.02, 0.45, 0);
+    },
+    drGo = () => {
+      ((drT = 1), (drM = 1));
+    };
+  // Her karede, temel duruş kurulduktan sonra çağrılır
+  function fpAnim(i, t, e) {
+    let n = e == 2,
+      s = n ? kSet(N.kn) : GN[e],
+      r = zn > 0 && n;
+    // Çekme
+    if (drT > 0) {
+      let a = (s && s.dd) || 0.45;
+      ((drT = Math.max(0, drT - i / a)), (hr > 0.5 || fe > 0 || r) && (drM = Math.max(0, drM - i * 14)));
+      ptAdd(kf((s && s.dr) || gD0, (1 - drT) ** (n ? 0.75 : 0.6)), drM);
+      n && drM > 0.5 && drT > 0.3 && Q() < i * 40 && kPart(0.5, kFx(N.kn), 1);
+    }
+    // Savurma
+    if (r) {
+      let a = 1 - zn;
+      (ptAdd(kf(s.sw[Md > 0 ? 0 : 1], a)), (pt.position.y += Math.sin(a * Math.PI) * 0.075));
+      a > 0.15 && a < 0.75 && kPart(a, kFx(N.kn), en[N.kn].ch != null ? 3 : 1);
+    }
+    // İnceleme
+    if (Xn > 0 && !(n && en[N.kn].fish)) {
+      if (r || hr > 0.5 || fe > 0 || sn > 0.3) Xn = 0;
+      else {
+        let a = 1 - (Xn = Math.max(0, Xn - i / ((s && s.id) || 1.6)));
+        ptAdd(kf((s && s.in) || GN[0].in, a));
+        (!n && s && s.rk && a > 0.3 && a < 0.36 && ho <= 0 && ((ho = 1), (fi.s = 0)), n && Q() < i * 16 && kPart(0.5, kFx(N.kn), 1));
+        n && en[N.kn].ch != null && Q() < i * 30 && kPart(0.5, kFx(N.kn), 1);
+      }
+    }
+    // Geri tepme yayı: her atış biraz farklı savrulur
+    if (hr > hr0 + 0.3 && !n) {
+      let a = Math.min(3, t.kick || 1) * (1 - sn * 0.6);
+      ((rcV += (Q() - 0.5) * 0.9 * a), (rcW += (Q() < 0.5 ? -1 : 1) * (0.5 + Q() * 0.6) * a));
+    }
+    hr0 = hr;
+    let o = Math.min(i, 0.033);
+    ((rcV += (-160 * rcY - 15 * rcV) * o), (rcY += rcV * o), (rcW += (-150 * rcR - 14 * rcW) * o), (rcR += rcW * o));
+    ((pt.rotation.y += rcY), (pt.rotation.z += rcR));
+    // Çift tabancada ikinci silah da döner
+    e == 6 && _o.rotation.set(ii.rotation.x, 0, -ii.rotation.z);
+    e != 6 && _o.rotation.set(0, 0, 0);
+    // İz
+    if (n || (trF && trF.pts.length)) {
+      trF || ((trF = mkTrail(Mo)), (trF.fp = 1));
+      let a = 1 - zn;
+      trTick(trF, r && a > 0.12 && a < 0.72 ? ii : null, en[N.kn].c || "#ffffff", i, 0.13);
+    } else trF && (trF.visible = !1);
+  }
+  // --- Üçüncü şahıs: aynı kareler gövdeye uygulanır ---
+  function tpKnife(i, t, e, n, s, p) {
+    // i: model, t: bıçak no, e: savurma 0-1 (yoksa -1), n: yön, s: çekme 0-1 (yoksa -1)
+    let r = kSet(t),
+      a = i.gun,
+      o = e >= 0 && e < 1 ? kf(r.sw[n > 0 ? 0 : 1], e) : s >= 0 && s < 1 ? kf(r.dr, s) : p >= 0 && p < 1 ? kf(r.in || KA[0].in, p) : null;
+    (a.rotation.set(0, 0, 0), (a.position.y = -0.02));
+    let l = 0;
+    if (o) {
+      ((i.hand.rotation.x -= o[4] * 0.95), (i.hand.rotation.y = o[5] * 0.95), (i.hand.rotation.z += o[6]));
+      ((i.hand.position.z += -o[3] * 0.75), (i.hand.position.y += o[2] * 0.6));
+      ((i.aR.rotation.x -= o[4] * 0.85), (i.aR.rotation.z += o[5] * 0.8));
+      ((a.rotation.x = o[7]), (a.rotation.z = o[9]), (a.rotation.y = o[10]), (a.position.y = -0.02 + o[8]));
+      ((l = o[5] * 0.32), (i.body.rotation.x += Math.max(0, -o[4]) * 0.22 - o[3] * 0.25));
+      ((i.aL.rotation.x += o[4] * 0.35), (i.aL.rotation.z = 0.15 + Math.abs(o[5]) * 0.25));
+      i.had = 1;
+    } else i.had && ((i.had = 0), (i.hand.rotation.y = 0), (i.aL.rotation.z = 0));
+    return l;
+  }
+  // Yürüyüş, iniş, yan adım ve nefes: pose() sonunda
+  function tpBody(i, t, e, n, s) {
+    let r = i.g.rotation.y,
+      a = Math.sin(r),
+      o = Math.cos(r),
+      l = e[0] * a + e[1] * o,
+      c = e[0] * o - e[1] * a,
+      h = Math.hypot(l, c),
+      u = Math.min(1, t * 12),
+      f = s.slide || s.air || h < 0.6 ? 0 : St(Math.atan2(c, Math.abs(l) + 0.4) * (l < -0.4 ? -1 : 1), -0.95, 0.95),
+      m = i.hy || 0,
+      x = 0;
+    i.hy = m += (f - m) * u;
+    // Yere iniş: dizler kırılır
+    (i.wa && !s.air && (i.ld = Math.min(1, (i.at || 0) * 1.6)), (i.at = s.air ? (i.at || 0) + t : 0), (i.wa = s.air));
+    if (i.ld > 0) {
+      i.ld = Math.max(0, i.ld - t * 3.6);
+      let p = Math.sin(i.ld * Math.PI) * 0.8;
+      ((i.hip.position.y -= p * 0.1), (i.body.rotation.x += p * 0.25), (i.lR.rotation.x -= p * 0.45), (i.lL.rotation.x += p * 0.35));
+    }
+    // Nefes ve ağırlık değiştirme
+    ((i.br = (i.br || Q() * 9) + t));
+    let g = Math.max(0, 1 - h / 1.5) * (s.air || s.slide ? 0 : 1);
+    ((i.body.position.y += Math.sin(i.br * 1.9) * 0.008 * g), (i.head.rotation.x += Math.sin(i.br * 1.9 + 0.6) * 0.02 * g), (x += Math.sin(i.br * 0.7) * 0.02 * g));
+    // Zıplarken kollar açılır, bacaklar toplanır
+    if (s.air && !s.slide) {
+      let p = Math.min(1, (i.at || 0) * 6);
+      ((i.lR.rotation.x -= 0.35 * p), (i.lL.rotation.x += 0.2 * p), i.w == 2 && ((i.aL.rotation.x -= 0.5 * p), (i.aL.rotation.z += 0.7 * p), (i.had = 1)));
+    }
+    i.lL.rotation.z = i.sl > 0.02 ? 0.12 * i.sl : 0;
+    let d = -c * 0.012 * (1 - i.sl);
+    ((i.hip.rotation.y = m), (i.hip.rotation.z = St(d, -0.09, 0.09)), (i.body.rotation.y = -m + x + (n || 0)), (i.head.rotation.y = -(n || 0) - x));
+  }
+  // --- Yıkılma: elenen oyuncu savrulup devrilir ---
+  function tpDie(i, t) {
+    let e = i.ch,
+      n = (i.dyT += t);
+    if (n > 1.15) {
+      ((i.dyT = 0), (e.g.visible = !1), e.g.scale.setScalar(1), e.g.rotation.set(0, i.yaw, 0), e.dyR && e.dyR());
+      return;
+    }
+    let s = we(n / 0.42),
+      r = Math.min(n, 0.5),
+      a = i.dy;
+    ((e.g.visible = !0), e.g.rotation.set(0, i.yaw, 0), (e.g.rotation.order = "YXZ"));
+    ((e.g.rotation.x = -a.f * s * 1.5 + (n > 0.42 ? Math.sin((n - 0.42) * 18) * 0.05 * Math.max(0, 0.7 - n) * a.f : 0)), (e.g.rotation.z = a.r * s * 0.5));
+    e.g.position.set(a.x + a.vx * r, a.y + Math.sin(Math.min(1, n / 0.4) * Math.PI) * 0.28 + s * 0.12, a.z + a.vz * r);
+    ((e.aR.rotation.x = -1.2 - s * 1.4), (e.aL.rotation.x = -0.9 - s * 1.7), (e.aR.rotation.z = -0.7 * s), (e.aL.rotation.z = 0.7 * s));
+    ((e.lR.rotation.x = -0.5 * s), (e.lL.rotation.x = 0.35 * s), (e.head.rotation.x = 0.4 * s * a.f), (e.hand.visible = n < 0.12));
+    n > 0.8 && e.g.scale.setScalar(Math.max(0.02, 1 - we((n - 0.8) / 0.35)));
+  }
+  var tpKill = (i, t, e) => {
+    if (!i.ch || !i.ch.g.visible) return;
+    let n = t ? i.x - t.x : Q() - 0.5,
+      s = t ? i.z - t.z : Q() - 0.5,
+      r = Math.hypot(n, s) || 1,
+      a = (n * Math.sin(i.yaw) + s * Math.cos(i.yaw)) / r;
+    ((i.dy = { x: i.x, y: i.y, z: i.z, vx: (n / r) * (e ? 2.6 : 3.4), vz: (s / r) * (e ? 2.6 : 3.4), f: a > 0 ? -1 : 1, r: (Q() - 0.5) * 1.2 }), (i.dyT = 0.001), (i.ge = i.dn = null));
+    i.ch.dyR = () => {
+      ((i.ch.hand.visible = !0), (i.ch.aR.rotation.z = i.ch.aL.rotation.z = 0), (i.ch.g.rotation.order = "XYZ"));
+    };
+  };
+  // 3. şahıs bıçak izleri: küçük bir havuzdan
+  var trP = [],
+    trGet = (i) => {
+      if (be && !N.set.q) return;
+      let t = trP.find((e) => e.p === i) || trP.find((e) => !e.p);
+      (t || (trP.length < 4 && trP.push((t = { m: mkTrail(ie) }))), t && ((t.p = i), (t.m.pts.length = 0)));
+    },
+    trRun = (i) => {
+      Tp && zn > 0.9 && Vn() == 2 && !trP.some((t) => t.p === D) && trGet(D);
+      for (let t of trP)
+        if (t.p) {
+          let e = t.p === D,
+            n = e ? zn : t.p.mel,
+            s = e ? Sv && Sv.g.visible && Sv.gun : t.p.al && t.p.ch && t.p.ch.gun,
+            r = 1 - (n || 0);
+          trTick(t.m, s && n > 0 && r > 0.12 && r < 0.75 ? s : null, (en[e ? N.kn : t.p.kn | 0] || en[0]).c || "#ffffff", i, 0.16);
+          n > 0 || t.m.pts.length || (t.p = null);
+        }
+    };
   // ===== Arena Strike 3D: sıralama, dönem, davet, günlük ödül, klip, şampiyon kılıcı =====
   var SV = { co: null, p: null },
     srvT = () => Date.now() + (SV.co || 0),
@@ -31719,8 +32217,9 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   var mT0 = 0;
   function lbEnd(i, t) {
     let e = Date.now() - mT0;
-    if (mT0 && e < 4e4) return 0;
-    let n = Math.max(0, Math.min(60, i | 0)),
+    if ((mT0 && e < 4e4) || acB || TU) return 0;
+    // Bir maçta gerçekçi üst sınır: 2 saniyede en çok bir öldürme
+    let n = Math.max(0, Math.min(60, i | 0, mT0 ? Math.ceil(e / 2e3) : 60)),
       s = Math.min(600, n * 10 + (t ? 50 : 0));
     if (
       ((N.wp = (N.wp | 0) + s),
@@ -32518,6 +33017,193 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         },
       ));
   }
+  // ===== 6.8 Kılavuz ve eğitim =====
+  var gdT = "k",
+    gdMode = (i) => ({ dm: "🎯", tdm: "🛡", gg: "🔫", zm: "🧟", br: "👑", duel: "⚔️" })[i] || "🎮",
+    gdKeys = () =>
+      be
+        ? [
+            [L("Hareket", "Movement"), [
+              [L("Sol çubuk", "Left stick"), L("Yürü ve koş", "Walk and run")],
+              [L("Sağ taraf", "Right side"), L("Parmağını sürükle, etrafa bak", "Drag to look around")],
+              [L("ZIPLA", "JUMP"), L("Zıpla. Duvara yaslıyken bir daha bas, duvardan sekersin", "Jump. Press again next to a wall to kick off it")],
+              [L("KAY", "SLIDE"), L("Koşarken bas: kayar. Dururken: eğilir", "While running: slide. Standing: crouch")],
+              [L("ATIL", "DASH"), L("Baktığın yöne hızla atıl (3 sn bekler)", "Quick burst of speed (3 s cooldown)")],
+            ]],
+            [L("Savaş", "Combat"), [
+              [L("ATEŞ", "FIRE"), L("Ateş et. İki tarafta da var", "Shoot. There is one on each side")],
+              [L("NİŞAN", "AIM"), L("Nişan al, mermiler daha az dağılır", "Aim down sights for tighter shots")],
+              [L("DOLDUR", "RELOAD"), L("Şarjör değiştir. Bıçakta: incele", "Reload. With a knife: inspect")],
+              [L("SİLAH", "WEAPON"), L("Silah, bıçak ve sandık silahı arasında geç", "Switch between gun, knife and chest weapon")],
+              ["🩹", L("Ekipmanını kullan", "Use your equipment")],
+              [L("SANDIĞI AÇ", "OPEN CHEST"), L("Sandığın yanındayken çıkar", "Shows up next to a chest")],
+            ]],
+            [L("Diğer", "Other"), [
+              [L("EL", "HAND"), L("El hareketleri", "Hand gestures")],
+              [L("DANS", "DANCE"), L("Dans et", "Dance")],
+              [L("GÖR", "VIEW"), L("Kamerayı değiştir: arkadan, önden, gözünden", "Change camera: behind, front, first person")],
+              [L("KLİP", "CLIP"), L("Son 10 saniyeyi kaydet", "Save the last 10 seconds")],
+              ["💬", L("Sohbet", "Chat")],
+              [L("SKOR", "SCORE"), L("Puan tablosu", "Scoreboard")],
+              ["II", L("Duraklat, ayarlar, çıkış", "Pause, settings, leave")],
+            ]],
+          ]
+        : [
+            [L("Hareket", "Movement"), [
+              ["W A S D", L("Yürü ve koş", "Walk and run")],
+              [L("Fare", "Mouse"), L("Etrafa bak", "Look around")],
+              [L("Boşluk", "Space"), L("Zıpla. Duvara yaslıyken bir daha bas, duvardan sekersin", "Jump. Press again next to a wall to kick off it")],
+              ["Shift / C", L("Koşarken: kay. Dururken: eğil", "While running: slide. Standing: crouch")],
+              ["Q", L("Gittiğin yöne hızla atıl (3 sn bekler)", "Dash in your direction (3 s cooldown)")],
+            ]],
+            [L("Savaş", "Combat"), [
+              [L("Sol tık", "Left click"), L("Ateş et ya da bıçak salla", "Shoot or swing the knife")],
+              [L("Sağ tık", "Right click"), L("Nişan al, mermiler daha az dağılır", "Aim down sights for tighter shots")],
+              ["R", L("Şarjör değiştir", "Reload")],
+              ["1 / 2 / 3", L("Silahın / bıçak / sandıktan çıkan silah", "Your gun / knife / chest weapon")],
+              [L("Tekerlek", "Wheel"), L("Silahlar arasında geç", "Cycle weapons")],
+              ["X", L("Son kullandığın silaha dön", "Back to your last weapon")],
+              ["E", L("Yanındaki sandığı aç", "Open a nearby chest")],
+              ["4 / G", L("Ekipmanını kullan", "Use your equipment")],
+            ]],
+            [L("Diğer", "Other"), [
+              ["F", L("Silahını ya da bıçağını incele", "Inspect your weapon or knife")],
+              ["Z", L("El hareketleri, sonra 1-0 ile seç", "Hand gestures, then pick with 1-0")],
+              ["B", L("Dans et", "Dance")],
+              ["H", L("Kamerayı değiştir: arkadan, önden, gözünden", "Change camera: behind, front, first person")],
+              ["K", L("Son 10 saniyeyi klip olarak kaydet", "Save the last 10 seconds as a clip")],
+              ["Tab", L("Puan tablosu", "Scoreboard")],
+              ["Enter", L("Sohbet", "Chat")],
+              ["Esc / P", L("Duraklat, ayarlar, çıkış", "Pause, settings, leave")],
+            ]],
+          ],
+    gdTips = () => [
+      L("Kafadan vurmak çok daha fazla can götürür.", "Headshots deal much more damage."),
+      L("Durup nişan alırsan mermiler daha az dağılır. Zıplarken ateş etmek isabeti bozar.", "Stand still and aim for tighter shots. Shooting while jumping ruins your accuracy."),
+      L("Kayarken zıpla: hızını koruyup daha uzağa gidersin.", "Jump out of a slide to keep your speed and go farther."),
+      L("Sandıklardan daha güçlü silahlar ve ekipman çıkar. Rengi ne kadar nadirse o kadar iyidir.", "Chests hold stronger weapons and equipment. The rarer the color, the better."),
+      L("Bıçakla arkadan vurmak daha çok hasar verir.", "Knifing from behind deals more damage."),
+      L("Doğduktan sonra 2 saniye korunursun. İlk ateşinde koruma biter.", "You are protected for 2 seconds after spawning. Your first shot ends it."),
+      L("Canın azsa siper al, ekipmanını kullan. Aynı yere hemen geri dönme.", "Low on health? Take cover and use your equipment. Don't run straight back."),
+      L("Görevler ve günlük ödül en hızlı SC yoludur.", "Tasks and the daily reward are the fastest way to earn SC."),
+      L("Arkadaşınla oynamak için parti kur: başkan hangi oyuna girerse sen de gidersin.", "Create a party to play with friends: everyone follows the leader into a game."),
+      L("Oyun kasarsa Ayarlar'dan grafiği düşür.", "If the game stutters, lower the graphics in Settings."),
+    ],
+    gdTip = () => {
+      let i = gdTips();
+      return i[(Q() * i.length) | 0];
+    };
+  function gdDraw() {
+    let i = H("gdb"),
+      t = (e, n, s) => `<div class="gdr"><b${s ? ` style="color:${s}"` : ""}>${e}</b><span>${n}</span></div>`;
+    for (let e of document.querySelectorAll("#gdt button")) e.classList.toggle("on", e.dataset.t == gdT);
+    let e = "";
+    if (gdT == "k") e = gdKeys().map(([n, s]) => `<div class="gdc"><h3>${n}</h3>${s.map(([r, a]) => `<div class="gdr"><kbd>${r}</kbd><span>${a}</span></div>`).join("")}</div>`).join("");
+    else if (gdT == "i") e = `<div class="gdc w">${gdTips().map((n, s) => t(s + 1, n)).join("")}</div>`;
+    else if (gdT == "m") e = `<div class="gdc w">${Object.entries(ue).map(([n, s]) => t(gdMode(n) + " " + s.n, s.d)).join("")}</div>`;
+    else
+      e =
+        `<div class="gdc"><h3>${L("Silahlar", "Weapons")}</h3>${Lt.filter((n) => n.mag || n.k == "melee")
+          .map((n) => t(n.n, n.k == "melee" ? L("Her zaman yanında, 2-3 vuruş", "Always with you, 2-3 hits") : `${L("Hasar", "Damage")} ${n.dmg}${n.pel ? "×" + n.pel : ""} · ${n.mag} ${L("mermi", "rounds")} · ${n.rel.toLocaleString(LGL)} ${L("sn şarjör", "s reload")}`, n.r ? Ki[n.r].c : ""))
+          .join("")}</div><div class="gdc"><h3>${L("Ekipman", "Equipment")}</h3>${Qn.map((n) => t(n.i + " " + n.n, n.d, n.c)).join("")}</div>`;
+    ((i.innerHTML = e), (i.scrollTop = 0));
+  }
+  var gdOpen = (i) => {
+    (i && (gdT = i), Yt == "game" ? H("p-gd").classList.add("on") : ls("gd"), gdDraw());
+  };
+  // --- Eğitim ---
+  var TU = null,
+    tuK = (i, t) => (be ? t : i),
+    tuS = () => [
+      { t: L("Etrafına bak", "Look around"), k: tuK(L("Fareyi oynat", "Move the mouse"), L("Sağ tarafı sürükle", "Drag the right side")), f: (i, t) => ((i.v += Math.abs(Me - i.y) + Math.abs(ri - i.p)), (i.y = Me), (i.p = ri), i.v / 5) },
+      { t: L("Koşarak ilerle", "Run around"), k: tuK("W A S D", L("Sol çubuk", "Left stick")), f: (i, t) => ((i.v += D.gr ? Math.hypot(D.vx, D.vz) * t : 0), i.v / 14) },
+      { t: L("3 kez zıpla", "Jump 3 times"), k: tuK(L("Boşluk", "Space"), L("ZIPLA", "JUMP")), f: (i) => (!D.gr && i.g && D.vy > 2 && i.v++, (i.g = D.gr), i.v / 3) },
+      { t: L("Koşarken kay", "Slide while running"), k: tuK("Shift", L("KAY", "SLIDE")), f: (i) => (D.sl > 0 ? 1 : 0) },
+      { t: L("Atıl", "Dash"), k: tuK("Q", L("ATIL", "DASH")), f: () => (D.da > 0 ? 1 : 0) },
+      { t: L("10 kez ateş et", "Fire 10 shots"), k: tuK(L("Sol tık", "Left click"), L("ATEŞ", "FIRE")), f: (i) => (i.s == null && (i.s = mSx.sh), (mSx.sh - i.s) / 10) },
+      { t: L("Şarjör değiştir", "Reload"), k: tuK("R", L("DOLDUR", "RELOAD")), f: () => (fe > 0 ? 1 : 0) },
+      { t: L("Nişan al", "Aim down sights"), k: tuK(L("Sağ tık (basılı tut)", "Right click (hold)"), L("NİŞAN", "AIM")), f: (i, t) => ((i.v += sn > 0.7 ? t : 0), i.v / 0.8) },
+      { t: L("Bıçağını çek ve 3 kez salla", "Draw your knife and swing it 3 times"), k: tuK(L("2, sonra sol tık", "2, then left click"), L("SİLAH, sonra ATEŞ", "WEAPON, then FIRE")), f: (i) => (zn > 0.7 && !i.g && i.v++, (i.g = zn > 0.7), i.v / 3) },
+      { t: L("Bir sandık bul ve aç", "Find and open a chest"), k: tuK(L("Yanına git, E", "Walk up to it, E"), L("Yanına git, SANDIĞI AÇ", "Walk up to it, OPEN CHEST")), f: () => (TU.op ? 1 : 0) },
+      { t: L("Ekipmanını kullan", "Use your equipment"), k: tuK("4", "🩹"), in: () => (mr || tuGive()), f: () => (Us > 0 ? 1 : 0) },
+      { t: L("3 botu indir", "Take down 3 bots"), k: L("Kafaya nişan al", "Aim for the head"), in: tuBots, f: (i) => (i.s == null && (i.s = N.st.k), (N.st.k - i.s) / 3), n: 3 },
+    ];
+  function tuGive() {
+    let i = yt && yt.P.get(Ht);
+    i && ((i.eq = "medkit"), yt.send(Ht, { t: "give", eq: "medkit" }));
+  }
+  function tuBots() {
+    if (!yt) return;
+    ((yt.o.bots = 3), yt.fill());
+    for (let i of yt.P.values()) i.bot && !i.al && yt.spawn(i);
+  }
+  async function tuGo() {
+    ((N.gd = 1), Si());
+    await Fd({ mode: "dm", map: 1, bots: 0, diff: 0, rot: 0, priv: 0, aa: 1, af: 1 });
+    ((TU = { i: -1, s: tuS(), ok: 0 }), yt && ((yt.t0 = yt.T + 0.6), (yt.end = yt.T + 1500)), tuNext());
+  }
+  function tuNext() {
+    let i = ++TU.i,
+      t = TU.s[i];
+    if (!t) return tuEnd();
+    ((TU.c = { v: 0, y: Me, p: ri, g: D.gr }), (TU.ok = 0), (TU.op = 0), t.in && t.in());
+    ((H("tut").style.display = ""), (H("tut").innerHTML = `<small>${L("EĞİTİM", "TUTORIAL")} ${i + 1}/${TU.s.length}</small><b></b><kbd></kbd><i><u></u></i><button>${L("Geç", "Skip")}${be ? "" : " (T)"}</button>`));
+    ((H("tut").querySelector("b").textContent = t.t), (H("tut").querySelector("kbd").textContent = t.k));
+    H("tut").querySelector("button").onpointerdown = (e) => (e.preventDefault(), e.stopPropagation(), tuNext());
+  }
+  function tuTick(i) {
+    if (!TU) return;
+    if (Yt != "game" || !Je || At) return tuOff();
+    if (yt && yt.phase != "end" && yt.end - yt.T < 600) yt.end = yt.T + 1500;
+    if (TU.ok > 0) {
+      (TU.ok -= i) <= 0 && tuNext();
+      return;
+    }
+    if (!D.al || H("pause").classList.contains("on")) return;
+    let t = St(TU.s[TU.i].f(TU.c, i) || 0, 0, 1),
+      e = H("tut");
+    e.querySelector("u").style.width = t * 100 + "%";
+    if (t >= 1) ((TU.ok = 0.75), e.classList.add("ok"), ct("coin"), setTimeout(() => e.classList.remove("ok"), 700));
+  }
+  var tuOff = () => {
+    ((TU = null), (H("tut").style.display = "none"));
+  };
+  function tuEnd() {
+    (tuOff(), ns(L("HAZIRSIN!", "YOU'RE READY!"), L("Artık gerçek maçlara girebilirsin", "Now jump into real matches"), "#8fffb6", 2.6), ct("lvl"));
+    N.gdr || ((N.gdr = 1), gift(2e3, L("eğitim ödülü", "tutorial reward")), Si());
+    setTimeout(() => {
+      Yt == "game" && !At && (Vs(), ls("menu"));
+    }, 4200);
+  }
+  addEventListener("keydown", (i) => {
+    TU && i.code == "KeyT" && !i.repeat && i.target.tagName != "INPUT" && V0() && tuNext();
+  });
+  (qn("m-gd", () => {
+    (Ui(), ct("ui"), gdOpen());
+  }),
+    qn("p-gdb", () => {
+      (ct("ui"), gdOpen("k"));
+    }),
+    document.querySelectorAll("#gdt button").forEach(
+      (i) =>
+        (i.onclick = () => {
+          ((gdT = i.dataset.t), ct("ui"), gdDraw());
+        }),
+    ),
+    qn("gdx", () => {
+      (ct("ui"), Yt == "game" ? H("p-gd").classList.remove("on") : ls("menu"));
+    }),
+    qn("gdtu", ca(async () => (Yt == "game" && (H("p-gd").classList.remove("on"), Vs()), await tuGo()))),
+    qn("fst", ca(tuGo)),
+    qn("fsg", () => {
+      ((N.gd = 1), Si(), ct("ui"), gdOpen("k"));
+    }),
+    qn("fsx", () => {
+      ((N.gd = 1), Si(), ct("ui"), ls("menu"));
+    }));
+  // İlk açılış: yeni oyuncuya eğitim öner (davet linkiyle geldiyse doğrudan oyuna girsin)
+  var gdFirst = () => !N.gd && !(N.st.g > 0) && N.lv < 2 && !/[?&](oda|parti)=/.test(location.search);
+  gdFirst() && ((dlShown = 1), setTimeout(() => Yt == "menu" && document.body.dataset.s == "menu" && gdFirst() && ls("first"), 500));
   // --- Parti: lobide birlikte bekleme, başkanın girdiği oyuna birlikte gitme ---
   var PT = { c: "", d: null, off: null, ref: null, q: 0, sent: "", ch: new Map(), tags: null, busy: 0, seen: null, hb: 0, at: 0 },
     PTM = 4,
@@ -32761,8 +33447,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   }
   ptUi();
   if (LG == "en") {
-    let D = {"ayrıldı": "left", "katıldı": "joined", "odadan atıldı": "was kicked from the room", "zombi oldu!": "turned into a zombie!", "· EL: sonraki": "· EL: next", "· Z kapatır": "· Z closes", "· Z: 2. sayfa": "· Z: page 2", "· oda sahibi sensin": "· you are the host", "+50 can": "+50 HP", "1 maç kazan": "Win 1 match", "10 sn boyunca 50 hasar emer.": "Absorbs 50 damage for 10 s.", "10 öldürme yap": "Get 10 kills", "1v1. İlk 5 öldürmeyi yapan kazanır.": "1v1. First to 5 kills wins.", "2 kez üçlü seri yap": "Get 2 triple kills", "2 maç bitir": "Finish 2 matches", "3 asist yap": "Get 3 assists", "4 ekipman kullan": "Use 4 gear items", "5 kişiyi kafadan indir": "Get 5 headshot kills", "5 sn boyunca hasarın 1,5 katı.": "1.5x damage for 5 s.", "5 sn boyunca saniyede 12 can. Hasar alsan da durmaz.": "12 HP per second for 5 s. Keeps going even when hit.", "50 kalkan": "50 shield", "8 sandık aç": "Open 8 chests", "8 sn boyunca 1,5 kat hasar": "1.5x damage for 8 s", "ELENDİN": "ELIMINATED", "Görevler": "Quests", "Odalar aranıyor...": "Searching for rooms...", "Şu an açık oda yok. Bir oda kur, arkadaşların kodla girsin.": "No open rooms right now. Create a room and let your friends join with the code.", "Botlarla tek başına oynuyorsun": "You are playing alone with bots", "öldürme": "kills", "Akıcılık için grafik düşürüldü": "Graphics lowered for smoothness", "Altın": "Gold", "Altın Hançer": "Golden Dagger", "Altın Yağmuru": "Gold Rain", "Arkadaşın seni davet etti": "Your friend invited you", "Ateş": "Fire", "Atılarak 3 öldürme yap": "Get 3 kills while dashing", "Atılma izi": "Dash trail", "Avcı": "Hunter", "Aynı Wi-Fi:": "Same Wi-Fi:", "Açık": "On", "Ağla Ağla": "Cry Cry", "Aşçı": "Chef", "BAŞLA!": "GO!", "BIÇAK, son silah!": "KNIFE, last weapon!", "Bağlandı, harita geliyor...": "Connected, loading map...", "Bağlantı hatası": "Connection error", "Bağlantı koptu": "Connection lost", "Bağlantı koptu, odaya geri dönülüyor...": "Connection lost, rejoining the room...", "Bağlantı kurulamadı": "Could not connect", "Bağlantı tekrar deneniyor...": "Retrying connection...", "Başla": "Start", "Başlangıç": "Starter", "Beğendim": "Like", "Beğenmedim": "Dislike", "Biri zombi başlar. Zombiler bıçakla avlar, ölen insan zombi olur. 2:30 dayanan insanlar kazanır!": "One player starts as a zombie. Zombies hunt with knives, and every human who dies turns. Humans who survive 2:30 win!", "Bomba Fırlatıcı": "Grenade Launcher", "Botlarla oyna": "Play with bots", "Bu bir oyun kaydı değil. Önce diğer yerde Ayarlar’dan “Kaydı kopyala”ya bas.": "This is not a game save. First press “Copy save” in Settings on the other device.", "Bu kod geçersiz.": "This code is invalid.", "Bu kodu kopyala:": "Copy this code:", "Bu kodu zaten kullandın.": "You already used this code.", "Bu maçta": "This match you earned", "Bu oda oyunun başka bir sürümünde. Herkes sayfayı yenilesin.": "This room is on another game version. Everyone should refresh the page.", "Bu odadan atıldın.": "You were kicked from this room.", "Burada yer yok": "No room here", "Buradaki kaydın yerine bu gelsin mi?": "Replace the save on this device with this one?", "Buz Kristali": "Ice Crystal", "BÖLGE DARALIYOR": "ZONE SHRINKING", "Bölge": "Zone", "Bıçak": "Knife", "Bıçakla 3 öldürme yap": "Get 3 knife kills", "Bıçaklandın! Bir silah geri düştün": "Knifed! You dropped back one weapon", "Bıçakların hasarı aynı, görünümü ve savurması farklı.": "All knives deal the same damage; only the look and swing differ.", "Cep Bariyeri": "Pocket Barrier", "Cep Kalkanı": "Pocket Shield", "Dalgalandır": "Wave", "Dalgalanır, burnuyla saplar. Guluk guluk!": "Wobbles and stabs with its nose. Glug glug!", "Dalgıç": "Diver", "Destek Sinyali": "Support Flare", "Değerli sandığı aç": "Open the valuable chest", "Değirmen": "Windmill", "Döner, saplar": "Spins, stabs", "Döner, yukarıdan indirir": "Spins, strikes from above", "Düello": "Duel", "Düşük": "Low", "Ekipman sandığını aç": "Open the gear chest", "El Baltası": "Hatchet", "El Salla": "Wave Hello", "El sallar": "Waves", "Elde döner, sağ-sol savurur": "Spins in hand, swings left-right", "Emin misin?": "Are you sure?", "Eşleşme sunucusu izin vermedi": "Matchmaking server refused", "Fırtına": "Storm", "Gece Kuşu": "Night Owl", "Gel Gel": "Come Here", "Geniş savurma": "Wide swing", "Gökkuşağı": "Rainbow", "Gölge": "Shadow", "Görev tamam:": "Quest complete:", "Güç": "Power", "Güç Kiti": "Power Kit", "Hasarın 1,5 kat, 100 kalkanın var. Dayan!": "1.5x damage and 100 shield. Hold on!", "Havai Fişek": "Fireworks", "Açık bir odaya gir, yoksa botlu oda kur": "Join an open room, or start one with bots", "Her öldürmede silahın değişir. 13 silahı bitiren kazanır, sonuncusu bıçak! Bıçaklanan bir silah geri düşer.": "Every kill changes your weapon. First through all 13 wins, the last is the knife! Getting knifed drops you back one.", "Herkes tek. 2:30 sürer, en çok öldüren kazanır.": "Every player for themselves. Lasts 2:30, most kills wins.", "Herkese açık": "Public", "Hile tespit edildi:": "Cheat detected:", "Işıldar, saplar": "Glows, stabs", "Kaktüs": "Cactus", "Kapalı": "Off", "Kara Kurt": "Black Wolf", "Kaydı kopyala": "Copy save", "Kayıt kopyalandı": "Save copied", "Kendi etrafında döner": "Spins around", "Kesik kesik hareket": "Robot moves", "Keskin Nişancı": "Sniper", "Klasik savurma": "Classic swing", "Kollar bacaklar açılır kapanır": "Jumping jacks", "Kollar fır fır döner": "Arms spin round and round", "Kopyaladığın kaydı buraya yapıştır:": "Paste the save you copied here:", "Kopyalandı": "Copied", "Kurbağa": "Frog", "Kuşan": "Equip", "Kuşandığın ekipman her doğuşta yanında olur.": "Your equipped gear comes with you every spawn.", "Kuşandığın silahla doğarsın. Diğerleri haritadaki sandıklardan çıkar.": "You spawn with your equipped weapon. Others drop from chests on the map.", "Kuşanıldı": "Equipped", "Küpler": "Cubes", "Küçücük": "Tiny", "Kılıç Balığı": "Swordfish", "Kış Kış": "Shoo Shoo", "Lazer Tüfeği": "Laser Rifle", "MAÇ BİTTİ": "MATCH OVER", "Mavi turuncuya karşı. 40 öldürme.": "Blue vs orange. 40 kills.", "Maç sürüyor, sıradaki maçta katılacaksın": "Match in progress, you will join the next one", "Maçta B tuşuna bas, hareket edince dans biter.": "Press B in a match; moving stops the dance.", "Maçta DANS tuşuna bas.": "Press the DANCE button in a match.", "Menüye dön": "Back to menu", "Neon Kılıç": "Neon Sword", "Neon Üs": "Neon Base", "Oda aranıyor...": "Looking for a room...", "Oda bağlantısı koptu, tek başına devam ediyorsun": "Room connection lost, you continue alone", "Oda başka cihaza geçmiş, geri bağlanılıyor...": "Room moved to another device, reconnecting...", "Oda bulunamadı. Kodu kontrol et, oda kapanmış da olabilir.": "Room not found. Check the code; the room may have closed.", "Oda bulunamadı": "Room not found", "Oda bulundu ama iki cihaz birbirine doğrudan bağlanamadı. Aynı evdeyseniz BASLAT.bat ile oynayın, değilseniz Wi-Fi yerine mobil internet deneyin.": "Room found, but the two devices could not connect directly. If you are in the same house use BASLAT.bat; otherwise try mobile data instead of Wi-Fi.", "Oda devralınmış": "Room was taken over", "Oda dolu": "Room is full", "Oda kapandı": "Room closed", "Oda kodu 4 karakter olmalı": "Room code must be 4 characters", "Oda kuruluyor...": "Creating room...", "Oda sahibi seni odadan çıkardı.": "The host removed you from the room.", "Oda sahibi yanıt vermiyor, oda kapanmış olabilir.": "The host is not responding; the room may have closed.", "Oda sahibi yanıt vermiyor.": "The host is not responding.", "Oda sahibi çıktı, oda devrediliyor...": "The host left, handing over the room...", "Odadan atıldın": "You were kicked from the room", "Odama gel:": "Join my room:", "Odaya bağlanılıyor...": "Connecting to the room...", "Odaya geri dönülüyor...": "Rejoining the room...", "Odayı kur": "Create room", "Onu yakala!": "Catch them!", "Oynamak için ekrana tıkla": "Click the screen to play", "Paraları Say": "Count the Money", "Parlar, sağ-sol savurur": "Shines, swings left-right", "Parmak Şıklat": "Finger Snap", "Parmakta döner, sağ-sol savurur": "Spins on a finger, swings left-right", "Pençe": "Claw", "Pompalı Tüfek": "Shotgun", "RAKİP TAKIM KAZANDI": "ENEMY TEAM WINS", "Renk değiştiren isim": "Color-changing name", "SALGIN BAŞLADI!": "OUTBREAK STARTED!", "SC hesabına eklendi.": "added to your SC.", "SEN ZOMBİSİN!": "YOU ARE A ZOMBIE!", "SENİ İNDİREN": "KILLED BY", "SEVİYE": "LEVEL", "SON İNSAN SENSİN!": "YOU ARE THE LAST HUMAN!", "SON İNSAN:": "LAST HUMAN:", "Sadece kodla": "Code only", "Sandığı aç": "Open the chest", "Satır": "Cleaver", "Savaşçı": "Warrior", "Sekmeli Tüfek": "Burst Rifle", "Serbest Savaş": "Free for All", "Seviye": "Level", "Silah Yarışı": "Gun Game", "Son Kalan": "Last One Standing", "Sunucu kapandı": "Server closed", "Sunucu yanıt vermedi": "Server did not respond", "Sıradaki harita:": "Next map:", "TAKIMIN KAZANDI": "YOUR TEAM WINS", "Takım Savaşı": "Team Deathmatch", "Taramalı": "SMG", "Tatar Yayı": "Crossbow", "Tek can, bol sandık, daralan bölge.": "One life, lots of chests, shrinking zone.", "Tepeden indirir. Bonk!": "Strikes from above. Bonk!", "Topaç": "Spinning Top", "Tozunu Silk": "Dust Off", "Uykum Geldi": "Sleepy", "Uzun, sağ-sol savurur": "Long, swings left-right", "Vahşi": "Savage", "Vır Vır": "Yap Yap", "Yaygın": "Common", "Yerel sunucu: aynı evdeki cihazlar": "Local server: devices in the same house", "Yerel sunucuya bağlanılamadı": "Could not connect to the local server", "Yeşil": "Green", "Yok Öyle": "No Way", "Yukarıdan indirir": "Strikes from above", "Yumruk At": "Punch", "Yüksek": "High", "Yılan": "Snake", "ZOMBİ OLDUN!": "YOU BECAME A ZOMBIE!", "ZOMBİLER KAZANDI": "ZOMBIES WIN", "Zombi Salgını": "Zombie Outbreak", "Zombilerden kaç, süre bitene kadar dayan": "Run from zombies, survive until time runs out", "Zıpzıp": "Bouncy", "adlı oyuncunun odası bulundu ama cihazlarınız birbirine doğrudan bağlanamadı. Aynı evdeyseniz BASLAT.bat ile oynayın, değilseniz biriniz mobil internet denesin.": "'s room was found, but your devices could not connect directly. If you are in the same house use BASLAT.bat; otherwise one of you should try mobile data.", "adlı oyuncunun odasına geçtin": "— you moved to their room", "adlı oyuncunun odasına giriliyor...": "— joining their room...", "atılarak": "while dashing", "canı kaldı": "HP left", "duvar arkasından vurma": "shooting through walls", "duvardan geçme": "walking through walls", "galibiyet · sürüm": "wins · version", "gönder": "send", "hız / ışınlanma": "speed / teleport", "hızlı ateş": "rapid fire", "ilk kan": "first blood", "kazandın": "earned", "maç sonu": "match end", "mesaj yağmuru": "message spam", "nişan almadan vurma": "hitting without aiming", "oda sahibi": "host", "odasına gir": "join room", "olmayan silahla ateş": "firing a weapon you don't have", "sn sonra daralıyor": "s until it shrinks", "sn sonra doğacaksın": "s until you respawn", "sınırsız mermi": "infinite ammo", "uzaktan ateş": "shooting from too far", "uçma": "flying", "· Şarjör": "· Magazine", "Çakal": "Jackal", "Çarşı": "Bazaar", "Çift Tabanca": "Dual Pistols", "Çok": "Many", "Çömelip zıplar": "Squats and hops", "Çırak": "Apprentice", "Öldürme": "Kills", "Öldürme efekti": "Kill effect", "Öldürme efekti, atılma izi ve isim rengi. Odadaki herkes görür.": "Kill effect, dash trail and name color. Everyone in the room sees them.", "Ölüm": "Deaths", "Önüne 300 canlı bir duvar diker.": "Builds a wall with 300 HP in front of you.", "Önüne bir sarı sandık çağırır.": "Calls in a yellow chest in front of you.", "ÜÇLÜ!": "TRIPLE!", "İKİLİ!": "DOUBLE!", "İNSANLAR KAZANDI": "HUMANS WIN", "İlk Yardım Kiti": "First Aid Kit", "İnsanlar": "Humans", "İnsanları bıçakla, onlar da zombi olsun": "Knife the humans so they turn too", "İnternet bağlantısı yok": "No internet connection", "İnternet odaları": "Online rooms", "İnternet odası": "Online room", "İsim rengi": "Name color", "İsmin": "Your name", "İzliyorsun": "Spectating", "değiştirmek için dokun/tıkla": "tap/click to switch", "Şimşek": "Lightning", "+2.500 SC kazan": "Earn +2,500 SC", "ATEŞ": "FIRE", "ATIL": "DASH", "Ayarlar": "Settings", "Az": "Few", "Baloncuk": "Bubbles", "Bağlantı zayıf, bekleniyor…": "Weak connection, waiting…", "Beyaz": "White", "Bot sayısı": "Bots", "Bot seviyesi": "Bot skill", "Bu ayarlarla yeni maç": "New match with these settings", "Buz": "Ice", "BÖLGE DIŞINDASIN": "YOU ARE OUTSIDE THE ZONE", "Büyük": "Large", "Bıçaklar": "Knives", "Can": "HP", "DANS": "DANCE", "DOLDUR": "RELOAD", "Danslar": "Dances", "Devam et": "Resume", "Dur": "Stop", "Duraklatıldı": "Paused", "Efsanevi": "Legendary", "Ekipman": "Gear", "Ezik": "Dented", "FPS göster": "Show FPS", "Geri": "Back", "Grafik": "Graphics", "Görüş açısı": "Field of view", "Harita": "Map", "Hassasiyet": "Sensitivity", "Hemen oyna": "Play now", "KAY": "SLIDE", "KOD": "CODE", "Kale": "Castle", "Kalkan": "Shield", "Karabina": "Carbine", "Karakter": "Character", "Karakterler": "Characters", "Kardan": "Snowy", "Kaydı yapıştır": "Paste save", "Kayıt": "Save", "Kelebek": "Butterfly", "Kimse": "Nobody", "Klasik": "Classic", "Kod": "Code", "Kod adın": "Your code name", "Kodla gir": "Join with code", "Kodu yaz": "Enter code", "Kolay": "Easy", "Konfeti": "Confetti", "Kullan": "Use", "Küçük": "Small", "Liman": "Harbor", "Mavi": "Blue", "Mağaza": "Shop", "Mesaj yaz, Enter ile gönder": "Type a message, Enter to send", "Nadir": "Rare", "Nişan desteği": "Aim assist", "NİŞAN": "AIM", "Oda": "Room", "Oda kodu": "Room code", "Odaya katıl": "Join room", "Orta": "Medium", "Otomatik ateş": "Auto fire", "Pala": "Scimitar", "Pembe": "Pink", "Reis": "Chief", "Roketatar": "Rocket Launcher", "SANDIĞI AÇ": "OPEN CHEST", "SKOR": "SCORE", "Samuray": "Samurai", "Selam": "Salute", "Ses": "Volume", "Silahlar": "Weapons", "SİLAH": "WEAPON", "Sıfırla": "Reset", "Tabanca": "Pistol", "Tamam": "OK", "Tava": "Pan", "Teneke": "Tin", "Ters dikey bakış": "Invert vertical look", "Turkuaz": "Turquoise", "Turuncu": "Orange", "Tuşlar": "Buttons", "Tuşları parmağınla sürükle": "Drag the buttons with your finger", "Uygulama olarak ekle": "Add as app", "Vadi": "Valley", "Vazgeç": "Cancel", "Yenile": "Refresh", "Yerini ve boyutunu ayarla": "Adjust position and size", "Yok": "None", "ZIPLA": "JUMP", "Zafer": "Victory", "Zehir": "Poison", "Zombiler": "Zombies", "Zor": "Hard", "Stil": "Style", "Mod": "Mode", "Kırmızı": "Red", "Mor": "Purple", "Elmas": "Diamond", "Galaksi": "Galaxy", "Kalpler": "Hearts", "Lav": "Lava", "Elmas Tozu": "Diamond Dust", "Lav Katana": "Lava Katana", "Gece Hançeri": "Night Dagger", "Elmas Kılıç": "Diamond Sword", "Galaksi Bıçağı": "Galaxy Knife", "Reklam izle": "Watch an ad", "KAZANDIN!": "YOU WIN!", "KAZANDI": "WINS", "BERABERE": "DRAW", "isabet": "accuracy", "hasar": "damage", "en iyi seri": "best streak", "kafadan": "headshots", "Sıradaki:": "Next:", "galibiyet": "win", "sandık": "chest", "görev": "quest", "ekipman": "gear", "asist": "assist", "seviye": "level", "reklam": "ad", "sıra": "place", "kaldı": "left", "düştü": "fell", "GÖR": "VIEW", "sürüm": "version", "WASD hareket · Boşluk zıpla · Shift kay · Q atıl · B dans · Z el ifadesi · H görünüm · Sağ tık nişan · 1/2/3 silah · R doldur / bıçağı oynat · X önceki silah · F silahı incele · 4 ekipman · E sandık · Tab skor · Enter sohbet · K klip": "WASD move · Space jump · Shift slide · Q dash · B dance · Z emote · H view · Right click aim · 1/2/3 weapons · R reload / play with knife · X previous weapon · F inspect weapon · 4 gear · E chest · Tab score · Enter chat · K save clip", "Oda kur": "Create room", "Safari’de Paylaş simgesine bas (kareden çıkan ok).": "In Safari tap the Share icon (arrow out of a square).", "“Ana Ekrana Ekle”yi seç, sonra “Ekle”ye bas.": "Choose “Add to Home Screen”, then tap “Add”.", "Bundan sonra oyunu ana ekrandaki ikonundan aç.": "From now on open the game from its home screen icon.", "SC ve seviyen kendiliğinden taşınmaz: önce Ayarlar’dan kaydını kopyala, uygulamada yine Ayarlar’dan yapıştır.": "Your SC and level don't move over by themselves: copy your save in Settings first, then paste it in Settings inside the app.", "Tarayıcının menüsünü aç (⋮).": "Open the browser menu (⋮).", "“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.": "Choose “Add to Home screen” or “Install app”.", "Güç Küresi": "Power Orb", "Kalkan Küresi": "Shield Orb", "Can Küresi": "Health Orb", "DURDURULAMAZ!": "UNSTOPPABLE!", "KASIRGA!": "HURRICANE!", "EFSANE!": "LEGENDARY!", "indirildi": "eliminated", "arkadan": "backstab", "seri": "streak", "sonraki seviye": "next level", "Kod kabul edildi!": "Code accepted!", "Hasar": "Damage", "🏆 Sıralama": "🏆 Leaderboard", "Dönem": "Season", "Dünya": "World", "🎁 Arkadaşını davet et": "🎁 Invite a friend", "🎁 Davet et": "🎁 Invite", "Davet linki": "Invite link", "Kopyala": "Copy", "Paylaş": "Share", "📅 Günlük ödül": "📅 Daily reward", "Harika!": "Awesome!", "İndir": "Download", "Klip kaydı": "Clip recording", "KLİP": "CLIP", "Klibi paylaş": "Share clip", "🎬 Klibi paylaş": "🎬 Share clip", "Google hesabı": "Google account", "☁️ Google ile kaydet": "☁️ Save with Google", "Akıcılık için klip kaydı kapatıldı": "Clip recording turned off for smoothness", "Uzun, kızgın lav rengi": "Long, glowing lava color", "Elmas gibi parlar": "Shines like a diamond", "Klasik savurma, uzay renkleri": "Classic swing, space colors", "Alev gibi yanan isim": "Name that burns like fire", "Parlayan isim": "Glowing name", "Uzay renklerinde akan isim": "Name flowing in space colors", "Önden görünüm": "Front view", "Arkadan görünüm": "Behind view", "Birinci şahıs": "First person", "Takip": "Follow", "1. şahıs görünüm": "First-person view", "İzin ver": "Allow", "Sohbet": "Chat", "Biraz yavaş yaz": "Slow down a little", "Parti": "Party", "👥 Parti": "👥 Party", "Parti kur": "Create party", "Partiye katıl": "Join party", "Partiden ayrıl": "Leave party", "Parti kodu": "Party code", "Parti kodu:": "Party code:", "Davet linkini paylaş": "Share invite link", "Parti kur, linki arkadaşına gönder. Lobide yanında görünür; başkan hangi oyuna girerse herkes oraya gider. En fazla 4 kişi.": "Create a party and send the link to a friend. They stand next to you in the lobby, and everyone follows the leader into any game. 4 players max."},
-      PH = ["ayrıldı", "katıldı", "odadan atıldı", "zombi oldu!", "· EL: sonraki", "· Z kapatır", "· Z: 2. sayfa", "· oda sahibi sensin", "+50 can", "1 maç kazan", "10 sn boyunca 50 hasar emer.", "10 öldürme yap", "1v1. İlk 5 öldürmeyi yapan kazanır.", "2 kez üçlü seri yap", "2 maç bitir", "3 asist yap", "4 ekipman kullan", "5 kişiyi kafadan indir", "5 sn boyunca hasarın 1,5 katı.", "5 sn boyunca saniyede 12 can. Hasar alsan da durmaz.", "50 kalkan", "8 sandık aç", "8 sn boyunca 1,5 kat hasar", "ELENDİN", "Görevler", "Odalar aranıyor...", "Şu an açık oda yok. Bir oda kur, arkadaşların kodla girsin.", "Botlarla tek başına oynuyorsun", "öldürme", "Akıcılık için grafik düşürüldü", "Altın Hançer", "Altın Yağmuru", "Arkadaşın seni davet etti", "Atılarak 3 öldürme yap", "Atılma izi", "Aynı Wi-Fi:", "Açık", "Ağla Ağla", "BAŞLA!", "BIÇAK, son silah!", "Bağlandı, harita geliyor...", "Bağlantı hatası", "Bağlantı koptu", "Bağlantı koptu, odaya geri dönülüyor...", "Bağlantı kurulamadı", "Bağlantı tekrar deneniyor...", "Başlangıç", "Beğendim", "Beğenmedim", "Biri zombi başlar. Zombiler bıçakla avlar, ölen insan zombi olur. 2:30 dayanan insanlar kazanır!", "Bomba Fırlatıcı", "Botlarla oyna", "Bu bir oyun kaydı değil. Önce diğer yerde Ayarlar’dan “Kaydı kopyala”ya bas.", "Bu kod geçersiz.", "Bu kodu kopyala:", "Bu kodu zaten kullandın.", "Bu maçta", "Bu oda oyunun başka bir sürümünde. Herkes sayfayı yenilesin.", "Bu odadan atıldın.", "Burada yer yok", "Buradaki kaydın yerine bu gelsin mi?", "Buz Kristali", "BÖLGE DARALIYOR", "Bölge", "Bıçak", "Bıçakla 3 öldürme yap", "Bıçaklandın! Bir silah geri düştün", "Bıçakların hasarı aynı, görünümü ve savurması farklı.", "Cep Bariyeri", "Cep Kalkanı", "Dalgalandır", "Dalgalanır, burnuyla saplar. Guluk guluk!", "Destek Sinyali", "Değerli sandığı aç", "Döner, saplar", "Döner, yukarıdan indirir", "Düello", "Düşük", "Ekipman sandığını aç", "El Baltası", "El Salla", "El sallar", "Elde döner, sağ-sol savurur", "Emin misin?", "Eşleşme sunucusu izin vermedi", "Gel Gel", "Geniş savurma", "Gökkuşağı", "Görev tamam:", "Güç Kiti", "Hasarın 1,5 kat, 100 kalkanın var. Dayan!", "Havai Fişek", "Açık bir odaya gir, yoksa botlu oda kur", "Her öldürmede silahın değişir. 13 silahı bitiren kazanır, sonuncusu bıçak! Bıçaklanan bir silah geri düşer.", "Herkes tek. 2:30 sürer, en çok öldüren kazanır.", "Herkese açık", "Hile tespit edildi:", "Işıldar, saplar", "Kapalı", "Kaydı kopyala", "Kayıt kopyalandı", "Kendi etrafında döner", "Kesik kesik hareket", "Keskin Nişancı", "Klasik savurma", "Kollar bacaklar açılır kapanır", "Kollar fır fır döner", "Kopyaladığın kaydı buraya yapıştır:", "Kopyalandı", "Kuşan", "Kuşandığın ekipman her doğuşta yanında olur.", "Kuşandığın silahla doğarsın. Diğerleri haritadaki sandıklardan çıkar.", "Kuşanıldı", "Küpler", "Küçücük", "Kılıç Balığı", "Kış Kış", "Lazer Tüfeği", "MAÇ BİTTİ", "Mavi turuncuya karşı. 40 öldürme.", "Maç sürüyor, sıradaki maçta katılacaksın", "Maçta B tuşuna bas, hareket edince dans biter.", "Maçta DANS tuşuna bas.", "Menüye dön", "Neon Kılıç", "Neon Üs", "Oda aranıyor...", "Oda bağlantısı koptu, tek başına devam ediyorsun", "Oda başka cihaza geçmiş, geri bağlanılıyor...", "Oda bulunamadı. Kodu kontrol et, oda kapanmış da olabilir.", "Oda bulunamadı", "Oda bulundu ama iki cihaz birbirine doğrudan bağlanamadı. Aynı evdeyseniz BASLAT.bat ile oynayın, değilseniz Wi-Fi yerine mobil internet deneyin.", "Oda devralınmış", "Oda dolu", "Oda kapandı", "Oda kodu 4 karakter olmalı", "Oda kuruluyor...", "Oda sahibi seni odadan çıkardı.", "Oda sahibi yanıt vermiyor, oda kapanmış olabilir.", "Oda sahibi yanıt vermiyor.", "Oda sahibi çıktı, oda devrediliyor...", "Odadan atıldın", "Odama gel:", "Odaya bağlanılıyor...", "Odaya geri dönülüyor...", "Odayı kur", "Onu yakala!", "Oynamak için ekrana tıkla", "Paraları Say", "Parlar, sağ-sol savurur", "Parmak Şıklat", "Parmakta döner, sağ-sol savurur", "Pençe", "Pompalı Tüfek", "RAKİP TAKIM KAZANDI", "Renk değiştiren isim", "SALGIN BAŞLADI!", "SC hesabına eklendi.", "SEN ZOMBİSİN!", "SENİ İNDİREN", "SEVİYE", "SON İNSAN SENSİN!", "SON İNSAN:", "Sadece kodla", "Sandığı aç", "Satır", "Savaşçı", "Sekmeli Tüfek", "Serbest Savaş", "Seviye", "Silah Yarışı", "Son Kalan", "Sunucu kapandı", "Sunucu yanıt vermedi", "Sıradaki harita:", "TAKIMIN KAZANDI", "Takım Savaşı", "Taramalı", "Tatar Yayı", "Tek can, bol sandık, daralan bölge.", "Tepeden indirir. Bonk!", "Tozunu Silk", "Uykum Geldi", "Uzun, sağ-sol savurur", "Vır Vır", "Yaygın", "Yerel sunucu: aynı evdeki cihazlar", "Yerel sunucuya bağlanılamadı", "Yok Öyle", "Yukarıdan indirir", "Yumruk At", "Yüksek", "ZOMBİ OLDUN!", "ZOMBİLER KAZANDI", "Zombi Salgını", "Zombilerden kaç, süre bitene kadar dayan", "Zıpzıp", "adlı oyuncunun odası bulundu ama cihazlarınız birbirine doğrudan bağlanamadı. Aynı evdeyseniz BASLAT.bat ile oynayın, değilseniz biriniz mobil internet denesin.", "adlı oyuncunun odasına geçtin", "adlı oyuncunun odasına giriliyor...", "atılarak", "canı kaldı", "duvar arkasından vurma", "duvardan geçme", "galibiyet · sürüm", "gönder", "hız / ışınlanma", "hızlı ateş", "ilk kan", "kazandın", "maç sonu", "mesaj yağmuru", "nişan almadan vurma", "oda sahibi", "odasına gir", "olmayan silahla ateş", "sn sonra daralıyor", "sn sonra doğacaksın", "sınırsız mermi", "uzaktan ateş", "uçma", "· Şarjör", "Çift Tabanca", "Çömelip zıplar", "Çırak", "Öldürme", "Öldürme efekti", "Öldürme efekti, atılma izi ve isim rengi. Odadaki herkes görür.", "Ölüm", "Önüne 300 canlı bir duvar diker.", "Önüne bir sarı sandık çağırır.", "ÜÇLÜ!", "İKİLİ!", "İNSANLAR KAZANDI", "İlk Yardım Kiti", "İnsanlar", "İnsanları bıçakla, onlar da zombi olsun", "İnternet bağlantısı yok", "İnternet odaları", "İnternet odası", "İsim rengi", "İsmin", "İzliyorsun", "değiştirmek için dokun/tıkla", "+2.500 SC kazan", "ATEŞ", "ATIL", "Ayarlar", "Baloncuk", "Bağlantı zayıf, bekleniyor…", "Bot sayısı", "Bot seviyesi", "Bu ayarlarla yeni maç", "BÖLGE DIŞINDASIN", "Büyük", "Bıçaklar", "DANS", "DOLDUR", "Danslar", "Devam et", "Duraklatıldı", "Efsanevi", "Ekipman", "FPS göster", "Grafik", "Görüş açısı", "Harita", "Hassasiyet", "Hemen oyna", "Kalkan", "Karabina", "Karakter", "Karakterler", "Kaydı yapıştır", "Kayıt", "Kimse", "Klasik", "Kod adın", "Kodu yaz", "Kolay", "Konfeti", "Kullan", "Küçük", "Mağaza", "Mesaj yaz, Enter ile gönder", "Nadir", "Nişan desteği", "NİŞAN", "Oda kodu", "Odaya katıl", "Orta", "Otomatik ateş", "Roketatar", "SANDIĞI AÇ", "SKOR", "Silahlar", "SİLAH", "Sıfırla", "Tabanca", "Ters dikey bakış", "Tuşlar", "Tuşları parmağınla sürükle", "Uygulama olarak ekle", "Vazgeç", "Yenile", "Yerini ve boyutunu ayarla", "ZIPLA", "Zombiler", "Stil", "Kalpler", "Elmas Tozu", "Lav Katana", "Gece Hançeri", "Elmas Kılıç", "Galaksi Bıçağı", "Reklam izle", "KAZANDIN!", "KAZANDI", "BERABERE", "isabet", "hasar", "en iyi seri", "kafadan", "Sıradaki:", "galibiyet", "sandık", "görev", "ekipman", "asist", "seviye", "reklam", "sıra", "kaldı", "düştü", "sürüm", "WASD hareket · Boşluk zıpla · Shift kay · Q atıl · B dans · Z el ifadesi · H görünüm · Sağ tık nişan · 1/2/3 silah · R doldur / bıçağı oynat · X önceki silah · F silahı incele · 4 ekipman · E sandık · Tab skor · Enter sohbet · K klip", "Oda kur", "Safari’de Paylaş simgesine bas (kareden çıkan ok).", "“Ana Ekrana Ekle”yi seç, sonra “Ekle”ye bas.", "Bundan sonra oyunu ana ekrandaki ikonundan aç.", "SC ve seviyen kendiliğinden taşınmaz: önce Ayarlar’dan kaydını kopyala, uygulamada yine Ayarlar’dan yapıştır.", "Tarayıcının menüsünü aç (⋮).", "“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.", "Güç Küresi", "Kalkan Küresi", "Can Küresi", "DURDURULAMAZ!", "KASIRGA!", "EFSANE!", "indirildi", "arkadan", "seri", "sonraki seviye", "Kod kabul edildi!", "Hasar", "🏆 Sıralama", "Dönem", "Dünya", "🎁 Arkadaşını davet et", "🎁 Davet et", "Davet linki", "Kopyala", "Paylaş", "📅 Günlük ödül", "Harika!", "İndir", "Klip kaydı", "KLİP", "Klibi paylaş", "🎬 Klibi paylaş", "Google hesabı", "☁️ Google ile kaydet", "Akıcılık için klip kaydı kapatıldı", "Uzun, kızgın lav rengi", "Elmas gibi parlar", "Klasik savurma, uzay renkleri", "Alev gibi yanan isim", "Parlayan isim", "Uzay renklerinde akan isim", "Önden görünüm", "Arkadan görünüm", "Birinci şahıs", "Takip", "1. şahıs görünüm", "İzin ver", "Sohbet", "Biraz yavaş yaz", "Parti", "👥 Parti", "Parti kur", "Partiye katıl", "Partiden ayrıl", "Parti kodu", "Parti kodu:", "Davet linkini paylaş", "Parti kur, linki arkadaşına gönder. Lobide yanında görünür; başkan hangi oyuna girerse herkes oraya gider. En fazla 4 kişi."],
+    let D = {"ayrıldı": "left", "katıldı": "joined", "odadan atıldı": "was kicked from the room", "zombi oldu!": "turned into a zombie!", "· EL: sonraki": "· EL: next", "· Z kapatır": "· Z closes", "· Z: 2. sayfa": "· Z: page 2", "· oda sahibi sensin": "· you are the host", "+50 can": "+50 HP", "1 maç kazan": "Win 1 match", "10 sn boyunca 50 hasar emer.": "Absorbs 50 damage for 10 s.", "10 öldürme yap": "Get 10 kills", "1v1. İlk 5 öldürmeyi yapan kazanır.": "1v1. First to 5 kills wins.", "2 kez üçlü seri yap": "Get 2 triple kills", "2 maç bitir": "Finish 2 matches", "3 asist yap": "Get 3 assists", "4 ekipman kullan": "Use 4 gear items", "5 kişiyi kafadan indir": "Get 5 headshot kills", "5 sn boyunca hasarın 1,5 katı.": "1.5x damage for 5 s.", "5 sn boyunca saniyede 12 can. Hasar alsan da durmaz.": "12 HP per second for 5 s. Keeps going even when hit.", "50 kalkan": "50 shield", "8 sandık aç": "Open 8 chests", "8 sn boyunca 1,5 kat hasar": "1.5x damage for 8 s", "ELENDİN": "ELIMINATED", "Görevler": "Quests", "Odalar aranıyor...": "Searching for rooms...", "Şu an açık oda yok. Bir oda kur, arkadaşların kodla girsin.": "No open rooms right now. Create a room and let your friends join with the code.", "Botlarla tek başına oynuyorsun": "You are playing alone with bots", "öldürme": "kills", "Akıcılık için grafik düşürüldü": "Graphics lowered for smoothness", "Altın": "Gold", "Altın Hançer": "Golden Dagger", "Altın Yağmuru": "Gold Rain", "Arkadaşın seni davet etti": "Your friend invited you", "Ateş": "Fire", "Atılarak 3 öldürme yap": "Get 3 kills while dashing", "Atılma izi": "Dash trail", "Avcı": "Hunter", "Aynı Wi-Fi:": "Same Wi-Fi:", "Açık": "On", "Ağla Ağla": "Cry Cry", "Aşçı": "Chef", "BAŞLA!": "GO!", "BIÇAK, son silah!": "KNIFE, last weapon!", "Bağlandı, harita geliyor...": "Connected, loading map...", "Bağlantı hatası": "Connection error", "Bağlantı koptu": "Connection lost", "Bağlantı koptu, odaya geri dönülüyor...": "Connection lost, rejoining the room...", "Bağlantı kurulamadı": "Could not connect", "Bağlantı tekrar deneniyor...": "Retrying connection...", "Başla": "Start", "Başlangıç": "Starter", "Beğendim": "Like", "Beğenmedim": "Dislike", "Biri zombi başlar. Zombiler bıçakla avlar, ölen insan zombi olur. 2:30 dayanan insanlar kazanır!": "One player starts as a zombie. Zombies hunt with knives, and every human who dies turns. Humans who survive 2:30 win!", "Bomba Fırlatıcı": "Grenade Launcher", "Botlarla oyna": "Play with bots", "Bu bir oyun kaydı değil. Önce diğer yerde Ayarlar’dan “Kaydı kopyala”ya bas.": "This is not a game save. First press “Copy save” in Settings on the other device.", "Bu kod geçersiz.": "This code is invalid.", "Bu kodu kopyala:": "Copy this code:", "Bu kodu zaten kullandın.": "You already used this code.", "Bu maçta": "This match you earned", "Bu oda oyunun başka bir sürümünde. Herkes sayfayı yenilesin.": "This room is on another game version. Everyone should refresh the page.", "Bu odadan atıldın.": "You were kicked from this room.", "Burada yer yok": "No room here", "Buradaki kaydın yerine bu gelsin mi?": "Replace the save on this device with this one?", "Buz Kristali": "Ice Crystal", "BÖLGE DARALIYOR": "ZONE SHRINKING", "Bölge": "Zone", "Bıçak": "Knife", "Bıçakla 3 öldürme yap": "Get 3 knife kills", "Bıçaklandın! Bir silah geri düştün": "Knifed! You dropped back one weapon", "Bıçakların hasarı aynı, görünümü ve savurması farklı.": "All knives deal the same damage; only the look and swing differ.", "Cep Bariyeri": "Pocket Barrier", "Cep Kalkanı": "Pocket Shield", "Dalgalandır": "Wave", "Dalgalanır, burnuyla saplar. Guluk guluk!": "Wobbles and stabs with its nose. Glug glug!", "Dalgıç": "Diver", "Destek Sinyali": "Support Flare", "Değerli sandığı aç": "Open the valuable chest", "Değirmen": "Windmill", "Döner, saplar": "Spins, stabs", "Döner, yukarıdan indirir": "Spins, strikes from above", "Düello": "Duel", "Düşük": "Low", "Ekipman sandığını aç": "Open the gear chest", "El Baltası": "Hatchet", "El Salla": "Wave Hello", "El sallar": "Waves", "Elde döner, sağ-sol savurur": "Spins in hand, swings left-right", "Emin misin?": "Are you sure?", "Eşleşme sunucusu izin vermedi": "Matchmaking server refused", "Fırtına": "Storm", "Gece Kuşu": "Night Owl", "Gel Gel": "Come Here", "Geniş savurma": "Wide swing", "Gökkuşağı": "Rainbow", "Gölge": "Shadow", "Görev tamam:": "Quest complete:", "Güç": "Power", "Güç Kiti": "Power Kit", "Hasarın 1,5 kat, 100 kalkanın var. Dayan!": "1.5x damage and 100 shield. Hold on!", "Havai Fişek": "Fireworks", "Açık bir odaya gir, yoksa botlu oda kur": "Join an open room, or start one with bots", "Her öldürmede silahın değişir. 13 silahı bitiren kazanır, sonuncusu bıçak! Bıçaklanan bir silah geri düşer.": "Every kill changes your weapon. First through all 13 wins, the last is the knife! Getting knifed drops you back one.", "Herkes tek. 2:30 sürer, en çok öldüren kazanır.": "Every player for themselves. Lasts 2:30, most kills wins.", "Herkese açık": "Public", "Hile tespit edildi:": "Cheat detected:", "Işıldar, saplar": "Glows, stabs", "Kaktüs": "Cactus", "Kapalı": "Off", "Kara Kurt": "Black Wolf", "Kaydı kopyala": "Copy save", "Kayıt kopyalandı": "Save copied", "Kendi etrafında döner": "Spins around", "Kesik kesik hareket": "Robot moves", "Keskin Nişancı": "Sniper", "Klasik savurma": "Classic swing", "Kollar bacaklar açılır kapanır": "Jumping jacks", "Kollar fır fır döner": "Arms spin round and round", "Kopyaladığın kaydı buraya yapıştır:": "Paste the save you copied here:", "Kopyalandı": "Copied", "Kurbağa": "Frog", "Kuşan": "Equip", "Kuşandığın ekipman her doğuşta yanında olur.": "Your equipped gear comes with you every spawn.", "Kuşandığın silahla doğarsın. Diğerleri haritadaki sandıklardan çıkar.": "You spawn with your equipped weapon. Others drop from chests on the map.", "Kuşanıldı": "Equipped", "Küpler": "Cubes", "Küçücük": "Tiny", "Kılıç Balığı": "Swordfish", "Kış Kış": "Shoo Shoo", "Lazer Tüfeği": "Laser Rifle", "MAÇ BİTTİ": "MATCH OVER", "Mavi turuncuya karşı. 40 öldürme.": "Blue vs orange. 40 kills.", "Maç sürüyor, sıradaki maçta katılacaksın": "Match in progress, you will join the next one", "Maçta B tuşuna bas, hareket edince dans biter.": "Press B in a match; moving stops the dance.", "Maçta DANS tuşuna bas.": "Press the DANCE button in a match.", "Menüye dön": "Back to menu", "Neon Kılıç": "Neon Sword", "Neon Üs": "Neon Base", "Oda aranıyor...": "Looking for a room...", "Oda bağlantısı koptu, tek başına devam ediyorsun": "Room connection lost, you continue alone", "Oda başka cihaza geçmiş, geri bağlanılıyor...": "Room moved to another device, reconnecting...", "Oda bulunamadı. Kodu kontrol et, oda kapanmış da olabilir.": "Room not found. Check the code; the room may have closed.", "Oda bulunamadı": "Room not found", "Oda bulundu ama iki cihaz birbirine doğrudan bağlanamadı. Aynı evdeyseniz BASLAT.bat ile oynayın, değilseniz Wi-Fi yerine mobil internet deneyin.": "Room found, but the two devices could not connect directly. If you are in the same house use BASLAT.bat; otherwise try mobile data instead of Wi-Fi.", "Oda devralınmış": "Room was taken over", "Oda dolu": "Room is full", "Oda kapandı": "Room closed", "Oda kodu 4 karakter olmalı": "Room code must be 4 characters", "Oda kuruluyor...": "Creating room...", "Oda sahibi seni odadan çıkardı.": "The host removed you from the room.", "Oda sahibi yanıt vermiyor, oda kapanmış olabilir.": "The host is not responding; the room may have closed.", "Oda sahibi yanıt vermiyor.": "The host is not responding.", "Oda sahibi çıktı, oda devrediliyor...": "The host left, handing over the room...", "Odadan atıldın": "You were kicked from the room", "Odama gel:": "Join my room:", "Odaya bağlanılıyor...": "Connecting to the room...", "Odaya geri dönülüyor...": "Rejoining the room...", "Odayı kur": "Create room", "Onu yakala!": "Catch them!", "Oynamak için ekrana tıkla": "Click the screen to play", "Paraları Say": "Count the Money", "Parlar, sağ-sol savurur": "Shines, swings left-right", "Parmak Şıklat": "Finger Snap", "Parmakta döner, sağ-sol savurur": "Spins on a finger, swings left-right", "Pençe": "Claw", "Pompalı Tüfek": "Shotgun", "RAKİP TAKIM KAZANDI": "ENEMY TEAM WINS", "Renk değiştiren isim": "Color-changing name", "SALGIN BAŞLADI!": "OUTBREAK STARTED!", "SC hesabına eklendi.": "added to your SC.", "SEN ZOMBİSİN!": "YOU ARE A ZOMBIE!", "SENİ İNDİREN": "KILLED BY", "SEVİYE": "LEVEL", "SON İNSAN SENSİN!": "YOU ARE THE LAST HUMAN!", "SON İNSAN:": "LAST HUMAN:", "Sadece kodla": "Code only", "Sandığı aç": "Open the chest", "Satır": "Cleaver", "Savaşçı": "Warrior", "Sekmeli Tüfek": "Burst Rifle", "Serbest Savaş": "Free for All", "Seviye": "Level", "Silah Yarışı": "Gun Game", "Son Kalan": "Last One Standing", "Sunucu kapandı": "Server closed", "Sunucu yanıt vermedi": "Server did not respond", "Sıradaki harita:": "Next map:", "TAKIMIN KAZANDI": "YOUR TEAM WINS", "Takım Savaşı": "Team Deathmatch", "Taramalı": "SMG", "Tatar Yayı": "Crossbow", "Tek can, bol sandık, daralan bölge.": "One life, lots of chests, shrinking zone.", "Tepeden indirir. Bonk!": "Strikes from above. Bonk!", "Topaç": "Spinning Top", "Tozunu Silk": "Dust Off", "Uykum Geldi": "Sleepy", "Uzun, sağ-sol savurur": "Long, swings left-right", "Vahşi": "Savage", "Vır Vır": "Yap Yap", "Yaygın": "Common", "Yerel sunucu: aynı evdeki cihazlar": "Local server: devices in the same house", "Yerel sunucuya bağlanılamadı": "Could not connect to the local server", "Yeşil": "Green", "Yok Öyle": "No Way", "Yukarıdan indirir": "Strikes from above", "Yumruk At": "Punch", "Yüksek": "High", "Yılan": "Snake", "ZOMBİ OLDUN!": "YOU BECAME A ZOMBIE!", "ZOMBİLER KAZANDI": "ZOMBIES WIN", "Zombi Salgını": "Zombie Outbreak", "Zombilerden kaç, süre bitene kadar dayan": "Run from zombies, survive until time runs out", "Zıpzıp": "Bouncy", "adlı oyuncunun odası bulundu ama cihazlarınız birbirine doğrudan bağlanamadı. Aynı evdeyseniz BASLAT.bat ile oynayın, değilseniz biriniz mobil internet denesin.": "'s room was found, but your devices could not connect directly. If you are in the same house use BASLAT.bat; otherwise one of you should try mobile data.", "adlı oyuncunun odasına geçtin": "— you moved to their room", "adlı oyuncunun odasına giriliyor...": "— joining their room...", "atılarak": "while dashing", "canı kaldı": "HP left", "duvar arkasından vurma": "shooting through walls", "duvardan geçme": "walking through walls", "galibiyet · sürüm": "wins · version", "gönder": "send", "hız / ışınlanma": "speed / teleport", "hızlı ateş": "rapid fire", "ilk kan": "first blood", "kazandın": "earned", "maç sonu": "match end", "mesaj yağmuru": "message spam", "nişan almadan vurma": "hitting without aiming", "oda sahibi": "host", "odasına gir": "join room", "olmayan silahla ateş": "firing a weapon you don't have", "sn sonra daralıyor": "s until it shrinks", "sn sonra doğacaksın": "s until you respawn", "sınırsız mermi": "infinite ammo", "uzaktan ateş": "shooting from too far", "uçma": "flying", "· Şarjör": "· Magazine", "Çakal": "Jackal", "Çarşı": "Bazaar", "Çift Tabanca": "Dual Pistols", "Çok": "Many", "Çömelip zıplar": "Squats and hops", "Çırak": "Apprentice", "Öldürme": "Kills", "Öldürme efekti": "Kill effect", "Öldürme efekti, atılma izi ve isim rengi. Odadaki herkes görür.": "Kill effect, dash trail and name color. Everyone in the room sees them.", "Ölüm": "Deaths", "Önüne 300 canlı bir duvar diker.": "Builds a wall with 300 HP in front of you.", "Önüne bir sarı sandık çağırır.": "Calls in a yellow chest in front of you.", "ÜÇLÜ!": "TRIPLE!", "İKİLİ!": "DOUBLE!", "İNSANLAR KAZANDI": "HUMANS WIN", "İlk Yardım Kiti": "First Aid Kit", "İnsanlar": "Humans", "İnsanları bıçakla, onlar da zombi olsun": "Knife the humans so they turn too", "İnternet bağlantısı yok": "No internet connection", "İnternet odaları": "Online rooms", "İnternet odası": "Online room", "İsim rengi": "Name color", "İsmin": "Your name", "İzliyorsun": "Spectating", "değiştirmek için dokun/tıkla": "tap/click to switch", "Şimşek": "Lightning", "+2.500 SC kazan": "Earn +2,500 SC", "ATEŞ": "FIRE", "ATIL": "DASH", "Ayarlar": "Settings", "Az": "Few", "Baloncuk": "Bubbles", "Bağlantı zayıf, bekleniyor…": "Weak connection, waiting…", "Beyaz": "White", "Bot sayısı": "Bots", "Bot seviyesi": "Bot skill", "Bu ayarlarla yeni maç": "New match with these settings", "Buz": "Ice", "BÖLGE DIŞINDASIN": "YOU ARE OUTSIDE THE ZONE", "Büyük": "Large", "Bıçaklar": "Knives", "Can": "HP", "DANS": "DANCE", "DOLDUR": "RELOAD", "Danslar": "Dances", "Devam et": "Resume", "Dur": "Stop", "Duraklatıldı": "Paused", "Efsanevi": "Legendary", "Ekipman": "Gear", "Ezik": "Dented", "FPS göster": "Show FPS", "Geri": "Back", "Grafik": "Graphics", "Görüş açısı": "Field of view", "Harita": "Map", "Hassasiyet": "Sensitivity", "Hemen oyna": "Play now", "KAY": "SLIDE", "KOD": "CODE", "Kale": "Castle", "Kalkan": "Shield", "Karabina": "Carbine", "Karakter": "Character", "Karakterler": "Characters", "Kardan": "Snowy", "Kaydı yapıştır": "Paste save", "Kayıt": "Save", "Kelebek": "Butterfly", "Kimse": "Nobody", "Klasik": "Classic", "Kod": "Code", "Kod adın": "Your code name", "Kodla gir": "Join with code", "Kodu yaz": "Enter code", "Kolay": "Easy", "Konfeti": "Confetti", "Kullan": "Use", "Küçük": "Small", "Liman": "Harbor", "Mavi": "Blue", "Mağaza": "Shop", "Mesaj yaz, Enter ile gönder": "Type a message, Enter to send", "Nadir": "Rare", "Nişan desteği": "Aim assist", "NİŞAN": "AIM", "Oda": "Room", "Oda kodu": "Room code", "Odaya katıl": "Join room", "Orta": "Medium", "Otomatik ateş": "Auto fire", "Pala": "Scimitar", "Pembe": "Pink", "Reis": "Chief", "Roketatar": "Rocket Launcher", "SANDIĞI AÇ": "OPEN CHEST", "SKOR": "SCORE", "Samuray": "Samurai", "Selam": "Salute", "Ses": "Volume", "Silahlar": "Weapons", "SİLAH": "WEAPON", "Sıfırla": "Reset", "Tabanca": "Pistol", "Tamam": "OK", "Tava": "Pan", "Teneke": "Tin", "Ters dikey bakış": "Invert vertical look", "Turkuaz": "Turquoise", "Turuncu": "Orange", "Tuşlar": "Controls", "Tuşları parmağınla sürükle": "Drag the buttons with your finger", "Uygulama olarak ekle": "Add as app", "Vadi": "Valley", "Vazgeç": "Cancel", "Yenile": "Refresh", "Yerini ve boyutunu ayarla": "Adjust position and size", "Yok": "None", "ZIPLA": "JUMP", "Zafer": "Victory", "Zehir": "Poison", "Zombiler": "Zombies", "Zor": "Hard", "Stil": "Style", "Mod": "Mode", "Kırmızı": "Red", "Mor": "Purple", "Elmas": "Diamond", "Galaksi": "Galaxy", "Kalpler": "Hearts", "Lav": "Lava", "Elmas Tozu": "Diamond Dust", "Lav Katana": "Lava Katana", "Gece Hançeri": "Night Dagger", "Elmas Kılıç": "Diamond Sword", "Galaksi Bıçağı": "Galaxy Knife", "Reklam izle": "Watch an ad", "KAZANDIN!": "YOU WIN!", "KAZANDI": "WINS", "BERABERE": "DRAW", "isabet": "accuracy", "hasar": "damage", "en iyi seri": "best streak", "kafadan": "headshots", "Sıradaki:": "Next:", "galibiyet": "win", "sandık": "chest", "görev": "quest", "ekipman": "gear", "asist": "assist", "seviye": "level", "reklam": "ad", "sıra": "place", "kaldı": "left", "düştü": "fell", "GÖR": "VIEW", "sürüm": "version", "WASD hareket · Boşluk zıpla · Shift kay · Q atıl · B dans · Z el ifadesi · H görünüm · Sağ tık nişan · 1/2/3 silah · R doldur / bıçağı oynat · X önceki silah · F silahı incele · 4 ekipman · E sandık · Tab skor · Enter sohbet · K klip": "WASD move · Space jump · Shift slide · Q dash · B dance · Z emote · H view · Right click aim · 1/2/3 weapons · R reload / play with knife · X previous weapon · F inspect weapon · 4 gear · E chest · Tab score · Enter chat · K save clip", "Oda kur": "Create room", "Safari’de Paylaş simgesine bas (kareden çıkan ok).": "In Safari tap the Share icon (arrow out of a square).", "“Ana Ekrana Ekle”yi seç, sonra “Ekle”ye bas.": "Choose “Add to Home Screen”, then tap “Add”.", "Bundan sonra oyunu ana ekrandaki ikonundan aç.": "From now on open the game from its home screen icon.", "SC ve seviyen kendiliğinden taşınmaz: önce Ayarlar’dan kaydını kopyala, uygulamada yine Ayarlar’dan yapıştır.": "Your SC and level don't move over by themselves: copy your save in Settings first, then paste it in Settings inside the app.", "Tarayıcının menüsünü aç (⋮).": "Open the browser menu (⋮).", "“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.": "Choose “Add to Home screen” or “Install app”.", "Güç Küresi": "Power Orb", "Kalkan Küresi": "Shield Orb", "Can Küresi": "Health Orb", "DURDURULAMAZ!": "UNSTOPPABLE!", "KASIRGA!": "HURRICANE!", "EFSANE!": "LEGENDARY!", "indirildi": "eliminated", "arkadan": "backstab", "seri": "streak", "sonraki seviye": "next level", "Kod kabul edildi!": "Code accepted!", "Hasar": "Damage", "🏆 Sıralama": "🏆 Leaderboard", "Dönem": "Season", "Dünya": "World", "🎁 Arkadaşını davet et": "🎁 Invite a friend", "🎁 Davet et": "🎁 Invite", "Davet linki": "Invite link", "Kopyala": "Copy", "Paylaş": "Share", "📅 Günlük ödül": "📅 Daily reward", "Harika!": "Awesome!", "İndir": "Download", "Klip kaydı": "Clip recording", "KLİP": "CLIP", "Klibi paylaş": "Share clip", "🎬 Klibi paylaş": "🎬 Share clip", "Google hesabı": "Google account", "☁️ Google ile kaydet": "☁️ Save with Google", "Akıcılık için klip kaydı kapatıldı": "Clip recording turned off for smoothness", "Uzun, kızgın lav rengi": "Long, glowing lava color", "Elmas gibi parlar": "Shines like a diamond", "Klasik savurma, uzay renkleri": "Classic swing, space colors", "Alev gibi yanan isim": "Name that burns like fire", "Parlayan isim": "Glowing name", "Uzay renklerinde akan isim": "Name flowing in space colors", "Önden görünüm": "Front view", "Arkadan görünüm": "Behind view", "Birinci şahıs": "First person", "Takip": "Follow", "1. şahıs görünüm": "First-person view", "İzin ver": "Allow", "Sohbet": "Chat", "Biraz yavaş yaz": "Slow down a little", "Parti": "Party", "👥 Parti": "👥 Party", "Parti kur": "Create party", "Partiye katıl": "Join party", "Partiden ayrıl": "Leave party", "Parti kodu": "Party code", "Parti kodu:": "Party code:", "Davet linkini paylaş": "Share invite link", "Parti kur, linki arkadaşına gönder. Lobide yanında görünür; başkan hangi oyuna girerse herkes oraya gider. En fazla 4 kişi.": "Create a party and send the link to a friend. They stand next to you in the lobby, and everyone follows the leader into any game. 4 players max.", "📖 Nasıl oynanır?": "📖 How to play", "İpuçları": "Tips", "Modlar": "Modes", "🎯 Eğitimi başlat": "🎯 Start tutorial", "Hoş geldin!": "Welcome!", "🎯 Eğitime başla": "🎯 Start tutorial", "📖 Tuşlara bak": "📖 See the controls", "Geç, hemen oynayacağım": "Skip, let me play", "Arena Strike 3D'de ilk seferin mi? 2 dakikalık eğitimde bütün tuşları öğrenirsin, bitirince": "First time in Arena Strike 3D? Learn all the controls in a 2-minute tutorial and get", "kazanırsın.": "when you finish.", "EL": "HAND", "2.000 SC": "2,000 SC"},
+      PH = ["ayrıldı", "katıldı", "odadan atıldı", "zombi oldu!", "· EL: sonraki", "· Z kapatır", "· Z: 2. sayfa", "· oda sahibi sensin", "+50 can", "1 maç kazan", "10 sn boyunca 50 hasar emer.", "10 öldürme yap", "1v1. İlk 5 öldürmeyi yapan kazanır.", "2 kez üçlü seri yap", "2 maç bitir", "3 asist yap", "4 ekipman kullan", "5 kişiyi kafadan indir", "5 sn boyunca hasarın 1,5 katı.", "5 sn boyunca saniyede 12 can. Hasar alsan da durmaz.", "50 kalkan", "8 sandık aç", "8 sn boyunca 1,5 kat hasar", "ELENDİN", "Görevler", "Odalar aranıyor...", "Şu an açık oda yok. Bir oda kur, arkadaşların kodla girsin.", "Botlarla tek başına oynuyorsun", "öldürme", "Akıcılık için grafik düşürüldü", "Altın Hançer", "Altın Yağmuru", "Arkadaşın seni davet etti", "Atılarak 3 öldürme yap", "Atılma izi", "Aynı Wi-Fi:", "Açık", "Ağla Ağla", "BAŞLA!", "BIÇAK, son silah!", "Bağlandı, harita geliyor...", "Bağlantı hatası", "Bağlantı koptu", "Bağlantı koptu, odaya geri dönülüyor...", "Bağlantı kurulamadı", "Bağlantı tekrar deneniyor...", "Başlangıç", "Beğendim", "Beğenmedim", "Biri zombi başlar. Zombiler bıçakla avlar, ölen insan zombi olur. 2:30 dayanan insanlar kazanır!", "Bomba Fırlatıcı", "Botlarla oyna", "Bu bir oyun kaydı değil. Önce diğer yerde Ayarlar’dan “Kaydı kopyala”ya bas.", "Bu kod geçersiz.", "Bu kodu kopyala:", "Bu kodu zaten kullandın.", "Bu maçta", "Bu oda oyunun başka bir sürümünde. Herkes sayfayı yenilesin.", "Bu odadan atıldın.", "Burada yer yok", "Buradaki kaydın yerine bu gelsin mi?", "Buz Kristali", "BÖLGE DARALIYOR", "Bölge", "Bıçak", "Bıçakla 3 öldürme yap", "Bıçaklandın! Bir silah geri düştün", "Bıçakların hasarı aynı, görünümü ve savurması farklı.", "Cep Bariyeri", "Cep Kalkanı", "Dalgalandır", "Dalgalanır, burnuyla saplar. Guluk guluk!", "Destek Sinyali", "Değerli sandığı aç", "Döner, saplar", "Döner, yukarıdan indirir", "Düello", "Düşük", "Ekipman sandığını aç", "El Baltası", "El Salla", "El sallar", "Elde döner, sağ-sol savurur", "Emin misin?", "Eşleşme sunucusu izin vermedi", "Gel Gel", "Geniş savurma", "Gökkuşağı", "Görev tamam:", "Güç Kiti", "Hasarın 1,5 kat, 100 kalkanın var. Dayan!", "Havai Fişek", "Açık bir odaya gir, yoksa botlu oda kur", "Her öldürmede silahın değişir. 13 silahı bitiren kazanır, sonuncusu bıçak! Bıçaklanan bir silah geri düşer.", "Herkes tek. 2:30 sürer, en çok öldüren kazanır.", "Herkese açık", "Hile tespit edildi:", "Işıldar, saplar", "Kapalı", "Kaydı kopyala", "Kayıt kopyalandı", "Kendi etrafında döner", "Kesik kesik hareket", "Keskin Nişancı", "Klasik savurma", "Kollar bacaklar açılır kapanır", "Kollar fır fır döner", "Kopyaladığın kaydı buraya yapıştır:", "Kopyalandı", "Kuşan", "Kuşandığın ekipman her doğuşta yanında olur.", "Kuşandığın silahla doğarsın. Diğerleri haritadaki sandıklardan çıkar.", "Kuşanıldı", "Küpler", "Küçücük", "Kılıç Balığı", "Kış Kış", "Lazer Tüfeği", "MAÇ BİTTİ", "Mavi turuncuya karşı. 40 öldürme.", "Maç sürüyor, sıradaki maçta katılacaksın", "Maçta B tuşuna bas, hareket edince dans biter.", "Maçta DANS tuşuna bas.", "Menüye dön", "Neon Kılıç", "Neon Üs", "Oda aranıyor...", "Oda bağlantısı koptu, tek başına devam ediyorsun", "Oda başka cihaza geçmiş, geri bağlanılıyor...", "Oda bulunamadı. Kodu kontrol et, oda kapanmış da olabilir.", "Oda bulunamadı", "Oda bulundu ama iki cihaz birbirine doğrudan bağlanamadı. Aynı evdeyseniz BASLAT.bat ile oynayın, değilseniz Wi-Fi yerine mobil internet deneyin.", "Oda devralınmış", "Oda dolu", "Oda kapandı", "Oda kodu 4 karakter olmalı", "Oda kuruluyor...", "Oda sahibi seni odadan çıkardı.", "Oda sahibi yanıt vermiyor, oda kapanmış olabilir.", "Oda sahibi yanıt vermiyor.", "Oda sahibi çıktı, oda devrediliyor...", "Odadan atıldın", "Odama gel:", "Odaya bağlanılıyor...", "Odaya geri dönülüyor...", "Odayı kur", "Onu yakala!", "Oynamak için ekrana tıkla", "Paraları Say", "Parlar, sağ-sol savurur", "Parmak Şıklat", "Parmakta döner, sağ-sol savurur", "Pençe", "Pompalı Tüfek", "RAKİP TAKIM KAZANDI", "Renk değiştiren isim", "SALGIN BAŞLADI!", "SC hesabına eklendi.", "SEN ZOMBİSİN!", "SENİ İNDİREN", "SEVİYE", "SON İNSAN SENSİN!", "SON İNSAN:", "Sadece kodla", "Sandığı aç", "Satır", "Savaşçı", "Sekmeli Tüfek", "Serbest Savaş", "Seviye", "Silah Yarışı", "Son Kalan", "Sunucu kapandı", "Sunucu yanıt vermedi", "Sıradaki harita:", "TAKIMIN KAZANDI", "Takım Savaşı", "Taramalı", "Tatar Yayı", "Tek can, bol sandık, daralan bölge.", "Tepeden indirir. Bonk!", "Tozunu Silk", "Uykum Geldi", "Uzun, sağ-sol savurur", "Vır Vır", "Yaygın", "Yerel sunucu: aynı evdeki cihazlar", "Yerel sunucuya bağlanılamadı", "Yok Öyle", "Yukarıdan indirir", "Yumruk At", "Yüksek", "ZOMBİ OLDUN!", "ZOMBİLER KAZANDI", "Zombi Salgını", "Zombilerden kaç, süre bitene kadar dayan", "Zıpzıp", "adlı oyuncunun odası bulundu ama cihazlarınız birbirine doğrudan bağlanamadı. Aynı evdeyseniz BASLAT.bat ile oynayın, değilseniz biriniz mobil internet denesin.", "adlı oyuncunun odasına geçtin", "adlı oyuncunun odasına giriliyor...", "atılarak", "canı kaldı", "duvar arkasından vurma", "duvardan geçme", "galibiyet · sürüm", "gönder", "hız / ışınlanma", "hızlı ateş", "ilk kan", "kazandın", "maç sonu", "mesaj yağmuru", "nişan almadan vurma", "oda sahibi", "odasına gir", "olmayan silahla ateş", "sn sonra daralıyor", "sn sonra doğacaksın", "sınırsız mermi", "uzaktan ateş", "uçma", "· Şarjör", "Çift Tabanca", "Çömelip zıplar", "Çırak", "Öldürme", "Öldürme efekti", "Öldürme efekti, atılma izi ve isim rengi. Odadaki herkes görür.", "Ölüm", "Önüne 300 canlı bir duvar diker.", "Önüne bir sarı sandık çağırır.", "ÜÇLÜ!", "İKİLİ!", "İNSANLAR KAZANDI", "İlk Yardım Kiti", "İnsanlar", "İnsanları bıçakla, onlar da zombi olsun", "İnternet bağlantısı yok", "İnternet odaları", "İnternet odası", "İsim rengi", "İsmin", "İzliyorsun", "değiştirmek için dokun/tıkla", "+2.500 SC kazan", "ATEŞ", "ATIL", "Ayarlar", "Baloncuk", "Bağlantı zayıf, bekleniyor…", "Bot sayısı", "Bot seviyesi", "Bu ayarlarla yeni maç", "BÖLGE DIŞINDASIN", "Büyük", "Bıçaklar", "DANS", "DOLDUR", "Danslar", "Devam et", "Duraklatıldı", "Efsanevi", "Ekipman", "FPS göster", "Grafik", "Görüş açısı", "Harita", "Hassasiyet", "Hemen oyna", "Kalkan", "Karabina", "Karakter", "Karakterler", "Kaydı yapıştır", "Kayıt", "Kimse", "Klasik", "Kod adın", "Kodu yaz", "Kolay", "Konfeti", "Kullan", "Küçük", "Mağaza", "Mesaj yaz, Enter ile gönder", "Nadir", "Nişan desteği", "NİŞAN", "Oda kodu", "Odaya katıl", "Orta", "Otomatik ateş", "Roketatar", "SANDIĞI AÇ", "SKOR", "Silahlar", "SİLAH", "Sıfırla", "Tabanca", "Ters dikey bakış", "Tuşlar", "Tuşları parmağınla sürükle", "Uygulama olarak ekle", "Vazgeç", "Yenile", "Yerini ve boyutunu ayarla", "ZIPLA", "Zombiler", "Stil", "Kalpler", "Elmas Tozu", "Lav Katana", "Gece Hançeri", "Elmas Kılıç", "Galaksi Bıçağı", "Reklam izle", "KAZANDIN!", "KAZANDI", "BERABERE", "isabet", "hasar", "en iyi seri", "kafadan", "Sıradaki:", "galibiyet", "sandık", "görev", "ekipman", "asist", "seviye", "reklam", "sıra", "kaldı", "düştü", "sürüm", "WASD hareket · Boşluk zıpla · Shift kay · Q atıl · B dans · Z el ifadesi · H görünüm · Sağ tık nişan · 1/2/3 silah · R doldur / bıçağı oynat · X önceki silah · F silahı incele · 4 ekipman · E sandık · Tab skor · Enter sohbet · K klip", "Oda kur", "Safari’de Paylaş simgesine bas (kareden çıkan ok).", "“Ana Ekrana Ekle”yi seç, sonra “Ekle”ye bas.", "Bundan sonra oyunu ana ekrandaki ikonundan aç.", "SC ve seviyen kendiliğinden taşınmaz: önce Ayarlar’dan kaydını kopyala, uygulamada yine Ayarlar’dan yapıştır.", "Tarayıcının menüsünü aç (⋮).", "“Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.", "Güç Küresi", "Kalkan Küresi", "Can Küresi", "DURDURULAMAZ!", "KASIRGA!", "EFSANE!", "indirildi", "arkadan", "seri", "sonraki seviye", "Kod kabul edildi!", "Hasar", "🏆 Sıralama", "Dönem", "Dünya", "🎁 Arkadaşını davet et", "🎁 Davet et", "Davet linki", "Kopyala", "Paylaş", "📅 Günlük ödül", "Harika!", "İndir", "Klip kaydı", "KLİP", "Klibi paylaş", "🎬 Klibi paylaş", "Google hesabı", "☁️ Google ile kaydet", "Akıcılık için klip kaydı kapatıldı", "Uzun, kızgın lav rengi", "Elmas gibi parlar", "Klasik savurma, uzay renkleri", "Alev gibi yanan isim", "Parlayan isim", "Uzay renklerinde akan isim", "Önden görünüm", "Arkadan görünüm", "Birinci şahıs", "Takip", "1. şahıs görünüm", "İzin ver", "Sohbet", "Biraz yavaş yaz", "Parti", "👥 Parti", "Parti kur", "Partiye katıl", "Partiden ayrıl", "Parti kodu", "Parti kodu:", "Davet linkini paylaş", "Parti kur, linki arkadaşına gönder. Lobide yanında görünür; başkan hangi oyuna girerse herkes oraya gider. En fazla 4 kişi.", "📖 Nasıl oynanır?", "İpuçları", "Modlar", "🎯 Eğitimi başlat", "Hoş geldin!", "🎯 Eğitime başla", "📖 Tuşlara bak", "Geç, hemen oynayacağım", "Arena Strike 3D'de ilk seferin mi? 2 dakikalık eğitimde bütün tuşları öğrenirsin, bitirince", "kazanırsın.", "2.000 SC"],
       P = PH.map((i) => [i, D[i], new RegExp("(^|[^\\p{L}])" + i.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}])", "gu")]).sort((i, t) => t[0].length - i[0].length),
       C = new Map(),
       T = (i) => {

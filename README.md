@@ -38,6 +38,9 @@ Telefonda ve tablette tuşlar ekranda çıkar.
 - Dünya sıralaması ve 3 ayda bir yenilenen dönem sıralaması: dönem birincisine adının yazılı olduğu, her dönem farklı tasarımlı, efektli ve özel animasyonlu şampiyon kılıcı + 150.000 SC + 5 seviye; ikinciye ve üçüncüye SC ve seviye
 - Günlük giriş ödülü (7 günlük seri, 7. gün 25.000 SC)
 - Arkadaş davet linki: gelen arkadaş ilk maçını bitirince ikisi de 5.000 SC alır
+- Her bıçağın kendi savurma, çekme ve inceleme hareketi, sesi ve izi; silahlarda ayrı çekme ve inceleme
+- Nasıl oynanır kılavuzu ve 12 adımlık eğitim (ilk açılışta önerilir)
+- Hile koruması: hız, uçma, duvar, şarjörsüz ateş, otomatik nişan ve oyun hızlandırma denetimi
 - Tek tuşla klip: K tuşu (telefonda KLİP) son 10 saniyeyi video olarak kaydeder, paylaşılabilir
 - Google hesabıyla bulut kayıt: ilerleme cihazlar arasında taşınır
 - Kayıt koruması: kayıt dosyası imzalı saklanır, dışarıdan değiştirilirse kabul edilmez; SC kazanma hızı sınırlıdır, günlük ödül ve dönemler sunucu saatine göre işler
