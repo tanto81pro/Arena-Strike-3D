@@ -34925,9 +34925,33 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
             : L("Google ile giriş yapılamadı: ", "Google sign-in failed: ") + t,
       );
   }
+  // iPhone/iPad ve Safari: pencere yalnız dokunma anında açılabilir. Önce boş pencereyi açar, Google adresi hazır olunca ona yönlendiririz
+  var gIos = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
+    gSaf = gIos || (/Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent)),
+    gApp = !!navigator.standalone;
   async function gLink() {
-    if (!GA.busy) {
-      ((GA.busy = 1), gUi());
+    if (!GA.busy || Date.now() - GA.bt > 6e3) {
+      let w = null,
+        wo = window.open,
+        me = (GA.bt = Date.now());
+      if (gSaf && !gApp) {
+        try {
+          w = wo.call(window, "", "_blank");
+        } catch {}
+        if (!w)
+          return void Gi(L("Safari Google penceresini engelledi. Ayarlar > Safari > Açılır Pencereleri Engelle seçeneğini kapatıp tekrar dene.", "Safari blocked the Google window. Turn off Settings > Safari > Block Pop-ups and try again."));
+        try {
+          w.document.body.innerHTML = `<p style="font:600 20px system-ui;text-align:center;margin-top:40vh">${L("Google açılıyor...", "Opening Google...")}</p>`;
+        } catch {}
+        window.open = (u) => {
+          window.open = wo;
+          try {
+            w.location.href = u;
+          } catch {}
+          return w;
+        };
+      }
+      ((GA.busy = 1), gUi(), setTimeout(gUi, 6100));
       try {
         let i = await gLoad(),
           t = new firebase.auth.GoogleAuthProvider();
@@ -34936,7 +34960,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         try {
           e = await i.signInWithPopup(t);
         } catch (n) {
-          if (/popup-blocked|operation-not-supported-in-this-environment/.test((n && n.code) || "")) {
+          if (!gSaf && /popup-blocked|operation-not-supported-in-this-environment/.test((n && n.code) || "")) {
             (localStorage.setItem("as3d_gr", "1"), await i.signInWithRedirect(t));
             return;
           }
@@ -34944,9 +34968,13 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         }
         await gAfter(e.user, 1);
       } catch (i) {
-        gErr(i);
+        window.open = wo;
+        try {
+          w && !w.closed && w.close();
+        } catch {}
+        me == GA.bt && gErr(i);
       }
-      ((GA.busy = 0), gUi());
+      me == GA.bt && ((GA.busy = 0), gUi());
     }
   }
   async function gOut() {
@@ -34970,6 +34998,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           })
         ).json();
         GA.ok = t && t.authUri ? 1 : 0;
+        // Safari'de dokununca beklemesin: Google dosyası önceden iner
+        GA.ok && gSaf && !N.gl && gLoad().catch(() => {});
       }
     } catch {}
     gUi();
@@ -34980,7 +35010,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     r && (r.parentNode.style.display = GA.ok || N.gl ? "" : "none");
     i &&
       ((i.style.display = N.gl || !GA.ok ? "none" : ""),
-      (i.disabled = !!GA.busy),
+      (i.disabled = !!GA.busy && Date.now() - GA.bt < 6e3),
       (i.innerHTML = GA.busy
         ? L("☁️ Bağlanıyor...", "☁️ Connecting...")
         : L("☁️ Google ile kaydet<small>İlerlemen hiç kaybolmasın</small>", "☁️ Save with Google<small>Never lose your progress</small>")));
