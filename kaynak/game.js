@@ -32450,6 +32450,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       97: { a: "#ff6a1f", b: "#7fe0ff", c: "#ffc24a", n: [220, 330, 440, 660], q: ["İkiz Kuşlar", "Twin Birds"] },
       98: { a: "#ff9ad0", b: "#ffffff", c: "#ff6ab4", n: [392, 440, 587, 784], q: ["Yaprak Fırtınası", "Petal Storm"] },
       99: { a: "#ffffff", b: "#0a0a0c", c: "#c8c8d8", n: [196, 392, 294, 587], q: ["Denge", "Balance"] },
+      199: { a: "#ffffff", b: "#0a0a0c", c: "#c8c8d8", n: [98, 196, 147, 294], q: ["ULTİ: Siyah-Beyaz Dünya", "ULTIMATE: World of Balance"] },
       100: { a: "#dfe9ff", b: "#ffcf3a", c: "#b06bff", n: [262, 392, 523, 784], q: ["Sekiz Ruhun Hücumu", "Charge of Eight"] },
     },
     rtK = (i) => (i > 96 ? i : i ? ((i - 1) % 8) + 1 : 0),
@@ -32466,6 +32467,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       97: { m: 15, v: 17, r: 1.1, d: 14 },
       98: { m: 13, v: 7.5, r: 1.8, d: 8 },
       99: { r: 6.5, d: 20, w: 0.3, h: 20 },
+      199: { r: 12, d: 8, w: 6 },
       100: { m: 22, v: 24, r: 0.9, d: 6 },
     },
     ABC = 3,
@@ -32505,7 +32507,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       let e = this.spK(t),
         n = this.T;
       if (!e || n < (t.rc || 0) || !t.al) return void this.send(t.id, { t: "rno", s: Math.max(0, Math.ceil((t.rc || 0) - n)), g: e ? 0 : 1 });
-      ((t.rc = n + AWC), (t.rT = n + RTD), (t.aw = n + RTD + AWD), (t.ac = n + RTD), this.all({ t: "rit", id: t.id, k: e }));
+      ((t.rc = n + AWC), (t.rT = n + RTD), (t.aw = n + RTD + AWD), (t.ac = n + RTD), (t.ul = e == 99 ? 1 : 0), this.all({ t: "rit", id: t.id, k: e }));
     },
     ab(t, e) {
       let n = this.spK(t),
@@ -32513,6 +32515,14 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       if (!n || !(t.aw > s) || s < (t.ac || 0) - 0.15 || !Array.isArray(e) || e.length != 3 || e.some((h) => typeof h != "number" || !isFinite(h))) return;
       let r = Math.hypot(...e);
       if (r < 0.5) return;
+      if (n == 99 && t.ul) {
+        // Ulti: her uyanışta bir kez, yere serilen 12 m'lik alan
+        ((t.ul = 0), (t.ac = s + ABT[199].w), (t.prot = 0), (t.noise = s));
+        let h = this.v.ray(t.x, t.y + 0.6, t.z, 0, -1, 0, 14),
+          u = { k: 199, by: t.id, id: ++this.pid, t: 0, o: [oe(t.x), oe(h ? t.y + 0.6 - h.t : t.y), oe(t.z)], d: [0, 0, 1], l: 0, h: {}, n: 1 };
+        (this.abl || (this.abl = [])).push(u);
+        return void this.all({ t: "ab", id: t.id, k: 199, o: u.o, d: u.d, l: 0 });
+      }
       ((e = e.map((h) => h / r)), (t.ac = s + ABC), (t.prot = 0), (t.noise = s));
       let a = ABT[n],
         o = [t.x, t.y + 1.3, t.z],
@@ -32661,6 +32671,12 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
             h < n.r && this.v.los(a, [o.x, o.y + o.h * 0.55, o.z]) && this.abHit(e, o, n.d);
           }
           return !1;
+        }
+        if (e.k == 199) {
+          // Her tam saniyede alandaki her rakibe 8
+          if (e.t < e.n) return !0;
+          for (let a of this.P.values()) a.al && Math.hypot(a.x - e.o[0], a.z - e.o[2]) < n.r && a.y > e.o[1] - 3 && a.y < e.o[1] + 6 && this.abHit(e, a, n.d, 6);
+          return ++e.n <= n.w;
         }
         if (e.k == 100) {
           let a = 0,
@@ -33281,7 +33297,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     if (!RTS[e]) return;
     if (t) {
       let n = Zt();
-      (Object.assign(AW, { on: n + RTD + AWD, cd: n + RTD, rc: n + AWC, k: e }), RT && (RT.t = 99));
+      (Object.assign(AW, { on: n + RTD + AWD, cd: n + RTD, rc: n + AWC, k: e, ul: e == 99 ? 1 : 0 }), RT && (RT.t = 99));
       let s = new Ts(N.skin, xh(di));
       (s.setGun(2, N.kn, N.name), (s.dp = 1), ie.add(s.g), (es = null), Rn && O0(), (Xn = zn = 0));
       RT = nvAdd("rit", { kk: e, own: 1, pm: s, kn: N.kn, x: D.x, y: D.y, z: D.z, yaw: Me });
@@ -33328,7 +33344,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       if (ue[le].gg) return void bn(L("Silah Yarışı'nda uyanış kapalı", "Awakening is off in Gun Game"), "#ffcf6b");
       if (AW.on > t && AW.k == i) {
         if (t < AW.cd) return;
-        ((AW.cd = t + ABC), (Xn = 0), (zn = 1), (Md = 1), swC++, (yyS = swC), pi({ t: "ab", d: Xr(Me, ri) }));
+        ((AW.cd = t + (AW.ul && i == 99 ? ABT[199].w : ABC)), (AW.cm = AW.cd - t), (AW.ul = 0), (Xn = 0), (zn = 1), (Md = 1), swC++, (yyS = swC), pi({ t: "ab", d: Xr(Me, ri) }));
       } else if (t >= AW.rc) ((AW.rc = t + 1), pi({ t: "rit" }));
       else AW.rc - t > 1.2 && bn(L(`Kılıç dinleniyor: ${Math.ceil(AW.rc - t)} sn`, `The sword is resting: ${Math.ceil(AW.rc - t)} s`), "#9aa6c4");
     };
@@ -33338,10 +33354,10 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     if (!t) return void (i.style.display != "none" && (i.style.display = "none"));
     let e = Zt(),
       n = AW.on > e && AW.k == t,
-      s = RTS[t],
+      s = RTS[n && t == 99 && AW.ul ? 199 : t],
       r = be ? L("NİŞAN", "AIM") : L("Sağ tık", "Right click"),
       a = n ? `${r}: ${s.q[LG == "en" ? 1 : 0]}` : e >= AW.rc ? `${r}: ${L("Uyanış", "Awaken")}` : L("Dinleniyor ", "Resting ") + Math.ceil(AW.rc - e) + L(" sn", " s"),
-      o = n ? 1 - St((AW.cd - e) / ABC, 0, 1) : e >= AW.rc ? 1 : 1 - (AW.rc - e) / AWC;
+      o = n ? 1 - St((AW.cd - e) / (AW.cm || ABC), 0, 1) : e >= AW.rc ? 1 : 1 - (AW.rc - e) / AWC;
     i.style.display = "";
     (i.tx != a && ((i.tx = a), (i.firstChild.textContent = a)), (i.children[1].firstChild.style.width = o * 100 + "%"), i.style.setProperty("--c", s.a == "#ffffff" ? "#e8e8f4" : s.a), (i.lastChild.textContent = n ? Math.ceil(AW.on - e) : ""), i.classList.toggle("on", n));
   }
@@ -33360,6 +33376,31 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       for (let r of [-1, 1]) nMs(i, e, [0.1, 0.06, 0.04], { to: s, p: [r * 0.12, 1.76, 0.26] });
       return s;
     },
+    // Ultinin yer deseni (keskin olsun diye büyük çizilir)
+    ywT = null,
+    ywTex = () => {
+      if (ywT) return ywT;
+      let i = yyLo() ? 512 : 1024,
+        t = document.createElement("canvas");
+      t.width = t.height = i;
+      let e = t.getContext("2d"),
+        n = Math.PI,
+        s = (a, o, l, h) => ((e.fillStyle = h), e.beginPath(), e.arc(a, o, l, 0, n * 2), e.fill());
+      (e.scale(i / 256, i / 256), s(128, 128, 104, "#fff"), s(128, 128, 101.5, "#08080b"), s(128, 128, 99.5, "#fff"));
+      ((e.fillStyle = "#08080b"), e.beginPath(), e.arc(128, 128, 97, n / 2, n * 1.5), e.fill());
+      (s(128, 79.5, 48.5, "#08080b"), s(128, 176.5, 48.5, "#fff"), s(128, 79.5, 14, "#fff"), s(128, 176.5, 14, "#08080b"));
+      let r = new Or(t);
+      return ((r.colorSpace = wn), (r.anisotropy = 4), (ywT = r));
+    },
+    ywSnd = (i, t) => {
+      if (!h0()) return;
+      let e = Qf(i, 26);
+      if (t) (vt(e, 72, 40, 0.45, "sine", 0.38), vt(e, 588, 584, 0.7, "sine", 0.05), se(e, 0.25, 0.1, 900, 200));
+      else (vt(e, 55, 32, 2.2, "sine", 0.5), vt(e, 392, 390, 2.6, "sine", 0.1), vt(e, 587, 584, 2.8, "sine", 0.07, 0.15), se(e, 1.4, 0.4, 7000, 120));
+    },
+    ywIn = 0,
+    ywG = 0,
+    ywF = "",
     ABV = {
       1: {
         i(e, c) {
@@ -33618,6 +33659,92 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           }
         },
       },
+      // ULTİ: yer dev bir ying-yang olur, içerideki dünya renksiz kalır
+      199: {
+        d: 6.6,
+        i(e, c) {
+          let t = e.o,
+            n = ABT[199].r;
+          e.pv = new Ve();
+          (e.g.add(e.pv), e.pv.position.set(t[0], t[1], t[2]));
+          e.ds = nMs(e, "#c9c9d0", [1, 1, 1], { to: e.pv, geo: gP(), map: ywTex(), op: 0.92, side: 1, r: [-Math.PI / 2, 0, 0], p: [0, 0.07, 0] });
+          // Kubbe ve kenar duvarı
+          e.dm = nMs(e, "#ffffff", [1, 1, 1], { to: e.pv, geo: gS(), op: 0.1, side: 1 });
+          e.wl = [["#ffffff", 1, 1.3], ["#08080b", 0.985, 0.7]].map(([s, r, a]) => {
+            let o = nMs(e, s, [n * r, a, n * r], { to: e.pv, geo: nvGeo.w || (nvGeo.w = new Mc(1, 1, 1, 64, 1, !0)), op: 0.35, side: 1, p: [0, a / 2, 0] });
+            o.h0 = a;
+            return o;
+          });
+          e.rg = [0, 1, 2].map((s) => nMs(e, s % 2 ? "#08080b" : "#ffffff", [1, 1, 1], { to: e.pv, geo: gR(), op: 0.01, side: 1, r: [-Math.PI / 2, 0, 0], p: [0, 0.12 + s * 0.02, 0] }));
+          // Kenarda dönen taşlar
+          e.st = [];
+          for (let s = 0; s < (e.lo ? 16 : 32); s++) {
+            let r = nMs(e, s % 2 ? "#08080b" : "#ffffff", [0.32, 0.9 + (s % 3) * 0.35, 0.32], { to: e.pv });
+            e.st.push(r);
+          }
+          // Havada yüzen iki dev balık
+          e.kf = [["#ffffff", "#e9e9f2", "#111"], ["#0a0a0c", "#1d1d24", "#fff"]].map(([s, r, a]) =>
+            nChain(e, {
+              n: e.lo ? 9 : 14, w: 0.8, c: [s, r], shape: (o) => 1.15 * (1 - o * 0.75),
+              head: (o, l) => {
+                (nMs(e, s, [l, l * 0.85, l * 1.2], { to: o }), nMs(e, r, [l * 0.6, l * 0.4, l * 0.4], { to: o, p: [0, -l * 0.12, l * 0.75] }));
+                for (let h of [-1, 1]) (nMs(e, a, [l * 0.14, l * 0.2, l * 0.2], { to: o, p: [h * l * 0.5, l * 0.16, l * 0.3] }), nMs(e, r, [l * 0.05, l * 0.05, l * 0.9], { to: o, p: [h * l * 0.36, -l * 0.3, l], r: [0.3, h * 0.6, 0] }));
+              },
+              part: (o, l, h) => {
+                if (l == 2 || l == 6) for (let u of [-1, 1]) nMs(e, r, [1.15, 0.07, 0.65], { to: o, p: [u * 0.95, -0.1, 0], r: [0, u * 0.5, u * -0.3] });
+                l == 4 && nMs(e, r, [0.1, 0.85, 1], { to: o, p: [0, h * 0.85, 0] });
+              },
+            }),
+          );
+          for (let s of e.kf) e.pv.add(...s.s);
+          (ywSnd(t, 0), rtBoom(t[0], t[1] + 1, t[2], 99, e.id === Ht, 0.7), (e.nx = 1), (ss = Math.max(ss, e.id === Ht ? 0.8 : 0.2)));
+        },
+        u(e, i) {
+          let t = e.t,
+            n = ABT[199].r,
+            s = 1 - (1 - St(t / 0.55, 0, 1)) ** 3,
+            r = 1 - we((t - 6) / 0.5),
+            a = n * s * r;
+          (e.ds.scale.set(Math.max(0.01, a * 2.46), Math.max(0.01, a * 2.46), 1), (e.ds.rotation.z = -t * 0.75 - (t > 6 ? (t - 6) ** 2 * 14 : 0)));
+          (e.dm.scale.set(Math.max(0.01, a), Math.max(0.01, a * 0.62), Math.max(0.01, a)), (e.dm.material.opacity = 0.07 + Math.max(0, 0.1 * (1 - t / 0.6))));
+          e.wl.forEach((o, l) => {
+            let h = o.h0 * (1 + Math.sin(t * 5 + l * 2) * 0.25);
+            (o.scale.set(Math.max(0.01, a * (1 - l * 0.015)), h, Math.max(0.01, a * (1 - l * 0.015))), (o.position.y = h / 2));
+          });
+          e.st.forEach((o, l) => {
+            let h = (l / e.st.length) * P2 + t * 0.75;
+            (o.position.set(Math.sin(h) * a, 0.7 + Math.sin(t * 3 + l * 1.7) * 0.5, Math.cos(h) * a), o.rotation.set(t * 1.3 + l, t + l, 0));
+          });
+          let o = we((t - 0.25) / 0.6) * r;
+          e.kf.forEach((l, h) => {
+            nChainSet(l, (u) => {
+              let f = (t - u * 0.075) * 1.7 + h * Math.PI;
+              return [Math.sin(f) * n * 0.62, 2.7 + Math.sin(f * 2 + h * 2) * 0.8 + (1 - o) * (t < 3 ? -5 : 7), Math.cos(f) * n * 0.62];
+            });
+            l.s.forEach((u) => (u.visible = o > 0.06));
+          });
+          // Saniyelik nabız: hasarın geldiği an görünür
+          if (t >= e.nx && e.nx <= 6) (e.nx++, (e.pl = 0), ywSnd(e.o, 1));
+          e.pl != null && (e.pl += i);
+          e.rg.forEach((l, h) => {
+            let u = e.pl == null ? 1 : St((e.pl - h * 0.09) / 0.6, 0, 1);
+            (l.scale.setScalar(0.2 + (1 - (1 - u) ** 2) * n), (l.material.opacity = 0.85 * (1 - u)));
+          });
+          for (let l = 0; l < (e.lo ? 1 : 4); l++) {
+            let h = Q() * P2,
+              u = Math.sqrt(Q()) * a;
+            t < 6 && Q() < i * 50 && gn(e.o[0] + Math.sin(h) * u, e.o[1] + 0.1, e.o[2] + Math.cos(h) * u, 0, 1.4 + Q() * 1.6, 0, l % 2 ? "#08080a" : "#ffffff", 0.11, 1.4, -0.4);
+          }
+          // Biz içerideysek ekran renksiz
+          let l = Math.hypot(D.x - e.o[0], D.z - e.o[2]);
+          l < a && D.y > e.o[1] - 3 && D.y < e.o[1] + 6 && t < 6.1 && (ywIn = 1);
+          if (t > 6.35 && !e.bo) {
+            ((e.bo = 1), rtBoom(e.o[0], e.o[1] + 1.2, e.o[2], 99, e.id === Ht, 1));
+            // Renkler geri döner
+            for (let h = 0; h < (e.lo ? 24 : 90); h++) nP(e.o[0], e.o[1] + 1, e.o[2], ["#ff5a5a", "#ffcf3a", "#38e07b", "#5fd0ff", "#b06bff", "#ff9ad0"][h % 6], 6 + Q() * 9, 0.14, 1.3, 5);
+          }
+        },
+      },
       100: {
         i(e) {
           ((e.sm = new cn({ vertexColors: !0, toneMapped: !1 })), e.m.push(e.sm), (e.q = e.q || []));
@@ -33663,7 +33790,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     d: 4,
     i(e) {
       let t = ABV[e.kk];
-      ((e.dur = t.d), (e.d = e.dv), t.i(e, RTS[e.kk]), [8, 99, 5].includes(e.kk) || rtSnd(e.kk, e.id === Ht ? null : e.o, 2));
+      ((e.dur = t.d), (e.d = e.dv), t.i(e, RTS[e.kk]), [8, 99, 5, 199].includes(e.kk) || rtSnd(e.kk, e.id === Ht ? null : e.o, 2));
     },
     u: (e, i, t) => ABV[e.kk].u(e, i, RTS[e.kk], t),
     x: (e) => ABV[e.kk].x && ABV[e.kk].x(e),
@@ -33678,7 +33805,14 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   // Uyanık kılıcın çevresindeki parıltı + HUD
   function awRun(i) {
     let t = Zt();
+    ywIn = 0;
     (nvRun(i), awHud());
+    // Alanın içindeyken dünya siyah-beyaz; ölüm/maç sonu filtresiyle çakışmaz
+    ywG = St(ywG + (ywIn ? i * 4 : -i * 2.5), 0, 1);
+    if (!X0 && yyG <= 0) {
+      let e = ywG > 0 ? `grayscale(${ywG.toFixed(2)}) contrast(${(1 + ywG * 0.15).toFixed(2)}) brightness(${(1 - ywG * 0.1).toFixed(2)})` : "";
+      e != ywF && (ia.style.filter = ywF = e);
+    } else ywF = "-";
     if (Yt != "game") return;
     !D.al && AW.on && (AW.on = 0);
     if (AW.on > t && !RT && D.al && Vn() == 2 && spCh() == AW.k) {
