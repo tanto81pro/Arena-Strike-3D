@@ -23146,7 +23146,7 @@ void main() {
         for (; n.length < s;) {
           let r = this.mk("b" + ++this.bid, {
             n: km.filter((a) => ![...this.P.values()].some((o) => o.name == a))[0] || "Bot",
-            skin: (ve() * qa.length) | 0,
+            skin: (ve() * CH0) | 0,
           });
           ((r.bot = 1),
             (r.ai = {
@@ -23185,7 +23185,7 @@ void main() {
             String(e.n || "Savaşçı")
               .replace(/[<>&"]/g, "")
               .slice(0, 12) || "Savaşçı",
-          skin: St(e.skin | 0, 0, 7),
+          skin: St(e.skin | 0, 0, qa.length - 1),
           cos: Wm(e.cos),
           did: String(e.did || "").slice(0, 24),
           kn: St(e.kn | 0, 0, en.length - 1),
@@ -23748,7 +23748,7 @@ void main() {
             case "cfg":
               (e.sw != null && Lt[e.sw]?.mag && (n.sw = e.sw),
                 (n.eq0 = e.eq || null),
-                e.skin != null && (n.skin = St(e.skin | 0, 0, 7)),
+                e.skin != null && (n.skin = St(e.skin | 0, 0, qa.length - 1)),
                 e.kn != null && (n.kn = St(e.kn | 0, 0, en.length - 1)),
                 e.cos && (n.cos = Wm(e.cos)));
               break;
@@ -25583,6 +25583,155 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     });
     ((Di["k" + (YYI + 3)] = r), en.push({ n: L("Sekiz Ruh", "Eight Spirits"), p: 0, s: 4, f: 3, c: "#ffffff", ch: 100, d: L("Sekiz şampiyon kılıcının birleşimi. Satılmaz: sekizine de sahip olana gelir.", "All eight champion swords in one. Not for sale: own all eight to unlock it.") }));
   }
+  // ===== 7.3 Özel kılıçların karakterleri (satılmaz, kılıçla birlikte gelir) =====
+  var RTC = { 97: "#ff6a1f", 98: "#ff6ab4", 99: "#c8c8d8", 100: "#ffcf3a" },
+    CH0 = qa.length,
+    CHT = [1, 2, 3, 4, 5, 6, 7, 8, 97, 98, 99, 100],
+    chMk = (o) => (i) => {
+      let c = { ".": o.skin, h: o.hair, k: "#0b0b10", w: "#ffffff", e: o.eye, a: o.a, m: o.mask || o.hair, t: o.top, d: o.dark || o.leg, i },
+        g = (r, t) => c[r[t]] || o.skin,
+        s = o.hl ?? 5;
+      return {
+        skin: o.skin,
+        head: (t, e, n) => (n == "f" ? g(o.f[7 - e], t) : n == "b" && o.sp ? (t < 4 ? o.hair : o.skin) : n == "t" ? o.hair : e >= s || (n == "b" && e > 1) ? ((t * 3 + e) % 5 ? o.hair : o.hair2 || o.hair) : e < (o.ml || 0) ? c.m : o.skin),
+        body: (t, e, n) => (e == 0 ? i : (n == "f" || n == "b") && o.b[9 - e] ? g(o.b[9 - e], t) : (t + e * 2) % 5 ? o.top : c.d),
+        arm: (t, e) => (e < 2 ? o.hand || o.skin : e < 4 ? o.a : e == 4 ? i : (t + e) % 4 ? o.arm || o.top : c.d),
+        leg: (t, e) => (e < 3 ? o.boot || c.d : e == 3 ? o.a : (t + e) % 5 ? o.leg : c.d),
+        ex: (t) => o.ex(t, i),
+      };
+    },
+    // Ortak gövde deseni
+    chB = ["tttttttt", "taattaat", "ttaaaatt", "ttawwatt", "ttaaaatt", "tttaattt", "tttttttt", "dddddddd", "tttttttt", "tttttttt"],
+    chR = ["wtttttta", "twttttat", "ttwttatt", "tttwattt", "tttwattt", "tttwattt", "aaaaaaaa", "kkkkkkkk", "ttttattt", "ttttattt"],
+    chD = [
+      // 1 Ejder Şövalyesi: boynuzlu altın miğfer, kanatlar
+      { n: ["Ejder Şövalyesi", "Dragon Knight"], skin: "#e0a577", hair: "#e8b020", hair2: "#c98a12", eye: "#ff3b1a", a: "#ffcf3a", top: "#a8281c", dark: "#6e1610", leg: "#5c1410", boot: "#e8b020", arm: "#e8b020", mask: "#c98a12",
+        f: ["hhhhhhhh", "hhhaahhh", "hhhaahhh", "kkkkkkkk", "keekkeek", "h......h", "hmmmmmmh", "hmmmmmmh"], b: chB,
+        ex: (t) => {
+          for (let s of [-1, 1]) (t.head(s * 4.2 - 0.7, 6, -1, 1.4, 3, 1.6, "#fff0c0"), t.head(s * 5.2 - 0.6, 8.4, -1.8, 1.2, 3, 1.4, "#fff0c0"), t.body(s * 5.4 - 1.6, 8.4, -2.6, 3.2, 2.4, 5.2, "#ffcf3a"), t.body(s * 5.5 - 2.5, 3.5, -4, 5, 7, 0.7, "#c0392b"), t.body(s * 8.8 - 1.8, 5.5, -4.4, 3.6, 6.5, 0.7, "#e8b020"));
+          (t.head(-0.6, 7.5, -4, 1.2, 2.4, 8, "#ff7a1a"), t.body(-1, -4, -5.4, 2, 2.4, 3.6, "#c0392b"));
+        } },
+      // 2 Buz Muhafızı: buz tacı, beyaz pelerin
+      { n: ["Buz Muhafızı", "Frost Guardian"], skin: "#cfe8ff", hair: "#ffffff", hair2: "#bfe4ff", eye: "#1f7bff", a: "#8fe6ff", top: "#2f5fc0", dark: "#1d3a80", leg: "#20407f", boot: "#dff6ff", mask: "#8fe6ff",
+        f: ["hhhhhhhh", "hhhhhhhh", "hh....hh", "h......h", ".we..ew.", "........", "..aaaa..", ".hhhhhh."], b: chB,
+        ex: (t) => {
+          for (let s = 0; s < 5; s++) t.head(-4 + s * 1.75, 7.8, 2.6, 1.1, [2, 3.2, 4.6, 3.2, 2][s], 1.1, s % 2 ? "#ffffff" : "#8fe6ff");
+          for (let s of [-1, 1]) (t.body(s * 5.4 - 1.5, 9, -1.5, 3, 3.4, 3, "#bfefff"), t.body(s * 6.6 - 0.6, 11, -0.6, 1.2, 2.6, 1.2, "#ffffff"), t.head(s * 4.2 - 0.4, -1, -2, 0.9, 7, 4, "#ffffff"));
+          (t.body(-4.8, -8, -3.4, 9.6, 18, 0.9, "#eaf8ff"), t.body(-4.8, -8.6, -3.5, 9.6, 1.6, 1.1, "#8fe6ff"));
+        } },
+      // 3 Zümrüt Ninja: maske, kobra başlığı, uzun atkı
+      { n: ["Zümrüt Ninja", "Emerald Ninja"], skin: "#caa27a", hair: "#12402a", hair2: "#1c6b3c", eye: "#b6ff3b", a: "#38e07b", top: "#143524", dark: "#0b1f15", leg: "#10291c", mask: "#0f3020", ml: 4, hand: "#0b1f15",
+        f: ["hhhhhhhh", "haaaaaah", "hhhaahhh", "h......h", ".ek..ke.", "mmmmmmmm", "mmmmmmmm", "mmmmmmmm"], b: chR,
+        ex: (t) => {
+          for (let s of [-1, 1]) (t.head(s * 5.6 - 1.4, -0.5, -3.4, 2.8, 8, 1.2, "#1c6b3c"), t.head(s * 5.4 - 0.7, 1.5, -3, 1.4, 4, 1, "#b6ff3b"), t.body(s * 5.3 - 1.3, 8.8, -2, 2.6, 1.4, 4, "#38e07b"));
+          (t.head(-4.3, 4.9, -4.3, 8.6, 1.3, 8.6, "#38e07b"), t.head(-1.6, 3.2, -8.5, 1.2, 1, 4.6, "#38e07b"), t.head(0.5, 1.8, -8, 1.2, 1, 4, "#38e07b"), t.body(-4.4, 9, -2.6, 8.8, 1.6, 5.2, "#38e07b"));
+        } },
+      // 4 Ay Vampiri: yüksek yaka, kanat pelerin
+      { n: ["Ay Vampiri", "Moon Vampire"], skin: "#efe3ea", hair: "#17070c", hair2: "#2c0a14", eye: "#ff1f3d", a: "#ff3b5c", top: "#1d0b12", dark: "#0c0408", leg: "#14070c", boot: "#5c0a1c",
+        f: ["hhhhhhhh", "hhhhhhhh", "hhh..hhh", "hk....kh", ".ew..we.", "........", "..kkkk..", "..w..w.."], b: ["awttttwa", "tawttwat", "ttawwatt", "tttwwttt", "tttaattt", "tttwwttt", "tttwwttt", "aaaaaaaa", "tttttttt", "tttttttt"],
+        ex: (t) => {
+          for (let s of [-1, 1]) (t.head(s * 5 - 0.6, -1.5, -4.4, 1.2, 6, 5, "#a01530"), t.body(s * 5.4 - 2.8, -7, -3.6, 5.6, 17, 0.8, "#17070c"), t.body(s * 8.6 - 1.2, -3, -3.9, 2.4, 13, 0.7, "#8a1028"), t.body(s * 9.4 - 0.5, 9.4, -4, 1, 3.4, 0.9, "#17070c"));
+          (t.body(-3.2, -7, -3.3, 6.4, 17, 0.6, "#a01530"), t.body(-1, 8.6, 2, 2, 2, 0.7, "#ff3b5c"));
+        } },
+      // 5 Galaksi Gezgini: cam başlık içinde yıldızlar, halka
+      { n: ["Galaksi Gezgini", "Galaxy Voyager"], skin: "#2b1a5c", hair: "#3a2480", hair2: "#5a3ac0", eye: "#5ff6ff", a: "#ff5fd2", top: "#efe9ff", dark: "#c3b4f0", leg: "#e2d9ff", boot: "#7a4ce0", hand: "#7a4ce0", mask: "#2b1a5c",
+        f: ["hhhhhhhh", "hkkkkkkh", "hkwkkakh", "hkkkkkkh", "heekkeeh", "hkkakkwh", "hkwkkkkh", "hhhhhhhh"], b: ["tttttttt", "tkkkkkkt", "tkakkekt", "tkkwkkkt", "tkekkakt", "tkkkkkkt", "tttttttt", "aaaaaaaa", "tttttttt", "tttttttt"],
+        ex: (t) => {
+          (t.head(-6.6, 3.4, -6.6, 13.2, 0.7, 1.4, "#ff5fd2"), t.head(-6.6, 3.4, 5.2, 13.2, 0.7, 1.4, "#ff5fd2"), t.head(-6.6, 3.4, -5.4, 1.4, 0.7, 10.8, "#5ff6ff"), t.head(5.2, 3.4, -5.4, 1.4, 0.7, 10.8, "#5ff6ff"));
+          (t.body(-3.4, 0.5, -5.4, 6.8, 9, 3.4, "#7a4ce0"), t.body(-2.6, -1.4, -5, 2, 2, 2.4, "#5ff6ff"), t.body(0.6, -1.4, -5, 2, 2, 2.4, "#5ff6ff"), t.head(-0.4, 8, -0.4, 0.8, 2.6, 0.8, "#c3b4f0"), t.head(-0.9, 10.4, -0.9, 1.8, 1.8, 1.8, "#ffe08a"));
+        } },
+      // 6 Fırtına Savaşçısı: havaya dikilmiş saç, sırtında davullar
+      { n: ["Fırtına Savaşçısı", "Storm Warrior"], skin: "#d79a6a", hair: "#fff15c", hair2: "#ffffff", eye: "#5fd0ff", a: "#fff15c", top: "#163a78", dark: "#0c2148", leg: "#122f60", boot: "#fff15c",
+        f: ["hhhhhhhh", "hhhhhhhh", "h.hhh.hh", "aaaaaaaa", ".we..ew.", "...ii...", "........", "..wwww.."], b: ["tttttttt", "tttttaat", "ttttaatt", "tttaattt", "ttaaaaat", "ttttaatt", "tttaattt", "taattttt", "dddddddd", "tttttttt"],
+        ex: (t) => {
+          for (let s = 0; s < 7; s++) t.head([-4.4, -2.6, -0.8, 1, 2.8, -1.8, 1.6][s], 7.4, [-1, 1.4, -1, 1.4, -1, -3.6, -3.6][s], 1.7, [3, 4.4, 6, 4.4, 3, 4.6, 4.6][s], 1.7, s % 2 ? "#ffffff" : "#fff15c");
+          for (let s = 0; s < 5; s++) {
+            let r = (s / 4) * Math.PI;
+            t.body(Math.cos(r) * 7.5 - 1.3, 6 + Math.sin(r) * 7 - 1.3, -4.6, 2.6, 2.6, 1.6, s % 2 ? "#5fd0ff" : "#fff15c");
+          }
+          for (let s of [-1, 1]) t.body(s * 5.4 - 1.5, 9, -2.2, 3, 1.8, 4.4, "#5fd0ff");
+        } },
+      // 7 Gölge Suikastçısı: kukuleta, yalnız mor gözler
+      { n: ["Gölge Suikastçısı", "Shadow Assassin"], skin: "#0d0b14", hair: "#17131f", hair2: "#231c33", eye: "#b06bff", a: "#5a3aa0", top: "#17131f", dark: "#0b0910", leg: "#100d17", hand: "#0b0910",
+        f: ["hhhhhhhh", "hhhhhhhh", "hkkkkkkh", "hkkkkkkh", "heekkeeh", "hkkkkkkh", "hkkkkkkh", "hhkkkkhh"], b: chR,
+        ex: (t) => {
+          (t.head(-4.7, 5.5, -4.7, 9.4, 3.3, 9.9, "#17131f"), t.head(-2.6, 8.4, -4.6, 5.2, 1.6, 6.6, "#231c33"), t.head(-1.2, 7, -6.4, 2.4, 2.6, 2.4, "#17131f"));
+          for (let s of [-1, 1]) (t.head(s * 4.5 - 0.5, -1, -4.6, 1, 7, 9, "#17131f"), t.body(s * 3.2 - 1.8, -9, -3.5, 3.2, 19, 0.8, s > 0 ? "#231c33" : "#17131f"), t.body(s * 5.4 - 1.4, 8.8, -2.2, 2.8, 1.8, 4.4, "#5a3aa0"), t.body(s * 3 - 0.4, 1, 2.2, 0.8, 5, 0.6, "#c9a6ff"));
+          t.body(-4.6, 9, -2.6, 9.2, 2, 5.4, "#231c33");
+        } },
+      // 8 Güneş Kralı: ışınlı taç, beyaz-altın zırh
+      { n: ["Güneş Kralı", "Sun King"], skin: "#b97a48", hair: "#ffb02e", hair2: "#ff8a1f", eye: "#ff8a1f", a: "#ffb02e", top: "#fff6df", dark: "#ead9ae", leg: "#f4e6c0", boot: "#ffb02e",
+        f: ["hhhhhhhh", "aaawwaaa", "........", "kk....kk", ".we..ew.", "........", "..hhhh..", ".hhhhhh."], b: ["tttttttt", "taattaat", "ttaaaatt", "taawwaat", "taawwaat", "ttaaaatt", "taattaat", "aaaaaaaa", "tttttttt", "tttttttt"],
+        ex: (t) => {
+          for (let s = 0; s < 9; s++) {
+            let r = (s / 8) * Math.PI;
+            for (let a = 0; a < 3; a++) t.head(Math.cos(r) * (6 + a * 1.5) - 0.6, 4.5 + Math.sin(r) * (6 + a * 1.5) - 0.6, -3.4, 1.3, 1.3, 1, a == 2 ? "#ff6a1f" : s % 2 ? "#ffde59" : "#ffb02e");
+          }
+          (t.head(-4.3, 6.4, -4.3, 8.6, 1.4, 8.6, "#ffb02e"), t.head(-0.8, 7, 3.6, 1.6, 2.2, 1.2, "#ff3b3b"));
+          for (let s of [-1, 1]) t.body(s * 5.4 - 1.7, 8.6, -2.5, 3.4, 2.2, 5, "#ffb02e");
+          t.body(-4.4, -8, -3.4, 8.8, 18, 0.8, "#ff8a1f");
+        } },
+      // 97 Ateş-Buz Ustası: yarısı alev, yarısı buz
+      { n: ["Ateş-Buz Ustası", "Fire-Ice Master"], skin: "#f0b98c", hair: "#ff5a14", hair2: "#ffc24a", eye: "#ffe08a", a: "#ff8a2b", top: "#3a1408", dark: "#58ccf5", leg: "#241018", boot: "#58ccf5", mask: "#58ccf5", hand: "#ff8a2b",
+        f: ["hhhhmmmm", "hhhhmmmm", "h.h.m.mm", "h......m", ".we..kw.", "........", "..kkkk..", "........"], b: ["tttttttt", "aattttdd", "taattddt", "ttaaddtt", "ttaaddtt", "ttaaddtt", "taattddt", "aaaadddd", "tttttttt", "tttttttt"],
+        ex: (t) => {
+          for (let s = 0; s < 4; s++) (t.head(-4.4 + s * 1.1, 7.6, -2.5 + (s % 2) * 3, 1.5, 2.6 + s * 0.9, 1.6, s % 2 ? "#ffc24a" : "#ff3a10"), t.head(2.9 - s * 1.1, 7.6, -2.5 + (s % 2) * 3, 1.5, 2.6 + s * 0.9, 1.6, s % 2 ? "#e8fcff" : "#58ccf5"));
+          for (let [s, r, a, o] of [[-1, "#ff5a14", "#ffc24a", "#ff2a12"], [1, "#58ccf5", "#e8fcff", "#2f9ad8"]]) (t.body(s * 5.5 - 1.6, 8.6, -2.2, 3.2, 2.6, 4.4, r), t.body(s * 5.6 - 2.4, 4, -3.9, 4.8, 5.6, 0.7, r), t.body(s * 9 - 1.7, 6, -4.2, 3.4, 5.6, 0.7, a), t.body(s * 11.4 - 1, 8.4, -4.4, 2, 5, 0.7, o));
+        } },
+      // 98 Sakura Samuray: geniş hasır şapka, pembe kimono
+      { n: ["Sakura Samuray", "Sakura Samurai"], skin: "#f3cfb0", hair: "#2a1a24", hair2: "#3d2634", eye: "#c2307a", a: "#ff6ab4", top: "#ffb8de", dark: "#ff8cc8", leg: "#4a1c38", boot: "#2a1a24",
+        f: ["hhhhhhhh", "hhhhhhhh", "hhhhhhhh", "h.hh.h.h", ".we..ew.", ".a....a.", "...kk...", "........"], b: ["wttttttw", "twttttwt", "ttwttwtt", "tttwwttt", "attwwtta", "ttttttat", "dddddddd", "kkkkkkkk", "kkkaakkk", "tttttttt"],
+        ex: (t) => {
+          for (let s = 0; s < 4; s++) t.head(-7.4 + s * 1.8, 6.6 + s * 1.05, -7.4 + s * 1.8, 14.8 - s * 3.6, 1.1, 14.8 - s * 3.6, s % 2 ? "#d8a860" : "#e8c078");
+          for (let [s, r] of [[-3, 4], [-1.4, 4.8], [-2.2, 3.4]]) t.head(s - 0.8, r + 2.6, 6.4, 1.6, 1.6, 1.2, "#ff6ab4");
+          for (let s of [-1, 1]) (t.body(s * 5.5 - 1.8, 7.4, -2.4, 3.6, 2.8, 4.8, "#ff8cc8"), t.head(s * 4.2 - 0.5, -2, -2, 1, 7, 4, "#2a1a24"));
+          (t.body(-3, 1, -5.4, 6, 3.6, 3, "#ff6ab4"), t.body(-1, 0.6, -5.8, 2, 4.4, 3.4, "#ffffff"));
+        } },
+      // 99 Denge Ustası: ikiye bölünmüş siyah-beyaz, sırtında ying-yang halkası
+      { n: ["Denge Ustası", "Balance Master"], skin: "#f4f4f8", hair: "#ffffff", hair2: "#e4e4ee", eye: "#0b0b10", a: "#c8c8d8", top: "#ffffff", dark: "#0b0b10", leg: "#0b0b10", boot: "#ffffff", mask: "#0b0b10", arm: "#ffffff", hand: "#0b0b10", sp: 1,
+        f: ["kkkkhhhh", "kkkkhhhh", "kkkkhhhh", "kkkk....", "kwwkekke", "kkkk....", "kkkk.kk.", "kkkk...."], b: ["kkkkwwww", "kkkkwwww", "kkkkkwww", "kkwkkwww", "kkkkkwww", "kkkwwwww", "kkkwwkww", "kkkwwwww", "kkkkwwww", "kkkkwwww"],
+        ex: (t) => {
+          for (let s = 0; s < 16; s++) {
+            let r = (s / 16) * Math.PI * 2;
+            t.body(Math.cos(r) * 8 - 1.2, 6 + Math.sin(r) * 8 - 1.2, -4.8, 2.4, 2.4, 1.3, s < 4 || s > 11 ? "#ffffff" : "#0b0b10");
+          }
+          (t.head(-4.2, 7.6, -4.2, 4.2, 1.8, 8.4, "#0b0b10"), t.head(0, 7.6, -4.2, 4.2, 1.8, 8.4, "#ffffff"), t.head(-1.3, 9, -3.6, 2.6, 2.8, 2.6, "#0b0b10"), t.head(-0.7, 11.4, -3, 1.4, 1.6, 1.4, "#ffffff"));
+          (t.body(-6.9, 8.4, -2.4, 3.2, 2.2, 4.8, "#0b0b10"), t.body(3.7, 8.4, -2.4, 3.2, 2.2, 4.8, "#ffffff"), t.body(-4.6, -8, -3.3, 4.6, 14, 0.7, "#0b0b10"), t.body(0, -8, -3.3, 4.6, 14, 0.7, "#ffffff"));
+        } },
+      // 100 Ruhların Efendisi: sekiz renkli taç ve sekiz ruh
+      { n: ["Ruhların Efendisi", "Lord of Spirits"], skin: "#1a2244", hair: "#dfe9ff", hair2: "#a9bcf5", eye: "#ffffff", a: "#ffcf3a", top: "#2a2f5c", dark: "#171a38", leg: "#1c2048", boot: "#ffcf3a", hand: "#dfe9ff",
+        f: ["hhhhhhhh", "haaaaaah", "hkkkkkkh", "hkkkkkkh", "hwwkkwwh", "hkkkkkkh", "hhkkkkhh", "hhhkkhhh"], b: chB,
+        ex: (t) => {
+          SZT.forEach((s, r) => {
+            let a = (r / 8) * Math.PI * 2,
+              o = (r / 7) * Math.PI;
+            (t.head(Math.cos(a) * 4.2 - 0.7, 7.6, Math.sin(a) * 4.2 - 0.7, 1.4, 3.4, 1.4, s.j == "#ffffff" ? s.b : s.f[0]), t.body(Math.cos(o) * 9 - 0.9, 5 + Math.sin(o) * 9 - 0.9, -4.6, 1.8, 1.8, 1.8, s.f[0]), t.body(Math.cos(o) * 7 - 0.4, 5 + Math.sin(o) * 7 - 0.4, -4.2, 0.9, 0.9, 0.9, "#ffffff"));
+          });
+          for (let s of [-1, 1]) (t.body(s * 5.5 - 1.8, 8.6, -2.5, 3.6, 2.6, 5, "#ffcf3a"), t.body(s * 2.4 - 2.2, -9, -3.4, 4.4, 19, 0.8, s > 0 ? "#dfe9ff" : "#a9bcf5"));
+        } },
+    ];
+  chD.forEach((o, t) => {
+    let e = CHT[t];
+    (qa.push({ n: L(o.n[0], o.n[1]), p: 0, ch: e }), e0.push(chMk(o)), n0.push(e > 96 ? RTC[e] : SZT[e - 1].f[0]));
+  });
+  var skOf = (i) => CH0 + CHT.indexOf(i > 96 ? i : ((i - 1) % 8) + 1),
+    // Başkasının özel karakteri yalnız o kılıca hakkı varsa görünür
+    skK = (i, t) => {
+      i |= 0;
+      if (i < CH0) return i;
+      let e = qa[i];
+      return e && en.some((n, s) => n.ch != null && skOf(n.ch) == i && chOk(s, t)) ? i : 0;
+    },
+    skSync = () => {
+      let i = [];
+      for (let t of N.knives) {
+        let e = en[t];
+        if (!e || e.ch == null) continue;
+        let n = skOf(e.ch);
+        N.skins.includes(n) || (N.skins.push(n), i.push(n));
+      }
+      return i;
+    };
   {
     let i = (t, e) => {
       let n = parseInt(t.slice(1), 16),
@@ -26970,6 +27119,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (N.knives = i(N.knives, (t) => !!en[t])),
       N.knives.includes(0) || N.knives.unshift(0),
       N.knives.includes(N.kn) || (N.kn = 0),
+      skSync(),
       (N.name = String(N.name || "").slice(0, 12)),
       (N.set = typeof N.set == "object" && N.set ? N.set : {}));
     let t = typeof N.cos == "object" && N.cos ? N.cos : {},
@@ -26986,6 +27136,11 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (localStorage.setItem(Ld, t), localStorage.setItem(Ld + "b", t), localStorage.setItem("as3d_sv", "1"));
     },
     Si = () => {
+      let i = skSync();
+      if (i.length && en[N.kn] && en[N.kn].ch != null && i.includes(skOf(en[N.kn].ch))) {
+        N.skin = skOf(en[N.kn].ch);
+        Yt == "menu" && Le && !RW && rwEnd();
+      }
       try {
         svW(N);
       } catch {}
@@ -28525,6 +28680,8 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       }
       (c && !W && ((P.buf.length = 0), (P.ex = P.ey = P.ez = 0)),
         y0(P, { t: C, x: h, y: u, z: f, yaw: m, pt: x, h: p }));
+      a = skK(a, r);
+      P.skin = a;
       let G = a + "|" + xh(o);
       (!P.ch || P.ch.key !== G) && (P.ch && ie.remove(P.ch.g), (P.ch = new Ts(a, xh(o))), ie.add(P.ch.g));
     }
@@ -30924,6 +31081,13 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
   }
   function nb(i) {
     if (!Le) return;
+    if (RW) {
+      if (document.body.dataset.s == "rw") {
+        for (let t of PT.ch.values()) t.c.g.visible = !1;
+        return rwRun(i);
+      }
+      rwEnd();
+    }
     Qc += i;
     let t = Le.g.position,
       e = 0.55 + Math.sin(Qc * 0.16) * 0.35,
@@ -31152,10 +31316,11 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
         );
     (i == "k" &&
       qa.forEach((s, r) =>
+        (r < CH0 || N.skins.includes(r)) &&
         e(
           s.n,
-          "Karakter",
-          ["#e4573d", "#b9c7cf", "#49ad5e", "#d3a24a", "#f4f1ea", "#d5e4f0", "#b8a9dc", "#ff9f4a"][r],
+          r < CH0 ? "Karakter" : L("Özel kılıcıyla geldi", "Came with its special sword"),
+          ["#e4573d", "#b9c7cf", "#49ad5e", "#d3a24a", "#f4f1ea", "#d5e4f0", "#b8a9dc", "#ff9f4a"][r] || n0[r],
           N.skins.includes(r),
           N.skin == r,
           s.p,
@@ -32732,7 +32897,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           s = 1;
         e.t += i;
         try {
-          s = e.t < (e.dur || n.d) && Yt == "game" && n.u(e, i, e.t / (e.dur || n.d)) !== 0;
+          s = e.t < (e.dur || n.d) && (Yt == "game" || (e.rw && RW && Yt == "menu")) && n.u(e, i, e.t / (e.dur || n.d)) !== 0;
         } catch (r) {
           (console.warn("nv", e.k, r), (s = 0));
         }
@@ -33214,7 +33379,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           t > 2.74 && !e.hd && ((e.hd = 1), e.ac.forEach((l) => (l.visible = !1)));
         },
         x(e) {
-          (e.pm && ie.remove(e.pm.g), e.p && e.p.rt === e && (e.p.rt = null), RT === e && (RT = null));
+          (e.pm && !e.keep && ie.remove(e.pm.g), e.keep && e.pm.hand.scale.setScalar(1), e.p && e.p.rt === e && (e.p.rt = null), RT === e && (RT = null));
           e.p && e.p.ch && ((e.p.ch.g.rotation.z = 0), e.p.ch.hand.scale.setScalar(1));
         },
       },
@@ -33272,7 +33437,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     };
   function rtBoom(i, t, e, n, s, r) {
     (nvAdd("boom", { kk: n, x: i, y: t, z: e, s: r }), r > 0.8 && rtSnd(n, s ? null : [i, t, e], 1));
-    let a = Math.hypot(i - D.x, e - D.z);
+    let a = Math.hypot(i - D.x, e - D.z) || 0;
     ((ss = Math.max(ss, s ? 0.85 : Math.max(0, 0.6 - a * 0.04) * r)), Oi.position.set(i, t + 0.5, e), Oi.color.set(RTS[n].a), (Oi.intensity = 26));
   }
   // Karakter duruşu: kılıç göğe, ayaklar yerden kesik
@@ -33363,12 +33528,13 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   }
   // --- Yeteneklerin görüntüsü (hasarı oda sahibi hesaplar, burası sadece çizer) ---
   var nvOwn = (i) => {
+      if (i === "rw") return RW && Le ? [Le.g.position.x, (RW.y0 || 0) + 1.2, Le.g.position.z] : null;
       if (i === Ht) return [D.x, D.y + 1.2, D.z];
       let t = Jt.get(i);
       return t ? [t.x, t.y + 1.2, t.z] : null;
     },
     nvYaw = (i) => Math.atan2(i[0], i[2]),
-    abFoe = (i) => i !== Ht && !(ue[le].team && (Jt.get(i) || {}).team === di),
+    abFoe = (i) => i !== "rw" && i !== Ht && !(ue[le].team && (Jt.get(i) || {}).team === di),
     nHuman = (i, t, e, n) => {
       let s = new Ve();
       i.g.add(s);
@@ -33451,9 +33617,9 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       },
       3: {
         i(e, c) {
-          let t = e.id === Ht ? N.kn : (Jt.get(e.id) || {}).kn | 0;
+          let t = e.id === "rw" ? RW.kn : e.id === Ht ? N.kn : (Jt.get(e.id) || {}).kn | 0;
           ((e.sm = new cn({ vertexColors: !0, toneMapped: !1 })), e.m.push(e.sm), (e.sw = new kt(hn("k" + t), e.sm)), (e.pv = new Ve()), e.g.add(e.pv), e.pv.add(e.sw), e.sw.scale.setScalar(2.3), (e.sw.position.z = -0.4), (e.tr = mkTrail(ie)));
-          e.th = e.id === Ht ? AW : Jt.get(e.id);
+          e.th = e.id === "rw" ? RW : e.id === Ht ? AW : Jt.get(e.id);
           e.th && (e.th.th = 1);
         },
         u(e, i, c) {
@@ -33737,7 +33903,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
           }
           // Biz içerideysek ekran renksiz
           let l = Math.hypot(D.x - e.o[0], D.z - e.o[2]);
-          l < a && D.y > e.o[1] - 3 && D.y < e.o[1] + 6 && t < 6.1 && (ywIn = 1);
+          e.rw && t < 6.1 && (ywIn = 1);
+          l < a && !e.rw && D.y > e.o[1] - 3 && D.y < e.o[1] + 6 && t < 6.1 && (ywIn = 1);
           if (t > 6.35 && !e.bo) {
             ((e.bo = 1), rtBoom(e.o[0], e.o[1] + 1.2, e.o[2], 99, e.id === Ht, 1));
             // Renkler geri döner
@@ -33833,6 +34000,108 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       Q() < e * (yyLo() ? 5 : 16) && gn(i[0] + Math.sin(s) * 0.55, i[1] + 0.1 + Q() * 1.6, i[2] + Math.cos(s) * 0.55, Math.cos(s) * 0.8, 1.1, -Math.sin(s) * 0.8, nC([t.a, t.b, t.c]), 0.07, 0.7, -0.6);
     }
   };
+  // ===== Ödüller ekranı: kılıcı ve karakteri canlı sahnede gösterir =====
+  var RW = null,
+    RWT = {
+      1: [["Altın ejder gökten iner, etrafında sarmal çizer ve içine dalar.", "A golden dragon comes down, spirals around you and dives in."], ["Baktığın yöne ejderha fırlatır, önüne çıkan herkese 25 hasar verir.", "Launches a dragon forward, 25 damage to everyone in its path."]],
+      2: [["Yerden buz kristalleri büyür, tepende dev bir kar tanesi döner.", "Ice crystals grow from the ground under a giant snowflake."], ["6 metre çevrendeki rakiplere 20 hasar verir ve 2 saniye yavaşlatır.", "20 damage to enemies within 6 m and slows them for 2 seconds."]],
+      3: [["Dev yılan ayaklarından başına kadar sarılarak tırmanır.", "A giant serpent coils up from your feet to your head."], ["Kılıcı bumerang gibi fırlatır. Giderken 16, dönerken 16 hasar verir.", "Throws the sword like a boomerang: 16 damage going out, 16 coming back."]],
+      4: [["Arkanda kızıl ay doğar, yarasalar etrafında uçar.", "A crimson moon rises behind you while bats circle."], ["Geniş bir hilal dalgası yollar, değdiği herkese 25 hasar verir.", "Sends a wide crescent wave, 25 damage to everyone it touches."]],
+      5: [["Gezegenler ve yıldız tozu yörüngene girer, sonra sana çöker.", "Planets and stardust orbit you, then collapse into you."], ["Rakipleri içine çeken kara delik açar, patlayınca 25 hasar verir.", "Opens a black hole that pulls enemies in and bursts for 25 damage."]],
+      6: [["Fırtına bulutu toplanır, kılıcına yıldırımlar düşer.", "A storm gathers and lightning strikes your sword."], ["3 rakibe sıçrayan şimşek atar: 25, 18 ve 12 hasar.", "Lightning that jumps to 3 enemies: 25, 18 and 12 damage."]],
+      7: [["Gölgelerin yerden kalkar, çevreler ve içine girer.", "Your shadows rise, circle you and merge into you."], ["8 metre ileri ışınlanır gibi atılır, yolundakilere 25 hasar verir.", "Dashes 8 m in a blink, 25 damage to everyone on the way."]],
+      8: [["Tepende güneş doğar, sırtında ışıktan kanatlar açılır.", "The sun rises above you and wings of light open."], ["Kılıcın ucundan lazer çıkar, hattaki herkese 25 hasar verir.", "Fires a laser from the tip, 25 damage to everyone in line."]],
+      97: [["Ateş kuşu ve buz kuşu ters yönlerde etrafında uçar.", "A fire bird and an ice bird circle you in opposite directions."], ["Gidip geri dönen iki kuş yollar, her biri 14 hasar verir.", "Sends two birds out and back, 14 damage each."]],
+      98: [["Arkanda kiraz ağacı büyür, yaprakları girdap olur.", "A cherry tree grows behind you and its petals swirl."], ["İlerleyen yaprak hortumu 8 hasar vura vura geçer, en çok 24.", "A moving petal storm hits for 8 again and again, up to 24."]],
+      99: [["Siyah ve beyaz iki balık dev ying-yang'ın üstünde döner.", "A black and a white koi circle above a giant yin-yang."], ["ULTİ: 12 metrelik alan 6 saniye siyah-beyaz olur, içindeki rakipler saniyede 8 hasar alır. Sonrasında: 20 hasar veren ve vurursa sana 20 can getiren patlama.", "ULTIMATE: a 12 m area turns black and white for 6 seconds, 8 damage per second to enemies inside. After that: a blast for 20 damage that heals you 20 if it hits."]],
+      100: [["Sekiz şampiyon kılıcı gökten iner ve tek kılıçta birleşir.", "All eight champion swords descend and merge into one."], ["Sekiz ruh kılıcı rakiplere uçar, her biri 6 hasar verir, kişi başı en çok 30.", "Eight spirit swords fly at enemies, 6 damage each, up to 30 per target."]],
+    },
+    rwL = (i) => i[LG == "en" ? 1 : 0],
+    rwKn = (i) => (i > 96 ? spNo(i) : SZ0 + i - 1),
+    rwOpen = () => {
+      (ls("rw"), Le && (RW = null));
+      let i = H("rwl");
+      i.innerHTML = "";
+      for (let t of CHT) {
+        let e = document.createElement("button"),
+          n = N.knives.some((s) => en[s] && en[s].ch != null && rtK(en[s].ch) == t);
+        ((e.className = "b"), (e.dataset.k = t), e.style.setProperty("--c", t == 7 ? "#9b5cff" : RTS[t].a));
+        e.innerHTML = `<b>${t > 96 ? en[rwKn(t)].n : szName(t)}${n ? " ✓" : ""}</b><small>${qa[skOf(t)].n}</small>`;
+        e.onclick = () => (ct("ui"), rwPick(t));
+        i.append(e);
+      }
+      rwPick(SV.co != null ? rtK(SZ(srvT())) : 1);
+    },
+    rwPick = (i) => {
+      if (!Le) return;
+      rwClr();
+      let t = rwKn(i),
+        e = Le.g.position.clone();
+      (ie.remove(Le.g), (Le = new Ts(skOf(i), null)), Le.g.position.copy(e), Le.setGun(2, t, N.name || L("Şampiyon", "Champion")), ie.add(Le.g));
+      ((RW = { k: i, kn: t, t: 0, s: 0 }), document.querySelectorAll("#rwl button").forEach((n) => n.classList.toggle("on", n.dataset.k == i)));
+      let n = document.querySelector("#rwl .on");
+      n && n.scrollIntoView({ block: "nearest", inline: "nearest" });
+      let s = i == 100 ? L("Sekiz şampiyon kılıcının hepsini topla.", "Collect all eight champion swords.") : i > 96 ? L("Üst üste 4 dönem birinci ol. Üç pençeden biri rastgele gelir.", "Finish 1st in 4 seasons in a row. You get one of the three claws at random.") : L(`${i}. ve ${i + 8}. dönemi birinci bitir. Üstünde adın yazar.`, `Finish season ${i} or ${i + 8} in 1st place. It carries your name.`);
+      H("rwi").innerHTML = `<h2 style="color:${i == 7 ? "#c9a6ff" : RTS[i].a}">${en[t].n}</h2><p>👤 <b>${qa[skOf(i)].n}</b> ${L("kılıçla birlikte gelir", "comes with the sword")}</p><p><b>🏆 ${L("Nasıl kazanılır", "How to get it")}</b><br>${s}</p><p><b>✨ ${be ? L("Uyanış (NİŞAN tuşu)", "Awakening (AIM button)") : L("Uyanış (sağ tık)", "Awakening (right click)")}</b><br>${rwL(RWT[i][0])} ${L("3 saniye sürer, 45 saniyede bir.", "Takes 3 seconds, every 45 seconds.")}</p><p><b>⚡ ${RTS[i].q[LG == "en" ? 1 : 0]}</b><br>${rwL(RWT[i][1])} ${be ? L("Uyanıştan sonra 12 saniye boyunca NİŞAN tuşuyla kullanılır.", "Press AIM to use it for 12 seconds after awakening.") : L("Uyanıştan sonra 12 saniye boyunca sağ tıkla kullanılır.", "Right click to use it for 12 seconds after awakening.")}</p>`;
+      H("rwi").scrollTop = 0;
+    },
+    rwClr = () => {
+      for (let i of NV) i.rw && (i.t = 99, (i.dur = 0.01));
+      for (let i = NV.length - 1; i >= 0; i--) {
+        let t = NV[i];
+        t.rw && (NVD[t.k].x && NVD[t.k].x(t), nvDel(t), NV.splice(i, 1));
+      }
+    },
+    rwEnd = () => {
+      RW && (rwClr(), (RW = null), (ia.style.filter = ""), ie.remove(Le.g));
+      if (!Le) return;
+      let i = Le.g.position.clone();
+      ((Le = new Ts(N.skin, null)), Le.g.position.copy(i), Le.setGun(N.eqp), ie.add(Le.g));
+    };
+  // Her karede: vuruşlar → uyanış → yetenek → baştan
+  function rwRun(i) {
+    let t = RW,
+      e = Le.g.position,
+      n = innerWidth / innerHeight > 1.05,
+      s = t.k == 99 ? 199 : t.k,
+      r = 0.55 + 1.75;
+    t.t += i;
+    let a = t.t,
+      o = 2.6,
+      l = o + RTD + 0.5,
+      c = l + (s == 199 ? 7.4 : 3.2);
+    t.y0 == null && (t.y0 = _t.floor(e.x, e.y + 1.5, e.z));
+    let h = Math.max(0, ...NV.filter((m) => m.rw && m.k == "rit").map((m) => m.li || 0));
+    if (a >= o && t.s == 0) ((t.s = 1), nvAdd("rit", { kk: t.k, own: 1, keep: 1, rw: 1, pm: Le, kn: t.kn, x: e.x, y: t.y0, z: e.z, yaw: 0.35, ca: 0.55 }));
+    if (a >= l && t.s == 1) {
+      t.s = 2;
+      let m = [Math.sin(r), 0, Math.cos(r)],
+        x = [e.x, t.y0 + 1.3, e.z],
+        p = _t.ray(...x, ...m, ABT[s].m || 8);
+      nvAdd("ab", { kk: s, id: "rw", rw: 1, o: s == 199 ? [e.x, t.y0, e.z] : x, dv: m, l: Math.min(p ? p.t - 0.2 : ABT[s].m || 8, 12), q: [] });
+    }
+    if (a >= c) ((t.t = 0), (t.s = 0));
+    let u = NV.some((m) => m.rw && m.k == "rit"),
+      f = -1,
+      g = 1;
+    // Gösteri vuruşları ve yetenek savuruşu
+    for (let [m, x] of [[0.5, 1], [1.2, -1], [1.9, 1], [l, 1]]) a >= m && a < m + 0.5 && ((f = (a - m) / 0.5), (g = x));
+    if (!u) {
+      (Le.g.position.set(e.x, t.y0, e.z), (Le.g.rotation.y = a >= l && s != 199 ? Ft(0.35, r, we((a - l + 0.25) / 0.2) * (1 - we((a - l - 1.4) / 0.4))) : 0.35), Le.hand.scale.setScalar(1.3), (Le.g.visible = !0));
+      Le.pose(i, [0, 0], 0, 0.02 + Math.sin(a * 2) * 0.02, { kn: t.kn, mp: f, md: g });
+      Le.gun.visible = !t.th;
+    }
+    // Kamera: uyanışta ve yetenekte geri açılır
+    let d = (n ? 4.6 : 6.2) + (u ? 1.3 : 0) + (a >= l ? (s == 199 ? 9 : 3) : 0);
+    t.cd = t.cd == null ? d : t.cd + (d - t.cd) * Math.min(1, i * 3);
+    let v = 0.55 + Math.sin(a * 0.5) * 0.12,
+      M = t.y0 + 1.5 + (s == 199 && a >= l ? 2.5 : 0);
+    t.cy = t.cy == null ? M : t.cy + (M - t.cy) * Math.min(1, i * 3);
+    let y = _t.ray(e.x, t.y0 + 1.6, e.z, Math.sin(v), 0.05, Math.cos(v), t.cd),
+      A = Math.max(1.5, (y ? y.t : t.cd) - 0.3);
+    (Ct.position.set(e.x + Math.sin(v) * A, t.cy, e.z + Math.cos(v) * A), Ct.lookAt(e.x, t.y0 + (n ? 1.15 : 0.5) + h * 0.4, e.z), Ct.fov != 48 && ((Ct.fov = 48), Ct.updateProjectionMatrix()), (Ct.fv = 48), (pt.visible = !1), Is && (Is.visible = !1));
+  }
+  (qn("lbrwb", () => (Ui(), ct("ui"), rwOpen())), qn("rwx", () => (ct("ui"), ls("lb"), lbDraw())));
   // --- Üçüncü şahıs: aynı kareler gövdeye uygulanır ---
   function tpKnife(i, t, e, n, s, p) {
     // i: model, t: bıçak no, e: savurma 0-1 (yoksa -1), n: yön, s: çekme 0-1 (yoksa -1)
@@ -34210,8 +34479,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         ((H("lbsz").textContent = L(`Dönem ${t} · ${szName(t)}`, `Season ${t} · ${szName(t)}`)),
           (H("lbse").textContent = L(`Bitişe ${n} gün ${s} saat`, `Ends in ${n} days ${s} hours`)),
           (H("lbrw").innerHTML = L(
-            `<b>1.</b> Adının yazılı olduğu <b style="color:${en[r].c}">${szName(t)} Şampiyon Kılıcı</b> + 150.000 SC + 5 seviye<br><b>2.</b> 75.000 SC + 2 seviye · <b>3.</b> 40.000 SC + 1 seviye`,
-            `<b>1st:</b> the <b style="color:${en[r].c}">${szName(t)} Champion Sword</b> with your name on it + 150,000 SC + 5 levels<br><b>2nd:</b> 75,000 SC + 2 levels · <b>3rd:</b> 40,000 SC + 1 level`,
+            `<b>1.</b> Adının yazılı olduğu <b style="color:${en[r].c}">${szName(t)} Şampiyon Kılıcı</b> + <b>${qa[skOf(t)].n}</b> karakteri + 150.000 SC + 5 seviye<br><b>2.</b> 75.000 SC + 2 seviye · <b>3.</b> 40.000 SC + 1 seviye`,
+            `<b>1st:</b> the <b style="color:${en[r].c}">${szName(t)} Champion Sword</b> with your name on it + the <b>${qa[skOf(t)].n}</b> character + 150,000 SC + 5 levels<br><b>2nd:</b> 75,000 SC + 2 levels · <b>3rd:</b> 40,000 SC + 1 level`,
           )));
         let a = H("lbcv");
         a.k != r && ((a.k = r), a.getContext("2d").clearRect(0, 0, a.width, a.height), th(a, hn("k" + r), "k" + r));
@@ -35081,7 +35350,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       ["w", L("Silahlar", "Weapons"), Lt.map((i, t) => [t, i.n, !!i.price])],
       ["k", L("Bıçaklar", "Knives"), en.map((i, t) => [t, i.n, i.ch == null && t > 0])],
       ["ch", L("Şampiyon kılıçları", "Champion swords"), en.map((i, t) => [t, i.n, (i.ch >= 1 && i.ch <= SZT.length) || i.ch > 96])],
-      ["s", L("Karakterler", "Characters"), qa.map((i, t) => [t, i.n, t > 0])],
+      ["s", L("Karakterler", "Characters"), qa.slice(0, CH0).map((i, t) => [t, i.n, t > 0])],
       ["g", L("Ekipman", "Gear"), Qn.map((i) => [i.id, i.n, !0])],
       ["da", L("Danslar", "Dances"), vi.da.map((i, t) => [t, i.n, t > 0])],
       ["ke", L("Öldürme efekti", "Kill effect"), vi.ke.map((i, t) => [t, i.n, t > 0])],
@@ -35097,6 +35366,10 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       let a = r.indexOf(t);
       if (e) {
         a >= 0 && r.splice(a, 1);
+        if ((i == "k" || i == "ch") && en[t] && en[t].ch != null) {
+          let o = skOf(en[t].ch);
+          N.knives.some((l) => en[l] && en[l].ch != null && skOf(en[l].ch) == o) || ((N.skins = N.skins.filter((l) => l != o)), N.skin == o && (N.skin = 0));
+        }
         (i == "w" && N.eqp == t && (N.eqp = 1), (i == "k" || i == "ch") && N.kn == t && (N.kn = 0), i == "s" && N.skin == t && (N.skin = 0), i == "g" && N.gearOn == t && (N.gearOn = null), vi[i] && N.con[i] == t && (N.con[i] = 0));
       } else a < 0 && r.push(t);
       return s[1];
