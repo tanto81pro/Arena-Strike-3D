@@ -61,8 +61,9 @@ service cloud.firestore {
 
     // Google hesabi ile bulut kayit: sadece hesabin sahibi okur/yazar
     match /asSave/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid
-        && (request.resource == null || request.resource.data.d.size() < 400000);
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.d is string && request.resource.data.d.size() < 400000;
     }
   }
 }
