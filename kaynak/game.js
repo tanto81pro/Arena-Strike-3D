@@ -35071,11 +35071,11 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     let n = chN(String(e)),
       s = LG == "en",
       r = [
-        [/(?<!\p{L})(selam|slm|sa|merhaba|mrb|hi|hello|hey)(?!\p{L})/u, s ? ["Hi!", "Hey!", "Hello 👋"] : ["Selam!", "Aleyküm selam 😄", "Selamlar!", "Merhaba 👋"], 0.85],
-        [/(?<!\p{L})(gg|wp|iyi oyun|good game)(?!\p{L})/u, s ? ["GG!", "gg wp", "Good game!"] : ["GG!", "İyi oyun!", "gg wp"], 0.8],
-        [/(?<!\p{L})(kolay|ez|easy|noob|zayıf)(?!\p{L})/u, s ? ["We'll see 😏", "It's not over yet!", "Don't be so sure"] : ["Bakalım 😏", "Daha bitmedi!", "O kadar emin olma"], 0.8],
+        [/(?:^|[^\p{L}])(selam|slm|sa|merhaba|mrb|hi|hello|hey)(?!\p{L})/u, s ? ["Hi!", "Hey!", "Hello 👋"] : ["Selam!", "Aleyküm selam 😄", "Selamlar!", "Merhaba 👋"], 0.85],
+        [/(?:^|[^\p{L}])(gg|wp|iyi oyun|good game)(?!\p{L})/u, s ? ["GG!", "gg wp", "Good game!"] : ["GG!", "İyi oyun!", "gg wp"], 0.8],
+        [/(?:^|[^\p{L}])(kolay|ez|easy|noob|zayıf)(?!\p{L})/u, s ? ["We'll see 😏", "It's not over yet!", "Don't be so sure"] : ["Bakalım 😏", "Daha bitmedi!", "O kadar emin olma"], 0.8],
         [/(haha|ahah|lol|xd|😂)/, s ? ["😂", "hahaha", "xD"] : ["😂", "hahaha", "xD"], 0.6],
-        [/(?<!\p{L})(yardım|help|gel)(?!\p{L})/u, s ? ["On my way!", "Hold on!"] : ["Geliyorum!", "Dayan!"], 0.6],
+        [/(?:^|[^\p{L}])(yardım|help|gel)(?!\p{L})/u, s ? ["On my way!", "Hold on!"] : ["Geliyorum!", "Dayan!"], 0.6],
         [/./, s ? ["😄", "Let's go!", "I'll get you!", "Good luck!"] : ["😄", "Hadi bakalım!", "Yakalarım seni!", "Bol şans!"], 0.3],
       ].find((l) => l[0].test(n));
     if (!r || Q() > r[2]) return;
@@ -35871,3 +35871,4 @@ three/build/three.module.js:
    * SPDX-License-Identifier: MIT
    *)
 */
+window.__ok = 1;
