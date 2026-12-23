@@ -39,6 +39,7 @@ Telefonda ve tablette tuşlar ekranda çıkar.
 - Şampiyon kılıçları ve pençelerde uyanış: sağ tıkla (dokunmatikte NİŞAN) her silahın kendi sahnesi oynar, ardından 12 saniye boyunca sağ tık o silahın yeteneğini kullanır (ejder, buz patlaması, bumerang, hilal dalgası, kara delik, zincir şimşek, gölge atılışı, güneş ışını ve dahası)
 - Ying-Yang Pençe'nin ultisi: her uyanışta bir kez, 6 saniye boyunca 12 metrelik alan siyah-beyaz olur, yer dönen dev bir ying-yang'a dönüşür ve içindeki rakipler saniyede 8 hasar alır
 - Her özel kılıcın kendi karakteri var (12 karakter), kılıç kazanılınca birlikte gelir. Sıralamadaki "Ödüllere bak" ekranı kılıcı, karakteri, uyanışı ve yeteneği canlı gösterir
+- Telefonda sade düzen: ekranda yalnız gereken tuşlar durur, kalanlar ☰ içinde. Tuş adları eldeki silaha göre değişir (ATEŞ/VUR, NİŞAN/UYANIŞ/ULTİ). Ayarlar > Tuş düzeni ile hepsi geri gelir
 - Üst üste 4 dönem birincisi olana üç pençeden biri (Ying-Yang, Ateş-Buz, Sakura), sekiz şampiyon kılıcının tamamına sahip olana Sekiz Ruh
 - Günlük giriş ödülü (7 günlük seri, 7. gün 25.000 SC)
 - Arkadaş davet linki: gelen arkadaş ilk maçını bitirince ikisi de 5.000 SC alır

@@ -30164,7 +30164,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
     },
     { passive: !0 },
   );
-  var Ad = () => (innerWidth > innerHeight ? "y" : "d"),
+  var Ad = () => ((innerWidth > innerHeight ? "y" : "d")) + (typeof ezOn == "function" && ezOn() ? "e" : ""),
     qM = () => ((N.set.lay = N.set.lay || {})[Ad()] = N.set.lay[Ad()] || {});
   function lh() {
     let i = (N.set.lay && N.set.lay[Ad()]) || {};
@@ -30329,7 +30329,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       r("bB", Hd),
       r("bZ", z0),
       r("bV", () => cvN()),
-      r("bA", () => (Wi = Wi ? 0 : 1)),
+      r("bA", () => (tbKn() && !(spCh() && !ue[le].gg) ? Al() : (Wi = Wi ? 0 : 1))),
       r("bR", Al),
       r("bW", () => ta(Ye == 1 ? (an ? 3 : 2) : Ye == 3 ? 2 : 1)),
       r("bE", Gd),
@@ -31200,7 +31200,7 @@ normal=normalize((viewMatrix*vec4(hqN,0.)).xyz);`
       (H("name").value = N.name),
       (H("lo").innerHTML =
         `<b style="color:${Lt[N.eqp].r ? Ki[Lt[N.eqp].r].c : "#fff"}">${Lt[N.eqp].n}</b> · ${en[N.kn].n} · ${qa[N.skin].n}${N.gearOn ? " · " + Qn.find((i) => i.id == N.gearOn).i : ""}`),
-      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${7}.2`),
+      (H("stat").textContent = `${N.st.k} öldürme · ${N.st.w} galibiyet · sürüm ${7}.4`),
       mReady && mEnter());
   }
   function Cl(i = "w") {
@@ -33514,14 +33514,17 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       else AW.rc - t > 1.2 && bn(L(`Kılıç dinleniyor: ${Math.ceil(AW.rc - t)} sn`, `The sword is resting: ${Math.ceil(AW.rc - t)} s`), "#9aa6c4");
     };
   function awHud() {
+    be && tbL();
     let i = H("awb"),
       t = Yt == "game" && D.al && !RT && qe == "play" && !ue[le].gg ? spCh() : 0;
     if (!t) return void (i.style.display != "none" && (i.style.display = "none"));
     let e = Zt(),
-      n = AW.on > e && AW.k == t,
-      s = RTS[n && t == 99 && AW.ul ? 199 : t],
+      n = AW.on > e && AW.k == t;
+    // Telefonda bilgi zaten tuşun üstünde
+    if (be && !n) return void (i.style.display != "none" && (i.style.display = "none"));
+    let s = RTS[n && t == 99 && AW.ul ? 199 : t],
       r = be ? L("NİŞAN", "AIM") : L("Sağ tık", "Right click"),
-      a = n ? `${r}: ${s.q[LG == "en" ? 1 : 0]}` : e >= AW.rc ? `${r}: ${L("Uyanış", "Awaken")}` : L("Dinleniyor ", "Resting ") + Math.ceil(AW.rc - e) + L(" sn", " s"),
+      a = n ? (be ? "" : r + ": ") + s.q[LG == "en" ? 1 : 0] : e >= AW.rc ? `${r}: ${L("Uyanış", "Awaken")}` : L("Dinleniyor ", "Resting ") + Math.ceil(AW.rc - e) + L(" sn", " s"),
       o = n ? 1 - St((AW.cd - e) / (AW.cm || ABC), 0, 1) : e >= AW.rc ? 1 : 1 - (AW.rc - e) / AWC;
     i.style.display = "";
     (i.tx != a && ((i.tx = a), (i.firstChild.textContent = a)), (i.children[1].firstChild.style.width = o * 100 + "%"), i.style.setProperty("--c", s.a == "#ffffff" ? "#e8e8f4" : s.a), (i.lastChild.textContent = n ? Math.ceil(AW.on - e) : ""), i.classList.toggle("on", n));
@@ -35146,7 +35149,28 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   var gdT = "k",
     gdMode = (i) => ({ dm: "🎯", tdm: "🛡", gg: "🔫", zm: "🧟", br: "👑", duel: "⚔️" })[i] || "🎮",
     gdKeys = () =>
-      be
+      be && ezOn()
+        ? [
+            [L("Hareket", "Movement"), [
+              [L("Sol çubuk", "Left stick"), L("Yürü ve koş", "Walk and run")],
+              [L("Sağ taraf", "Right side"), L("Parmağını sürükle, etrafa bak", "Drag to look around")],
+              [L("ZIPLA", "JUMP"), L("Zıpla", "Jump")],
+              [L("ATIL", "DASH"), L("Baktığın yöne hızla atıl (3 sn bekler)", "Quick burst of speed (3 s cooldown)")],
+            ]],
+            [L("Savaş", "Combat"), [
+              [L("ATEŞ", "FIRE"), L("Ateş et. Bıçakta VUR olur", "Shoot. Becomes HIT with a knife")],
+              [L("NİŞAN", "AIM"), L("Nişan al. Özel kılıçta UYANIŞ, sonra kılıcın yeteneği olur", "Aim. With a special sword it awakens the sword, then uses its ability")],
+              [L("BIÇAK / SİLAH", "KNIFE / GUN"), L("Üstünde yazana geçersin", "Switches to what it says")],
+              [L("DOLDUR", "RELOAD"), L("Mermin azalınca çıkar. Mermi sayısına dokunmak da doldurur", "Shows up when ammo is low. Tapping the ammo count works too")],
+              [L("SANDIĞI AÇ", "OPEN CHEST"), L("Sandığın yanındayken çıkar", "Shows up next to a chest")],
+            ]],
+            [L("Diğer", "Other"), [
+              ["☰", L("Skor, kamera, sohbet, dans, el hareketi ve klip burada", "Score, camera, chat, dance, gestures and clips are here")],
+              ["II", L("Duraklat, ayarlar, çıkış", "Pause, settings, leave")],
+              ["⚙️", L("Bütün tuşları görmek için Ayarlar > Tuş düzeni > Hepsi", "To see every button: Settings > Button layout > All")],
+            ]],
+          ]
+      : be
         ? [
             [L("Hareket", "Movement"), [
               [L("Sol çubuk", "Left stick"), L("Yürü ve koş", "Walk and run")],
@@ -35248,11 +35272,11 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       { t: L("10 kez ateş et", "Fire 10 shots"), k: tuK(L("Sol tık", "Left click"), L("ATEŞ", "FIRE")), f: (i) => (i.s == null && (i.s = mSx.sh), (mSx.sh - i.s) / 10) },
       { t: L("Şarjör değiştir", "Reload"), k: tuK("R", L("DOLDUR", "RELOAD")), f: () => (fe > 0 ? 1 : 0) },
       { t: L("Nişan al", "Aim down sights"), k: tuK(L("Sağ tık (basılı tut)", "Right click (hold)"), L("NİŞAN", "AIM")), f: (i, t) => ((i.v += sn > 0.7 ? t : 0), i.v / 0.8) },
-      { t: L("Bıçağını çek ve 3 kez salla", "Draw your knife and swing it 3 times"), k: tuK(L("2, sonra sol tık", "2, then left click"), L("SİLAH, sonra ATEŞ", "WEAPON, then FIRE")), f: (i) => (zn > 0.7 && !i.g && i.v++, (i.g = zn > 0.7), i.v / 3) },
+      { t: L("Bıçağını çek ve 3 kez salla", "Draw your knife and swing it 3 times"), k: tuK(L("2, sonra sol tık", "2, then left click"), L("BIÇAK, sonra VUR", "KNIFE, then HIT")), f: (i) => (zn > 0.7 && !i.g && i.v++, (i.g = zn > 0.7), i.v / 3) },
       { t: L("Bir sandık bul ve aç", "Find and open a chest"), k: tuK(L("Yanına git, E", "Walk up to it, E"), L("Yanına git, SANDIĞI AÇ", "Walk up to it, OPEN CHEST")), f: () => (TU.op ? 1 : 0) },
       { t: L("Ekipmanını kullan", "Use your equipment"), k: tuK("4", "🩹"), in: () => (mr || tuGive()), f: () => (Us > 0 ? 1 : 0) },
       { t: L("3 botu indir", "Take down 3 bots"), k: L("Kafaya nişan al", "Aim for the head"), in: tuBots, f: (i) => (i.s == null && (i.s = N.st.k), (N.st.k - i.s) / 3), n: 3 },
-    ];
+    ].filter((i, t) => t != 3 || !ezOn());
   function tuGive() {
     let i = yt && yt.P.get(Ht);
     i && ((i.eq = "medkit"), yt.send(Ht, { t: "give", eq: "medkit" }));
@@ -35331,8 +35355,98 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   gdFirst() && ((dlShown = 1), setTimeout(() => Yt == "menu" && document.body.dataset.s == "menu" && gdFirst() && ls("first"), 500));
   // Yönetici anahtarı: gizli kısım koddan türetilen anahtarla şifreli, kod burada YOK
   var AGK = { s: "IajIV9UbJ3OiCh7USP9dwA==", i: "rOFMf7BUEq0lc97n", c: "RgaQFTW+UispM5he/HUs0EulkPDI7Rm8mrKKnpKnqKXFFRqdZ1u0hECzuJaZHYqqwPD4ns7SIw5CGKNBQwcXPQXzw6aDd/gUbqkDnMkjvO+4NRYbGKF9C1DDaejMQEDMJLvoKYc8+J9Lor+wtSZI/1fKOSLa6wiPS19F3Btw0ay52GD1Rhd9qc4C/IaX0lyarKQdwoiyQifaEw==", p: "BBcUKCNCG6dZtrY6xCzp5ZT6uQPmfUkNWQaCTPxajUEBQgiYbq3JORLG3PDOfsLNG9vu+C14cf0fecpQiosHi2c=" };
+  // ===== 7.4 Sade dokunmatik düzen + elindekine göre değişen tuş adları =====
+  var ezOn = () => be && (N.set.ez ?? (Object.keys(N.set.lay || {}).length ? 0 : 1)) ? 1 : 0,
+    // Bıçak yeteneklerinin tuş üstündeki kısa adı
+    TBN = {
+      1: ["🐉", "EJDER", "DRAGON"], 2: ["❄️", "BUZ", "FROST"], 3: ["🐍", "FIRLAT", "THROW"], 4: ["🌙", "DALGA", "WAVE"], 5: ["🌀", "KARA DELİK", "BLACK HOLE"], 6: ["⚡", "ŞİMŞEK", "ZAP"],
+      7: ["👤", "ATILIŞ", "DASH"], 8: ["☀️", "LAZER", "LASER"], 97: ["🔥", "KUŞLAR", "BIRDS"], 98: ["🌸", "YAPRAK", "PETALS"], 99: ["☯️", "PATLAMA", "BLAST"], 100: ["👻", "RUHLAR", "SPIRITS"],
+    },
+    tbP = {},
+    tbSet = (i, t, e, n) => {
+      let s = ezOn(),
+        r = s + "|" + t + "|" + e;
+      if (tbP[i] !== r) ((tbP[i] = r), (H(i).innerHTML = s && t ? `<i>${t}</i><span>${e}</span>` : `<span>${e}</span>`));
+      n != null && H(i).hid !== n && ((H(i).hid = n), H(i).classList.toggle("no", !!n));
+    },
+    tbKn = () => Vn() == 2 || !!(ue[le].zm && D.zb),
+    ezSet = () => {
+      document.body.classList.toggle("ez", !!ezOn());
+      document.body.classList.remove("mo");
+      for (let i in tbP) delete tbP[i];
+      lh();
+    };
+  function tbL() {
+    if (Yt != "game" || !H("bA")) return;
+    let i = tbKn(),
+      t = Zt(),
+      e = i && !ue[le].gg ? spCh() : 0,
+      n = ezOn(),
+      s = -1,
+      r = ["🎯", L("NİŞAN", "AIM")],
+      a = 0;
+    if (i) r = ["👁", L("İNCELE", "INSPECT")];
+    if (e) {
+      let l = AW.on > t && AW.k == e;
+      if (RT) r = ["✨", "..."];
+      else if (l && t < AW.cd) ((r = ["⏳", Math.ceil(AW.cd - t) + L(" sn", " s")]), (s = 1 - St((AW.cd - t) / (AW.cm || ABC), 0, 1)));
+      else if (l) ((r = e == 99 && AW.ul ? ["☯️", L("ULTİ", "ULTIMATE")] : [TBN[e][0], TBN[e][LG == "en" ? 2 : 1]]), (a = 1));
+      else if (t >= AW.rc) ((r = ["✨", L("UYANIŞ", "AWAKEN")]), (a = 1));
+      else ((r = ["⏳", Math.ceil(AW.rc - t) + L(" sn", " s")]), (s = 1 - (AW.rc - t) / AWC));
+    }
+    let o = Lt[Vn()];
+    tbSet("bA", r[0], r[1], i && !e && !n ? 1 : 0);
+    let l = H("bA"),
+      c = e ? RTS[e].a : "";
+    l.classList.toggle("sp", !!a);
+    l.classList.toggle("on", !i && !!Wi);
+    l.cc != c && ((l.cc = c), l.style.setProperty("--c", c || "#fff"));
+    let h = s >= 0 ? `conic-gradient(${c}99 ${(s * 360) | 0}deg,rgba(12,12,24,.6) 0)` : "";
+    l.bg != h && ((l.bg = h), (l.style.background = h));
+    let u = i ? L("VUR", "HIT") : L("ATEŞ", "FIRE");
+    (tbSet("bF", i ? "🗡️" : "🔥", u), tbSet("bF2", "", u), tbSet("bJ", "⬆️", L("ZIPLA", "JUMP")), tbSet("bD", "💨", L("ATIL", "DASH")), tbSet("bS", "", L("KAY", "SLIDE")));
+    // Silah tuşu, basınca neye geçeceğini yazar
+    let f = Ye == 1 ? (an ? 3 : 2) : Ye == 3 ? 2 : 1;
+    tbSet("bW", f == 2 ? "🗡️" : f == 3 ? "🎁" : "🔫", f == 2 ? L("BIÇAK", "KNIFE") : f == 3 ? L("SANDIK", "CHEST") : L("SİLAH", "GUN"), ue[le].zm && D.zb ? 1 : 0);
+    let m = Ye == 3 ? "s" : Vn(),
+      x = o && o.mag ? Bn[m] / o.mag : 1;
+    tbSet("bR", "🔄", i ? L("İNCELE", "INSPECT") : L("DOLDUR", "RELOAD"), n && (i || !o.mag || fe > 0 || x > (TU ? 0.99 : 0.4)) ? 1 : 0);
+  }
+  if (be) {
+    let i = document.createElement("button");
+    ((i.className = "tb"), (i.id = "bM"), (i.textContent = "☰"), i.setAttribute("aria-label", L("Diğer tuşlar", "More buttons")), H("ctl").append(i));
+    let t = (e) => {
+      (document.body.classList.toggle("mo", e), i.classList.toggle("p", e));
+    };
+    i.addEventListener("pointerdown", (e) => {
+      if (document.body.classList.contains("ed")) return;
+      (e.preventDefault(), e.stopPropagation(), Ui(), ct("ui"), t(!document.body.classList.contains("mo")));
+    });
+    for (let [e, n, s] of [["bT", "🏆", L("SKOR", "SCORE")], ["bV", "🎥", L("KAMERA", "CAMERA")], ["bC", "💬", L("SOHBET", "CHAT")], ["bB", "🕺", L("DANS", "DANCE")], ["bZ", "✋", L("EL", "HAND")], ["bK", "🎬", L("KLİP", "CLIP")]]) {
+      let r = H(e);
+      if (!r) continue;
+      r.innerHTML = `<i>${n}</i><span class="lg">${s}</span><span class="st">${r.textContent}</span>`;
+      r.addEventListener("pointerup", () => ezOn() && setTimeout(() => t(!1), 0));
+    }
+    // Skor tablosu sade düzende açık kalır, ekrana dokununca kapanır
+    let n = 0;
+    H("bT").addEventListener("pointerup", () => ezOn() && setTimeout(() => (Sl(1), (n = 1)), 0));
+    addEventListener("pointerdown", () => n && ((n = 0), Sl(0)), !0);
+    H("pad").addEventListener("pointerdown", () => t(!1));
+    // Mermi sayısına dokunmak da şarjör değiştirir
+    H("pad").addEventListener("pointerdown", (e) => {
+      let r = H("wp").getBoundingClientRect();
+      ezOn() && !tbKn() && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom && Al();
+    });
+    // Menü: görevler ve kılavuz yan sütuna
+    let s = document.createElement("button");
+    ((s.className = "b"), (s.id = "m-qs"), (s.textContent = L("📋 Görevler", "📋 Tasks")), H("mside").append(s, H("m-gd")));
+    s.onclick = () => (ct("ui"), document.body.classList.toggle("qo"));
+    addEventListener("click", (e) => e.target != s && document.body.classList.remove("qo"), !0);
+    (Fi("s-ez", [[1, L("Sade", "Simple")], [0, L("Hepsi", "All")]], ezOn, (e) => ((N.set.ez = e), Si(), ezSet())), (H("ezr").style.display = ""), ezSet());
+  }
   // ===== Yönetim: kodla açılır, verilen her şey imzalıdır; imzasız ya da değiştirilmiş kayıt uygulanmaz =====
-  var AG = { k: null, v: null, to: null, un: [], hide: new Set(), sw: new Set(), log: [] },
+  var AG = { h: "", ad: new Map(), adL: [], adT: 0, own: "", rH: null, rS: null, k: null, v: null, to: null, un: [], hide: new Set(), sw: new Set(), log: [] },
     agE = new TextEncoder(),
     agB = (i) => Uint8Array.from(atob(i), (t) => t.charCodeAt(0)),
     agS = (i) => btoa(String.fromCharCode(...new Uint8Array(i))),
@@ -35355,10 +35469,23 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     try {
       let t = await crypto.subtle.importKey("raw", agE.encode(i), "PBKDF2", !1, ["deriveKey"]),
         e = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: agB(AGK.s), iterations: 6e5 }, t, { name: "AES-GCM", length: 256 }, !1, ["decrypt"]),
-        n = await crypto.subtle.decrypt({ name: "AES-GCM", iv: agB(AGK.i) }, e, agB(AGK.c));
-      AG.k = await crypto.subtle.importKey("pkcs8", n, agAl, !1, ["sign"]);
+        n = null,
+        s = "";
       try {
-        await agDb("put", AG.k);
+        n = await crypto.subtle.decrypt({ name: "AES-GCM", iv: agB(AGK.i) }, e, agB(AGK.c));
+      } catch {
+        // Ana kod değilse: ana yöneticinin yetki verdiği kişilerden biri mi?
+        await agAdGet();
+        for (let r of AG.adL)
+          try {
+            ((n = await crypto.subtle.decrypt({ name: "AES-GCM", iv: agB(r.i) }, e, agB(r.c))), (s = r.h));
+            break;
+          } catch {}
+      }
+      if (!n) return !1;
+      ((AG.k = await crypto.subtle.importKey("pkcs8", n, agAl, !1, ["sign"])), (AG.h = s));
+      try {
+        await agDb("put", s ? { k: AG.k, h: s } : AG.k);
       } catch {}
       return (agBtn(), !0);
     } catch {
@@ -35369,11 +35496,48 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     agVer = async (i) => {
       try {
         AG.v = AG.v || (await crypto.subtle.importKey("raw", agB(AGK.p), agAl, !1, ["verify"]));
-        if (!i || typeof i.p != "string" || i.p.length > 2e3 || !(await crypto.subtle.verify(agSg, AG.v, agB(i.s), agE.encode(i.p)))) return null;
-        return JSON.parse(i.p);
+        let t = AG.v,
+          e = "";
+        if (i && i.k) {
+          // Yetki verilmiş yöneticinin imzası: yalnız hâlâ listedeyse geçerli
+          await agAdRdy;
+          let s = AG.ad.get(String(i.k));
+          if (!s) return null;
+          ((e = s.h), (t = s.v = s.v || (await crypto.subtle.importKey("raw", agB(s.p), agAl, !1, ["verify"]))));
+        }
+        if (!i || typeof i.p != "string" || i.p.length > (e ? 2e3 : 3e4) || !(await crypto.subtle.verify(agSg, t, agB(i.s), agE.encode(i.p)))) return null;
+        let n = JSON.parse(i.p);
+        // Yetki listesini yalnız ana yönetici değiştirir; yöneticileri de yalnız o yasaklar
+        if (e && (n.to == "adm" || ((n.a == "ban" || n.to == "hide") && agIsA(n.to == "hide" ? n.id : n.to)))) return null;
+        return n;
       } catch {
         return null;
       }
+    },
+    agIsA = (i) => i == AG.own || AG.adL.some((t) => t.id == i),
+    agAdGo = null,
+    agAdRdy = Promise.race([new Promise((i) => (agAdGo = i)), new Promise((i) => setTimeout(i, 12e3))]),
+    // İmzalı yönetici listesi: en yenisi geçer, eskisi geri konamaz
+    agAdIn = async (i) => {
+      let t = i && i.k == null ? await agVer(i) : null;
+      if (t && t.to == "adm" && Array.isArray(t.l) && t.t > AG.adT) {
+        ((AG.adT = t.t), (AG.own = String(t.o || "")), (AG.adL = t.l.slice(0, 20)), (AG.ad = new Map(AG.adL.map((e) => [e.h, { ...e }]))));
+        try {
+          localStorage.setItem("as3d_ad", JSON.stringify(i));
+        } catch {}
+        if (AG.k && AG.h && !AG.ad.has(AG.h)) {
+          ((AG.k = null), (AG.h = ""), agDb("del").catch(() => {}), agBtn());
+          (document.body.dataset.s == "adm" && ls("menu"), bn(L("Yönetim yetkin kaldırıldı", "Your admin access was removed"), "#ff8a9b"));
+        }
+        (AG.rH && agHide(AG.rH), AG.rS && agSwIn(AG.rS), agAdUi());
+      }
+      agAdGo();
+    },
+    agAdGet = async () => {
+      try {
+        let i = await (await fbL()).collection("ffaRooms").doc("ag_adm").get();
+        i.exists && (await agAdIn(i.data().r));
+      } catch {}
     },
     // Verilebilecek eşyalar. Şampiyon kılıcının başkalarında görünmesi için ayrıca imzalı izin gider (agSw)
     agCats = () => [
@@ -35443,6 +35607,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
         }
       }).catch((e) => console.warn("ag", e && e.message))),
     agHide = async (i) => {
+      AG.rH = i;
       let t = new Set();
       for (let e of i && Array.isArray(i.l) ? i.l.slice(-300) : []) {
         let n = await agVer(e);
@@ -35452,6 +35617,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     },
     agSwK = (i, t) => i + "|" + String(t || "").trim().toLowerCase(),
     agSwIn = async (i) => {
+      AG.rS = i;
       let t = new Set();
       for (let e of i && Array.isArray(i.l) ? i.l.slice(-300) : []) {
         let n = await agVer(e);
@@ -35466,6 +35632,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     let i = (await fbL()).collection("ffaRooms");
     AG.un.forEach((t) => t());
     AG.un = [...new Set([so, pid(), "all"])].map((t) => i.doc("ag_" + t).onSnapshot((e) => e.exists && agIn(e.data(), t), () => {}));
+    AG.un.push(i.doc("ag_adm").onSnapshot((t) => (t.exists ? agAdIn(t.data().r) : agAdGo()), () => agAdGo()));
     AG.un.push(i.doc("ag_hide").onSnapshot((t) => agHide(t.exists ? t.data() : null), () => {}));
     AG.un.push(i.doc("ag_sw").onSnapshot((t) => agSwIn(t.exists ? t.data() : null), () => {}));
     AG.id = pid();
@@ -35474,7 +35641,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
   async function agPut(i, t, e) {
     let n = (await fbL()).collection("ffaRooms").doc("ag_" + i),
       s = JSON.stringify({ i: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), to: i, t: Math.round(srvT()), x: Math.round(srvT() + (i == "all" ? 7 : 60) * 864e5), ...t }),
-      r = { p: s, s: agS(await crypto.subtle.sign(agSg, AG.k, agE.encode(s))) },
+      r = { p: s, s: agS(await crypto.subtle.sign(agSg, AG.k, agE.encode(s))), ...(AG.h ? { k: AG.h } : {}) },
       a = await n.get(),
       o = a.exists && Array.isArray(a.data().l) ? a.data().l : [];
     if (i != "hide" && i != "sw")
@@ -35487,8 +35654,82 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       });
     await n.set({ status: "ag", l: [...o, r].slice(-(e || 40)), lastActivity: Date.now() });
   }
+  // --- Yönetim verme ve alma (yalnız ana yönetici) ---
+  async function agAdPut(i) {
+    let t = JSON.stringify({ to: "adm", t: Math.max(AG.adT + 1, Math.round(srvT())), o: pid(), l: i }),
+      e = { p: t, s: agS(await crypto.subtle.sign(agSg, AG.k, agE.encode(t))) };
+    await (await fbL()).collection("ffaRooms").doc("ag_adm").set({ status: "ag", r: e, lastActivity: Date.now() });
+    await agAdIn(e);
+  }
+  async function agAdAdd() {
+    if (!AG.k || AG.h) return;
+    let i = AG.to;
+    if (!i) return void Gi("Önce bir oyuncu seç.");
+    if (i.id == "all" || i.id == pid()) return void Gi("Kendine ya da herkese yönetim veremezsin. Bir oyuncu seç.");
+    let t = i.rn || i.n;
+    if (!confirm(`${t} yönetici olsun mu? SC, seviye ve eşya verebilir, oyuncu yasaklayabilir. Başkasına yönetim veremez, seni yasaklayamaz.`)) return;
+    H("ag-adb").disabled = !0;
+    try {
+      (await srvSync(), await agAdGet());
+      let e = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789",
+        n = [...crypto.getRandomValues(new Uint8Array(12))].map((h) => e[h & 31]).join(""),
+        s = await crypto.subtle.importKey("raw", agE.encode(n), "PBKDF2", !1, ["deriveKey"]),
+        r = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: agB(AGK.s), iterations: 6e5 }, s, { name: "AES-GCM", length: 256 }, !1, ["encrypt"]),
+        a = await crypto.subtle.generateKey(agAl, !0, ["sign", "verify"]),
+        o = crypto.getRandomValues(new Uint8Array(12)),
+        l = await crypto.subtle.encrypt({ name: "AES-GCM", iv: o }, r, await crypto.subtle.exportKey("pkcs8", a.privateKey)),
+        c = AG.adL.filter((h) => h.id != i.id);
+      if (c.length >= 20) return void Gi("En fazla 20 yönetici olabilir.");
+      // Aynı kişiye yeniden verilirse eski kodu geçersiz olur, verdikleri kalır
+      await agKeep(AG.adL.filter((h) => h.id == i.id).map((h) => h.h));
+      await agAdPut([...c, { h: [...crypto.getRandomValues(new Uint8Array(6))].map((h) => h.toString(16).padStart(2, "0")).join(""), id: i.id, n: String(t).slice(0, 14), p: agS(await crypto.subtle.exportKey("raw", a.publicKey)), i: agS(o), c: agS(l) }]);
+      n = n.match(/.{4}/g).join("-");
+      ((H("ag-cd").style.display = ""), (H("ag-cdt").textContent = n), (H("ag-cdn").textContent = t));
+      (H("ag-cd").scrollIntoView({ block: "nearest" }), bn(`✅ ${t} yönetici oldu`, "#8fffb6"));
+    } catch (e) {
+      Gi("Verilemedi: " + ((e && (e.code || e.message)) || "bağlantı yok"));
+    } finally {
+      H("ag-adb").disabled = !1;
+    }
+  }
+  // Çıkarılan yöneticinin verdiği yasak ve kılıç izinleri kaybolmasın: ana anahtarla yeniden imzala
+  async function agKeep(i) {
+    if (!i.length) return;
+    let t = (await fbL()).collection("ffaRooms");
+    for (let e of ["ag_hide", "ag_sw"]) {
+      let n = await t.doc(e).get(),
+        s = n.exists && Array.isArray(n.data().l) ? n.data().l : [],
+        r = 0;
+      for (let a = 0; a < s.length; a++)
+        s[a] && i.includes(s[a].k) && (await agVer(s[a])) && ((s[a] = { p: s[a].p, s: agS(await crypto.subtle.sign(agSg, AG.k, agE.encode(s[a].p))) }), (r = 1));
+      r && (await t.doc(e).set({ status: "ag", l: s, lastActivity: Date.now() }));
+    }
+  }
+  async function agAdDel(i) {
+    if (!AG.k || AG.h || !confirm(`${i.n} yönetimden çıkarılsın mı? Kodu ve yetkisi hemen geçersiz olur.`)) return;
+    try {
+      (await srvSync(), await agAdGet(), await agKeep([i.h]), await agAdPut(AG.adL.filter((t) => t.h != i.h)));
+      ((H("ag-cd").style.display = "none"), bn(`${i.n} yönetimden çıkarıldı`, "#ffcf6b"));
+    } catch (t) {
+      Gi("Çıkarılamadı: " + ((t && (t.code || t.message)) || "bağlantı yok"));
+    }
+  }
+  function agAdUi() {
+    let i = H("ag-own");
+    if (!i) return;
+    i.style.display = AG.k && !AG.h ? "" : "none";
+    let t = H("ag-adl");
+    t.textContent = AG.adL.length ? "" : "Senden başka yönetici yok.";
+    for (let e of AG.adL) {
+      let n = document.createElement("div"),
+        s = document.createElement("span"),
+        r = document.createElement("button");
+      ((n.className = "agr"), (s.textContent = "🛠 " + e.n + " · " + e.id), (r.className = "b"), (r.textContent = "Yönetimden çıkar"), (r.onclick = () => (ct("ui"), agAdDel(e))), n.append(s, r), t.append(n));
+    }
+  }
   async function agSend(i, t) {
     if (!AG.k) return;
+    if (AG.h && i.a == "ban" && AG.to && agIsA(AG.to.id)) return void Gi("Yöneticileri yalnız ana yönetici yasaklayabilir.");
     if (!AG.to) return void Gi("Önce bir oyuncu seç.");
     let e = AG.to;
     if (e.id == "all" && !confirm(`BÜTÜN oyunculara: ${t}\nEmin misin?`)) return;
@@ -35557,7 +35798,8 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     (agItems(), (H("ag-c").onchange = agItems));
     let i = (t, e) => qn(t, () => (ct("ui"), e()));
     i("m-adm", () => {
-      (ls("adm"), agPick(AG.to), agList(""), agLog());
+      (ls("adm"), agPick(AG.to), agList(""), agLog(), agAdUi(), agAdGet());
+      H("ag-cd").style.display = "none";
     });
     i("ag-fb", () => agList(H("ag-f").value.trim()));
     H("ag-f").addEventListener("keydown", (t) => (t.stopPropagation(), t.key == "Enter" && agList(H("ag-f").value.trim())));
@@ -35589,8 +35831,13 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
       confirm(`${AG.to.n} yasaklansın mı? Çevrim içi oynayamaz ve sıralamada görünmez.`) && agSend({ a: "ban", v: 1 }, "yasaklandı");
     });
     i("ag-un", () => AG.to && AG.to.id != "all" && agSend({ a: "ban", v: 0 }, "yasağı kaldırıldı"));
+    i("ag-adb", () => agAdAdd());
+    i("ag-cdc", () => {
+      let t = `Arena Strike 3D yönetim kodun: ${H("ag-cdt").textContent}\nOyunda Ayarlar > Kod kutusuna yaz. Kimseyle paylaşma.\nhttps://tanto81pro.github.io/Arena-Strike-3D/`;
+      navigator.share ? navigator.share({ text: t }).catch(() => {}) : navigator.clipboard && navigator.clipboard.writeText(t).then(() => bn("Kod kopyalandı, arkadaşına gönder", "#8fffb6"));
+    });
     i("ag-out", async () => {
-      AG.k = null;
+      ((AG.k = null), (AG.h = ""));
       try {
         await agDb("del");
       } catch {}
@@ -35599,8 +35846,15 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     H("s-id").textContent = pid();
     H("s-id").onclick = () => navigator.clipboard && navigator.clipboard.writeText(pid()).then(() => bn("Oyuncu numarası kopyalandı", "#8fffb6"));
     if (agOk()) {
+      try {
+        let t = JSON.parse(localStorage.getItem("as3d_ad") || "null");
+        t && agVer(t).then((e) => e && agAdIn(t));
+      } catch {}
       agDb("get")
-        .then((t) => t && t.type == "private" && ((AG.k = t), agBtn()))
+        .then((t) => {
+          if (t && t.type == "private") ((AG.k = t), agBtn());
+          else if (t && t.k && t.h) ((AG.k = t.k), (AG.h = t.h), agBtn(), AG.adT && !AG.ad.has(t.h) && ((AG.k = null), (AG.h = ""), agDb("del"), agBtn()));
+        })
         .catch(() => {});
       (setTimeout(() => agWatch().catch(() => {}), 2500),
         setInterval(() => {
