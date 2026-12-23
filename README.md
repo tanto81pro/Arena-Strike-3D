@@ -1,6 +1,8 @@
-# Arena Strike 3D
+# Krovex
 
 Kare kare karakterlerle oynanan, çok oyunculu tarayıcı FPS oyunu. Bilgisayarda, tablette ve telefonda çalışır, kurulum gerekmez.
+
+Eski adı: Arena Strike 3D.
 
 **Oyna:** https://tanto81pro.github.io/Arena-Strike-3D/
 

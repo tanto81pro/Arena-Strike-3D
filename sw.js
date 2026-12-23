@@ -1,5 +1,5 @@
 // Önce internetteki son sürüm; 3,5 sn içinde gelmezse telefondaki kopya açılır.
-const C='as3d-1',F=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const C='as3d-2',F=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('as3d-')&&x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!='GET'||u.origin!=location.origin)return;

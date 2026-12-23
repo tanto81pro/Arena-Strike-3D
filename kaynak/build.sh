@@ -1,5 +1,5 @@
 #!/bin/bash
-# Arena Strike 3D derleme: kaynak/game.js -> index.html
+# Krovex derleme: kaynak/game.js -> index.html
 # Gerekli: Node.js (npx esbuild indirir)
 set -e
 cd "$(dirname "$0")"
