@@ -35162,6 +35162,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
               [L("NİŞAN", "AIM"), L("Nişan al. Özel kılıçta UYANIŞ, sonra kılıcın yeteneği olur", "Aim. With a special sword it awakens the sword, then uses its ability")],
               [L("BIÇAK / SİLAH", "KNIFE / GUN"), L("Üstünde yazana geçersin", "Switches to what it says")],
               [L("DOLDUR", "RELOAD"), L("Mermin azalınca çıkar. Mermi sayısına dokunmak da doldurur", "Shows up when ammo is low. Tapping the ammo count works too")],
+              [L("İNCELE", "INSPECT"), L("Bıçak ya da kılıç elindeyken çıkar", "Shows up while holding a knife or sword")],
               [L("SANDIĞI AÇ", "OPEN CHEST"), L("Sandığın yanındayken çıkar", "Shows up next to a chest")],
             ]],
             [L("Diğer", "Other"), [
@@ -35410,7 +35411,7 @@ Seviye ${s.lv || 1} · ${s.coins} SC`) && (svW(s), location.reload());
     tbSet("bW", f == 2 ? "🗡️" : f == 3 ? "🎁" : "🔫", f == 2 ? L("BIÇAK", "KNIFE") : f == 3 ? L("SANDIK", "CHEST") : L("SİLAH", "GUN"), ue[le].zm && D.zb ? 1 : 0);
     let m = Ye == 3 ? "s" : Vn(),
       x = o && o.mag ? Bn[m] / o.mag : 1;
-    tbSet("bR", "🔄", i ? L("İNCELE", "INSPECT") : L("DOLDUR", "RELOAD"), n && (i || !o.mag || fe > 0 || x > (TU ? 0.99 : 0.4)) ? 1 : 0);
+    tbSet("bR", i ? "👁" : "🔄", i ? L("İNCELE", "INSPECT") : L("DOLDUR", "RELOAD"), n && (i ? !e : !o.mag || fe > 0 || x > (TU ? 0.99 : 0.4)) ? 1 : 0);
   }
   if (be) {
     let i = document.createElement("button");
